@@ -136,7 +136,7 @@
             {
                 if (HttpContext.Request.Headers.ContainsKey("User-Agent"))
                     agent = HttpContext.Request.Headers["User-Agent"].ToString();
-                agent = agent.Substring(0, Math.Min(agent.Length, 200));
+                agent = agent?.Substring(0, Math.Min(agent.Length, UserLogin.UserAgentMaxLength));
                 ip = HttpContext.Connection.RemoteIpAddress?.ToString();
             }
             var service = scope.GetService<UserLoginService>();

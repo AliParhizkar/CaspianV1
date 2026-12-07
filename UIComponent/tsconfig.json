@@ -6,6 +6,13 @@
     "removeComments": false,
     "sourceMap": true,
     "target": "ES6",
-    "outFile": "wwwroot/caspian.bundle.js"
+    "outFile": "wwwroot/caspian.bundle.js",
+    // TypeScript 6 changed these defaults; pin the TypeScript 5 behaviour this bundle was written for
+    // (output stays byte-identical). "outFile" is removed in TypeScript 7, so moving past 6.x requires
+    // switching the scripts to ES modules + a bundler.
+    "ignoreDeprecations": "6.0",
+    "strict": false,
+    "alwaysStrict": false,
+    "rootDir": "./wwwroot/TypeScripts"
   }
 }

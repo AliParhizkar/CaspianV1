@@ -75,7 +75,7 @@ namespace Caspian.Common.Extension
             foreach(var value in values)
             {
                 var entity = Activator.CreateInstance<TEntity>();
-                foreach (var info in value.GetType().GetProperties().Where(t => t.IsCollectible && t.CanWrite))
+                foreach (var info in value.GetType().GetProperties().Where(t => t.IsDynamicDataProperty() && t.CanWrite))
                     UpdateEntity(entity, info.Name, info.GetValue(value));
                 list.Add(entity);
             }
@@ -115,11 +115,12 @@ namespace Caspian.Common.Extension
                 {
                     var obj = Activator.CreateInstance(type);
                     var entity = Activator.CreateInstance<TEntity>();
-                    foreach (var info in value.GetType().GetProperties())
+                    // Skip the DynamicClass indexer: System.Linq.Dynamic.Core 1.8 renamed it from "Item", so match it by its parameters.
+                    foreach (var info in value.GetType().GetProperties().Where(t => t.GetIndexParameters().Length == 0))
                     {
                         if (info.Name.StartsWith("Info__"))
                             type.GetProperty(info.Name).SetValue(obj, info.GetValue(value));
-                        else if (info.Name != "Item")
+                        else
                             UpdateEntity(entity, info.Name, info.GetValue(value));
                     }
                     list.Add(obj);

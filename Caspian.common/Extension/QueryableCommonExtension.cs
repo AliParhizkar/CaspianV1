@@ -63,7 +63,7 @@ namespace Caspian.Common
             var memberExprList = new List<MemberAssignment>();
             foreach (var info in dynamicType.GetProperties())
             {
-                if (info.IsCollectible)
+                if (info.IsDynamicDataProperty())
                 {
                     var bindingExpr = Expression.Bind(info, exprList.ElementAt(index));
                     memberExprList.Add(bindingExpr);

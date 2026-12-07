@@ -22,7 +22,9 @@ namespace Caspian.Common.Migrations
                 if (operation.ClrType == typeof(string) && operation.OldColumn.ClrType == typeof(string))
                 {
                     builder.AppendLine("DECLARE @maxLength int");
-                    builder.AppendLine($"set @maxLength = (select max(Len({operation.Name})) from {operation.Schema}.{operation.Table})");
+                    // ISNULL: on an empty table (or an all-NULL column) max() is NULL, which made the whole
+                    // ALTER silently do nothing.
+                    builder.AppendLine($"set @maxLength = ISNULL((select max(Len({operation.Name})) from {operation.Schema}.{operation.Table}), 0)");
                     builder.AppendLine($"if @maxLength < {operation.MaxLength}");
                     builder.AppendLine($"set @maxLength = {operation.MaxLength}");
                     builder.AppendLine("DECLARE  @sqlCommand varchar(1000)");
@@ -42,7 +44,8 @@ namespace Caspian.Common.Migrations
 
         protected override void Generate(DropColumnOperation operation, IModel model, MigrationCommandListBuilder builder, bool terminate = true)
         {
-            DropDefaultConstraint(operation.Schema, operation.Table, operation.Name, builder);
+            // EF Core 10 added defaultConstraintName; null keeps the dynamic lookup of the default constraint name
+            DropDefaultConstraint(operation.Schema, operation.Table, operation.Name, defaultConstraintName: null, builder);
             builder.AppendLine("DECLARE @sqlCommand varchar(1000);");
             builder.AppendLine($"set @sqlCommand = 'Select count(1) from (select distinct {operation.Name} from {operation.Schema}.{operation.Table}) as t'");
             builder.AppendLine("declare @result table ([rowcount] int);");

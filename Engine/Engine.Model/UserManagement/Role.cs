@@ -15,6 +15,12 @@ namespace Caspian.Engine.Model
         [DisplayName("Name")]
         public override string Name { get; set; }
 
+        /// <summary>
+        /// Overridden, as in User, without IdentityRole's default (a new Guid): grid searches filter on every non-null
+        /// string of the search entity, so the default made role grids match no rows.
+        /// </summary>
+        public override string ConcurrencyStamp { get; set; }
+
         [CheckOnDelete("The role has members and it is not possible to delete it")]
         public ICollection<UserMembership> Memberships { get; set; }
 

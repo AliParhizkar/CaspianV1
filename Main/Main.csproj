@@ -9,24 +9,34 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>disable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- TypeScript 6 changed these defaults; keep the TypeScript 5 behaviour (no "use strict" emitted, non-strict checking) -->
+    <TypeScriptAdditionalFlags>--ignoreDeprecations 6.0 --strict false --alwaysStrict false</TypeScriptAdditionalFlags>
+    <!-- .NET 10: during static rendering NavigateTo redirects without throwing NavigationException (as in the .NET 10 Blazor template).
+         Code after an IdentityRedirectManager.RedirectTo* call therefore keeps running: follow it with "return;". -->
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
   </PropertyGroup>
 
   <ItemGroup>
-	  <PackageReference Include="Aspose.Words" Version="26.2.0" />
-	  <PackageReference Include="EFCore.BulkExtensions" Version="9.0.2" />
-	  <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.1">
+	  <PackageReference Include="Aspose.Words" Version="26.11.0" />
+	  <PackageReference Include="EFCore.BulkExtensions" Version="10.0.2" />
+	  <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.15">
 	    <PrivateAssets>all</PrivateAssets>
 	    <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 	  </PackageReference>
-	  <PackageReference Include="Microsoft.TypeScript.MSBuild" Version="5.9.3">
+	  <PackageReference Include="Microsoft.TypeScript.MSBuild" Version="6.0.3">
 	    <PrivateAssets>all</PrivateAssets>
 	    <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 	  </PackageReference>
-	  <PackageReference Include="Stimulsoft.Reports.Engine.Blazor" Version="2025.2.5" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="8.0.14" />
+	  <PackageReference Include="Stimulsoft.Reports.Engine.Blazor" Version="2026.4.4" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.15" />
+	  <!-- Keep every Roslyn assembly on the same version as Engine.Service (5.12.0). Stimulsoft pins
+	       Microsoft.CodeAnalysis.VisualBasic and EF Core Design pins Microsoft.CodeAnalysis.Workspaces.MSBuild
+	       to exactly 5.0.0; mixing Roslyn versions can fail at runtime (NU1608). -->
+	  <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic" Version="5.12.0" />
+	  <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="5.12.0" />
   </ItemGroup>
 	<ItemGroup>
 		<Content Include="Help\**" CopyToPublishDirectory="PreserveNewest" />
@@ -82,6 +92,8 @@
 		<TypeScriptCompile Remove="Errors\**" />
 		<TypeScriptCompile Remove="obj\**" />
 		<TypeScriptCompile Remove="PersistKey\**" />
+		<!-- Third-party typings (e.g. monaco-editor) must not be compiled as part of this project's TypeScript -->
+		<TypeScriptCompile Remove="wwwroot\node_modules\**" />
 		<Content Remove="wwwroot\Report\ReportGenerator.ts" />
 		<DotNetPublishFiles Include="@(_CustomFiles)">
 			<DestinationRelativePath>Help/%(RecursiveDir)%(Filename)%(Extension)</DestinationRelativePath>

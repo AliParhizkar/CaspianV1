@@ -84,7 +84,7 @@ namespace Caspian.Engine
         {
             var list = new List<DynamicProperty>();
             foreach (var property in type.GetProperties())
-                if (property.IsCollectible)
+                if (property.IsDynamicDataProperty())
                 {
                     var type1 = property.PropertyType;
                     if (type1.GetUnderlyingType().IsEnum) 

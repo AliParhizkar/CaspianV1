@@ -1,8 +1,12 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System.Diagnostics.CodeAnalysis;
 
 namespace Engine.Web.Pages.Account
 {
+    /// <summary>
+    /// Redirects from statically rendered Identity pages.
+    /// Main sets BlazorDisableThrowNavigationException, so these methods return normally after starting the redirect:
+    /// callers must "return;" straight after calling one, otherwise the rest of their code still runs.
+    /// </summary>
     public sealed class IdentityRedirectManager(NavigationManager navigationManager)
     {
         public const string StatusCookieName = "Identity.StatusMessage";
@@ -15,7 +19,6 @@ namespace Engine.Web.Pages.Account
             MaxAge = TimeSpan.FromSeconds(5),
         };
 
-        [DoesNotReturn]
         public void RedirectTo(string uri)
         {
             uri ??= "";
@@ -26,13 +29,9 @@ namespace Engine.Web.Pages.Account
                 uri = navigationManager.ToBaseRelativePath(uri);
             }
 
-            // During static rendering, NavigateTo throws a NavigationException which is handled by the framework as a redirect.
-            // So as long as this is called from a statically rendered Identity component, the InvalidOperationException is never thrown.
             navigationManager.NavigateTo(uri);
-            throw new InvalidOperationException($"{nameof(IdentityRedirectManager)} can only be used during static rendering.");
         }
 
-        [DoesNotReturn]
         public void RedirectTo(string uri, Dictionary<string, object> queryParameters)
         {
             var uriWithoutQuery = navigationManager.ToAbsoluteUri(uri).GetLeftPart(UriPartial.Path);
@@ -40,7 +39,6 @@ namespace Engine.Web.Pages.Account
             RedirectTo(newUri);
         }
 
-        [DoesNotReturn]
         public void RedirectToWithStatus(string uri, string message, HttpContext context)
         {
             context.Response.Cookies.Append(StatusCookieName, message, StatusCookieBuilder.Build(context));
@@ -49,10 +47,8 @@ namespace Engine.Web.Pages.Account
 
         private string CurrentPath => navigationManager.ToAbsoluteUri(navigationManager.Uri).GetLeftPart(UriPartial.Path);
 
-        [DoesNotReturn]
         public void RedirectToCurrentPage() => RedirectTo(CurrentPath);
 
-        [DoesNotReturn]
         public void RedirectToCurrentPageWithStatus(string message, HttpContext context)
             => RedirectToWithStatus(CurrentPath, message, context);
     }

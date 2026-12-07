@@ -8,6 +8,7 @@ using Caspian.UI.Service;
 using Caspian.Engine.Model;
 using System.Globalization;
 using Caspian.Engine.Service;
+using Demo.Web.Services;
 using Engine.Web.Pages.Account;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -43,7 +44,7 @@ namespace Main
                 .PersistKeysToFileSystem(new DirectoryInfo(persistKeyPath))
                 .SetApplicationName("SharedCookieApp");
             string domain = null;
-            new License().SetLicense($"{builder.Environment.ContentRootPath}\\Aspose.Total.NET.lic");
+            //new License().SetLicense($"{builder.Environment.ContentRootPath}\\Aspose.Total.NET.lic");
             if (!builder.Environment.IsProduction())
             {
                 CS.Con = builder.Configuration.GetConnectionString("TestDB");
@@ -132,6 +133,9 @@ namespace Main
                 .AddEntityFrameworkStores<ApplicationDbContext>()
                 .AddSignInManager()
                 .AddDefaultTokenProviders();
+            // Demo-only data: creates the account behind the login page's Guest button when
+            // Demo:GuestUser:Enabled is true (set in appsettings.Development.json).
+            builder.Services.AddDemoGuestUser(builder.Configuration);
             var app = builder.Build();
             if (app.Environment.IsDevelopment())
             {

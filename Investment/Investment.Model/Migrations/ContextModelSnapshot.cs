@@ -17,7 +17,7 @@ namespace Investment.Model.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.1")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -30,12 +30,11 @@ namespace Investment.Model.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("AccountType")
-                        .HasColumnType("int");
+                    b.Property<byte>("AccountType")
+                        .HasColumnType("tinyint");
 
                     b.Property<string>("Code")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<byte>("CodingLevelType")
                         .HasColumnType("tinyint");
@@ -57,7 +56,10 @@ namespace Investment.Model.Migrations
 
                     b.HasIndex("ParentCodeId");
 
-                    b.ToTable("AccountingCodes", "acc");
+                    b.ToTable("AccountingCodes", "acc", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
                 });
 
             modelBuilder.Entity("Caspian.Engine.Model.ExceptionData", b =>
@@ -69,30 +71,25 @@ namespace Investment.Model.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("ErrorFileName")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<short?>("LineNumber")
                         .HasColumnType("smallint");
 
                     b.Property<DateTime>("RegisterDate")
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasPrecision(2)
                         .HasColumnType("datetime2");
 
                     b.Property<short>("RepetitionTimes")
                         .HasColumnType("smallint");
 
                     b.Property<string>("SourceCodeFileName")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<byte>("SubSystemKind")
                         .HasColumnType("tinyint");
 
                     b.Property<string>("Version")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -114,8 +111,6 @@ namespace Investment.Model.Migrations
                         .HasColumnType("int");
 
                     b.Property<DateTime>("RegisterDate")
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasPrecision(2)
                         .HasColumnType("datetime2");
 
                     b.Property<int>("UserId")
@@ -150,22 +145,20 @@ namespace Investment.Model.Migrations
                     b.Property<int>("Ordering")
                         .HasColumnType("int");
 
-                    b.Property<bool>("ShowonMenu")
+                    b.Property<bool>("ShowOnMenu")
                         .HasColumnType("bit");
 
                     b.Property<int>("SourceId")
                         .HasColumnType("int");
 
-                    b.Property<byte>("SubSystemKind")
+                    b.Property<byte>("SubsystemKind")
                         .HasColumnType("tinyint");
 
                     b.Property<string>("Title")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("URL")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -217,18 +210,16 @@ namespace Investment.Model.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("IconFont")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Ordering")
                         .HasColumnType("int");
 
-                    b.Property<byte>("SubSystemKind")
+                    b.Property<byte>("SubsystemKind")
                         .HasColumnType("tinyint");
 
                     b.Property<string>("Title")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -247,16 +238,13 @@ namespace Investment.Model.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("ConcurrencyStamp")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("NormalizedName")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -278,23 +266,19 @@ namespace Investment.Model.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("ConcurrencyStamp")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Email")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
                     b.Property<string>("FName")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("LName")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
@@ -303,42 +287,37 @@ namespace Investment.Model.Migrations
                         .HasColumnType("datetimeoffset");
 
                     b.Property<string>("MobileNumber")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("NormalizedEmail")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("NormalizedUserName")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Password")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PasswordHash")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PhoneNumber")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
 
                     b.Property<string>("SecurityStamp")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
 
                     b.Property<string>("UserName")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -679,7 +658,7 @@ namespace Investment.Model.Migrations
 
                     b.HasIndex("OrganUnitId");
 
-                    b.ToTable("OrganPost");
+                    b.ToTable("OrganPosts", "ivm");
                 });
 
             modelBuilder.Entity("Investment.Model.OrganUnit", b =>
@@ -775,8 +754,7 @@ namespace Investment.Model.Migrations
                 {
                     b.HasOne("Accounting.Model.AccountingCode", "ParentCode")
                         .WithMany("DetailsCode")
-                        .HasForeignKey("ParentCodeId")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .HasForeignKey("ParentCodeId");
 
                     b.Navigation("ParentCode");
                 });
@@ -786,7 +764,7 @@ namespace Investment.Model.Migrations
                     b.HasOne("Caspian.Engine.Model.ExceptionData", "ExceptionData")
                         .WithMany("Details")
                         .HasForeignKey("ExceptionDataId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Caspian.Engine.Model.User", "User")
@@ -804,8 +782,7 @@ namespace Investment.Model.Migrations
                 {
                     b.HasOne("Caspian.Engine.Model.MenuCategory", "MenuCategory")
                         .WithMany("Menus")
-                        .HasForeignKey("MenuCategoryId")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .HasForeignKey("MenuCategoryId");
 
                     b.Navigation("MenuCategory");
                 });
@@ -815,13 +792,12 @@ namespace Investment.Model.Migrations
                     b.HasOne("Caspian.Engine.Model.Menu", "Menu")
                         .WithMany("Accessibilities")
                         .HasForeignKey("MenuId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Caspian.Engine.Model.Role", "Role")
                         .WithMany("MenuAccessibilities")
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .HasForeignKey("RoleId");
 
                     b.HasOne("Caspian.Engine.Model.User", "User")
                         .WithMany("Accessibilities")
@@ -839,7 +815,7 @@ namespace Investment.Model.Migrations
                     b.HasOne("Caspian.Engine.Model.Role", "Role")
                         .WithMany("Memberships")
                         .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Caspian.Engine.Model.User", "User")
@@ -880,7 +856,7 @@ namespace Investment.Model.Migrations
                     b.HasOne("Accounting.Model.AccountingCode", "AccountingCode")
                         .WithMany()
                         .HasForeignKey("AccountingCodeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("Investment.Model.Location", "City")

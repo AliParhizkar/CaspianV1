@@ -98,7 +98,7 @@ namespace Caspian.Engine.Service
         void CopyObject(object data, object levelData)
         {
             var levelDataType = levelData.GetType();
-            foreach(var info in data.GetType().GetProperties().Where(t => t.IsCollectible))
+            foreach(var info in data.GetType().GetProperties().Where(t => t.IsDynamicDataProperty()))
             {
                 if (info.Name != "__Details")
                 {

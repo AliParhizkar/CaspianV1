@@ -2,11 +2,14 @@
 
 	<PropertyGroup>
 
-		<TargetFramework>net8.0</TargetFramework>
+		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>disable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<OutputType>Library</OutputType>
 		<BaseOutputPath>bin\Demo\</BaseOutputPath>
+		<!-- Library consumed by Main: serve wwwroot under /_content/Demo.Web/ (Sdk.Web defaults to "/" and Root mode) -->
+		<StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
+		<StaticWebAssetBasePath>_content/Demo.Web</StaticWebAssetBasePath>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -35,7 +38,7 @@
 	    <Isolated>false</Isolated>
 	    <EmbedInteropTypes>true</EmbedInteropTypes>
 	  </COMReference>
-		<PackageReference Include="Aspose.Words" Version="26.2.0" />
+		<PackageReference Include="Aspose.Words" Version="26.11.0" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -43,12 +46,12 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Mammoth" Version="1.11.0" />
-		<PackageReference Include="Microsoft.Data.SqlClient" Version="5.1.4" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.1" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="8.0.1" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.1" />
-		<PackageReference Include="Microsoft.TypeScript.MSBuild" Version="5.6.2">
+		<PackageReference Include="Mammoth" Version="1.13.0" />
+		<PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="10.0.15" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
+		<PackageReference Include="Microsoft.TypeScript.MSBuild" Version="6.0.3">
 		  <PrivateAssets>all</PrivateAssets>
 		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>

@@ -17,7 +17,7 @@ namespace Demo.Model.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.1")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -37,7 +37,6 @@ namespace Demo.Model.Migrations
                         .HasColumnType("smallint");
 
                     b.Property<DateTime>("RegisterDate")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("datetime2");
 
                     b.Property<short>("RepetitionTimes")
@@ -72,7 +71,6 @@ namespace Demo.Model.Migrations
                         .HasColumnType("int");
 
                     b.Property<DateTime>("RegisterDate")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("datetime2");
 
                     b.Property<int>("UserId")
@@ -468,7 +466,7 @@ namespace Demo.Model.Migrations
 
                     b.HasIndex("UpsertUserId");
 
-                    b.ToTable("Countries ", "demo");
+                    b.ToTable("Countries", "demo");
                 });
 
             modelBuilder.Entity("Demo.Model.Courier", b =>
@@ -534,7 +532,7 @@ namespace Demo.Model.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)")
-                        .HasComputedColumnSql("(case when [CustomerType]=(1) then ([FName]+' ')+[LName] else [CompanyName] end)");
+                        .HasComputedColumnSql("(case when [CustomerType]=(0) then ([FName]+' ')+[LName] else [CompanyName] end)");
 
                     b.Property<int>("CustomerNumber")
                         .HasColumnType("int");

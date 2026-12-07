@@ -9,7 +9,8 @@ namespace Caspian.Engine.Model
         {
             base.OnModelCreating(modelBuilder);
             modelBuilder.Entity<User>().Property(t => t.PasswordHash).HasMaxLength(200);
-            modelBuilder.Entity<UserClaim>();
+            // Same table ASP.NET Identity reads at sign-in (see ApplicationDbContext); it was dbo.UserClaim before V6.
+            modelBuilder.Entity<UserClaim>().ToTable("UserClaims", "cmn");
         }
     }
 }

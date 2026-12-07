@@ -12,7 +12,7 @@
 
 
 	<PropertyGroup>
-		<TargetFramework>net8.0</TargetFramework>
+		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>disable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<TypeScriptModuleKind>none</TypeScriptModuleKind>
@@ -34,15 +34,15 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="8.0.1" />
-		<PackageReference Include="Microsoft.AspNetCore.Components.Forms" Version="8.0.1" />
-		<PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="8.0.1" />
-		<PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="8.0.0" />
-		<PackageReference Include="Microsoft.Data.SqlClient" Version="5.1.4" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.1" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="8.0.1" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.1" />
-		<PackageReference Include="Microsoft.JSInterop" Version="8.0.1" />
+		<PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="10.0.15" />
+		<PackageReference Include="Microsoft.AspNetCore.Components.Forms" Version="10.0.15" />
+		<PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.15" />
+		<PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.15" />
+		<PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="10.0.15" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
+		<PackageReference Include="Microsoft.JSInterop" Version="10.0.15" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -50,7 +50,7 @@
 		<ProjectReference Include="..\Engine\Engine.Model\Engine.Model.csproj" />
 	</ItemGroup>
 	<ItemGroup>
-		<PackageReference Include="Microsoft.TypeScript.MSBuild" Version="5.6.2">
+		<PackageReference Include="Microsoft.TypeScript.MSBuild" Version="6.0.3">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>

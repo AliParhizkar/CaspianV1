@@ -262,7 +262,7 @@ namespace Caspian.UI
                             var result = list.SingleOrDefault();
                             var foreignKeyValue = Activator.CreateInstance(info.PropertyType);
                             foreach (PropertyInfo info1 in result.GetType().GetProperties())
-                                if (info1.IsCollectible)
+                                if (info1.IsDynamicDataProperty())
                                     IQueryableExtension.UpdateEntity(foreignKeyValue, info1.Name, info1.GetValue(result));
                             info.SetValue(entity, foreignKeyValue);
                         }

@@ -17,7 +17,7 @@ namespace Engine.Model.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.1")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -988,7 +988,7 @@ namespace Engine.Model.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("UserClaim");
+                    b.ToTable("UserClaims", "cmn");
                 });
 
             modelBuilder.Entity("Caspian.Engine.Model.UserLogin", b =>
@@ -1024,8 +1024,8 @@ namespace Engine.Model.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("UserAgent")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");

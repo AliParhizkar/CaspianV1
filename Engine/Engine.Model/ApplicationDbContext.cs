@@ -12,6 +12,9 @@ namespace Engine.Model
             base.OnModelCreating(builder);
 
             builder.Entity<User>().ToTable("Users", "cmn");
+            // cmn.Users.Name is a computed column (created by the Engine migrations from [ComputedSqlColumn]);
+            // without this, UserManager.CreateAsync tries to insert into it and fails.
+            builder.Entity<User>().Property(t => t.Name).HasComputedColumnSql("[FName] + ' ' + [LName]");
             builder.Entity<Role>().ToTable("Roles", "cmn");
             builder.Entity<UserMembership>().ToTable("UsersMembership", "cmn");
             builder.Entity<UserClaim>().ToTable("UserClaims", "cmn");

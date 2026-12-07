@@ -41,6 +41,17 @@ namespace Caspian.Common.Extension
         }
 
         /// <summary>
+        /// True for the data properties of a type that System.Linq.Dynamic.Core generates at runtime (DynamicClassFactory),
+        /// such as the projections built for grids and reports. Excludes the indexer the generated type inherits from
+        /// DynamicClass: on .NET 10, IsCollectible is also true for that indexer when it is reached through the generated
+        /// type, and reading it without an index throws TargetParameterCountException.
+        /// </summary>
+        public static bool IsDynamicDataProperty(this PropertyInfo info)
+        {
+            return info.IsCollectible && info.GetIndexParameters().Length == 0;
+        }
+
+        /// <summary>
         /// If type is enum and all that fields is power of 2 true else false
         /// </summary>
         public static bool IsMultiSelectEnum(this Type type)
