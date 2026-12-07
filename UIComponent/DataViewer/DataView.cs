@@ -296,6 +296,7 @@ namespace Caspian.UI
             var pKey = typeof(TEntity).GetPrimaryKey();
             var id = Convert.ToInt32(pKey.GetValue(entity));
             using var scope = ServiceScopeFactory.CreateScope();
+            scope.SetLanguage(PageData?.Language);
             var service = scope.ServiceProvider.GetService(typeof(IBaseService<TEntity>)) as BaseService<TEntity>;
             if (BatchService?.ThirdLevelProperty != null)
             {

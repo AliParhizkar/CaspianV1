@@ -4,6 +4,7 @@ using Microsoft.JSInterop;
 using System.ComponentModel;
 using System.Linq.Expressions;
 using Caspian.Common.Extension;
+using Caspian.Common.Localization;
 using System.Linq.Dynamic.Core;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
@@ -158,7 +159,7 @@ namespace Caspian.UI
         {
             if (ValidationFunc != null && !ValidationFunc.Invoke(Value))
             {
-                ErrorMessage = "مقدار این فیلد اجباری است.";
+                ErrorMessage = CaspianTexts.Get("This field is required", PageData?.Language);
                 return false;
             }
             return true;

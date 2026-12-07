@@ -9,25 +9,25 @@ namespace Caspian.Engine.Service
         public DataModelFieldService(IServiceProvider provider)
             :base(provider)
         {
-            RuleFor(t => t.EntityFullName).Custom(t => t.EntityFullName.HasValue() && t.FieldType.HasValue, "نوع موجودیت و نوع فیلد فقط یکی می تواند پر باشد")
-                .Custom(t => !t.EntityFullName.HasValue() && t.FieldType == null, "نوع موجودیت و نوع فیلد یکی باید پر باشد")
-                .UniqueAsync("پارامتری از نوع این موجودیت در مدل داده ای وجود دارد");
+            RuleFor(t => t.EntityFullName).Custom(t => t.EntityFullName.HasValue() && t.FieldType.HasValue, "Only one of the entity type and the field type can be set")
+                .Custom(t => !t.EntityFullName.HasValue() && t.FieldType == null, "Either the entity type or the field type must be set")
+                .UniqueAsync("The data model already has a parameter of this entity type");
             
             
-            RuleFor(t => t.FieldType).Custom(t => t.EntityFullName.HasValue() && t.FieldType.HasValue, "نوع موجودیت و نوع فیلد فقط یکی می تواند پر باشد")
-                .Custom(t => !t.EntityFullName.HasValue() && t.FieldType == null, "نوع موجودیت و نوع فیلد یکی باید پر باشد")
+            RuleFor(t => t.FieldType).Custom(t => t.EntityFullName.HasValue() && t.FieldType.HasValue, "Only one of the entity type and the field type can be set")
+                .Custom(t => !t.EntityFullName.HasValue() && t.FieldType == null, "Either the entity type or the field type must be set")
                 .CustomAsync(async t => 
                 {
                     if (t.FieldType != DataModelFieldType.MultiOptions && t.Id > 0)
                         return await new DataModelOptionService(provider).GetAll().AnyAsync(u => u.FieldId == t.Id);
                     return false;
-                }, "فیلد دارای گزینه می باشد و امکان تغییر نوع آن وجود ندارد");
+                }, "The field has options, so its type cannot be changed");
             
-            RuleFor(t => t.Title).Required().UniqueAsync(t => t.DataModelId, "آبجکتی با این عنوان در فرم ثبت شده است");
+            RuleFor(t => t.Title).Required().UniqueAsync(t => t.DataModelId, "The form already has an object with this title");
             RuleFor(t => t.EntityTypeId).Required(t => t.FieldType == DataModelFieldType.Relational)
-                .Custom(t => t.EntityTypeId.HasValue && t.FieldType != DataModelFieldType.Relational, "نوع موجودیت باید خالی باشد.");
-            RuleFor(t => t.FieldName).Required().UniqueAsync(t => t.DataModelId, "آبجکتی با این عنوان در فرم ثبت شده است")
-                .CustomValue(t => t.IsValidIdentifire(), "برای تعریف متغیر فقط از کاراکترهای لاتین و یا اعداد استفاده کنید.");
+                .Custom(t => t.EntityTypeId.HasValue && t.FieldType != DataModelFieldType.Relational, "The entity type must be empty");
+            RuleFor(t => t.FieldName).Required().UniqueAsync(t => t.DataModelId, "The form already has an object with this title")
+                .CustomValue(t => t.IsValidIdentifire(), "Use only Latin letters and digits in the variable name");
         }
 
         public static string GetFieldTypeName(DataModelField field)
@@ -48,7 +48,7 @@ namespace Caspian.Engine.Service
                     return "int?";
                 case DataModelFieldType.MultiOptions:
                     return field.FieldName;
-                default: throw new NotImplementedException("خطای عدم پیاده سازی");
+                default: throw new NotImplementedException("Not implemented");
             }
         }
     }

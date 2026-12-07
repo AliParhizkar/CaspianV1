@@ -33,7 +33,7 @@ namespace Caspian.Common
                 case ExpressionType.Conditional:
                     return true;
                 default:
-                    throw new NotImplementedException("عدم پیاده سازی");
+                    throw new NotImplementedException("Not implemented");
             }
         }
 
@@ -80,7 +80,7 @@ namespace Caspian.Common
                     var constantExpr = expr as ConstantExpression;
                     return constantExpr.Type;
                 default:
-                    throw new Exception("خطا:Expression is invalid");
+                    throw new Exception("Error: The expression is invalid");
             }
         }
 
@@ -141,7 +141,7 @@ namespace Caspian.Common
                         break;
                     default:
                         if (expr.NodeType != ExpressionType.Constant && expr.NodeType != ExpressionType.Parameter)
-                            throw new Exception("خطا:Expresion is invalid");
+                            throw new Exception("Error: The expression is invalid");
                         break;
                 }
 
@@ -237,7 +237,7 @@ namespace Caspian.Common
                     var parameters = lambdExpr.Parameters.Select(t => Survey(t, arg2, arg3, method, target) as ParameterExpression);
                     return Expression.Lambda(body, parameters);
             }
-            throw new Exception("خطا:Expression type is invalid");
+            throw new Exception("Error: The expression type is invalid");
         }
 
         private Expression CallMethod(Expression arg1, object arg2, object arg3, MethodInfo method, object target)
@@ -284,7 +284,7 @@ namespace Caspian.Common
                 case ExpressionType.NotEqual:
                     return Expression.NotEqual(left, right);
             }
-            throw new Exception("خطا:Expresion is invalid");
+            throw new Exception("Error: The expression is invalid");
         }
     }
 }

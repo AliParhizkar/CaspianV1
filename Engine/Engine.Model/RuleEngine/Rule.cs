@@ -66,14 +66,14 @@ namespace Caspian.Engine
         /// <summary>
         /// لیست توکن های این قانون
         /// </summary>
-        [CheckOnDelete("این Rule دارای توکن است و امکان حذف آن وجود ندارد")]
+        [CheckOnDelete("The rule has tokens, so it cannot be deleted")]
         [InverseProperty("Rule")]
         public IList<Token> Tokens { get; set; }
 
         [InverseProperty("RuleValue")]
         public IList<Token> TokensValue { get; set; }
 
-        [CheckOnDelete("قانون دارای پارامتر است و امکان حذف آن وجود ندارد.")]
+        [CheckOnDelete("The rule has parameters, so it cannot be deleted")]
         public ICollection<DataParameter> DataParameters { get; set; }
 
         public ICollection<ReportParam> ReportParams { get; set; }

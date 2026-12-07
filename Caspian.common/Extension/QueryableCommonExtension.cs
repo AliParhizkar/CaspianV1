@@ -45,7 +45,7 @@ namespace Caspian.Common
                         else if (member.MemberType == MemberTypes.Property)
                             constValue = (member as PropertyInfo).GetValue(constValue);
                         else
-                            throw new NotImplementedException("خطای عدم پیاده سازی");
+                            throw new NotImplementedException("Not implemented");
                     }
                     dic.Add(columnName, constValue);
                 }
@@ -55,7 +55,7 @@ namespace Caspian.Common
                     dic.Add(columnName, expr1.Expression);
                 }
                 else
-                    throw new NotImplementedException("خطای عدم پیاده سازی");
+                    throw new NotImplementedException("Not implemented");
             }
             var dynamicType = DynamicClassFactory.CreateType(list, false);
             var exprList = dic.Where(t => t.Value is Expression).Select(t => t.Value as Expression).ToList();

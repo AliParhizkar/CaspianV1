@@ -52,13 +52,13 @@ namespace Caspian.Engine.Model
         /// <summary>
         /// گزارش های این گروه
         /// </summary>
-        [CheckOnDelete("گروه دارای گزارش می باشد و امکان حذف آن وجود ندارد")]
+        [CheckOnDelete("The group has reports, so it cannot be deleted")]
         public IList<Report> Reports { get; set; }
 
-        [NotMapped, CheckOnDelete("گروه دارای گزارش می باشد و امکان حذف آن وجود ندارد")]
+        [NotMapped, CheckOnDelete("The group has reports, so it cannot be deleted")]
         public IList<ReportGroupParameter> ReportGroupParameters { get; set; }
 
-        [CheckOnDelete("گروه دارای پارامتر تجمیعی می باشد و امکان حذف آن وجود ندارد.")]
+        [CheckOnDelete("The group has aggregate parameters, so it cannot be deleted")]
         public IList<AggregateReportGroupParameter> AggregateReportGroupParameters { get; set; }
     }
 }

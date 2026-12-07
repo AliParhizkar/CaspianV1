@@ -21,7 +21,7 @@
                 @while (ex != null)
                 {
                     var exceptionData = GetExceptionData(ex);
-                    <div class="c-message">@ex.Message</div>
+                    <div class="c-message">@CaspianTexts.Get(ex.Message, PageData?.Language)</div>
                     <div class="c-file-detail row p-2">
                         <div class="col-md-1">
                             <label>File name: </label>

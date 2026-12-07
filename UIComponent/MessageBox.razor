@@ -44,11 +44,11 @@
             @switch (messageType)
             {
                 case MessageType.Quession:
-                    <button class="c-btn c-primary" @onclick="() => { UpdateConfirmResult(true); }">@YesButtonTitle</button>
-                    <button class="c-btn c-danger" @onclick="() => {UpdateConfirmResult(false); }">@NoButtonTitle</button>
+                    <button class="c-btn c-primary" @onclick="() => { UpdateConfirmResult(true); }">@(YesButtonTitle ?? CaspianTexts.Get("Yes", TextLanguage))</button>
+                    <button class="c-btn c-danger" @onclick="() => {UpdateConfirmResult(false); }">@(NoButtonTitle ?? CaspianTexts.Get("No", TextLanguage))</button>
                     break;
                 case MessageType.Info:
-                    <button class="c-btn c-primary" @onclick="() => {UpdateConfirmResult(true); }">@OkButtonTitle</button>
+                    <button class="c-btn c-primary" @onclick="() => {UpdateConfirmResult(true); }">@(OkButtonTitle ?? CaspianTexts.Get("Ok", TextLanguage))</button>
                     break;
             }
         </div>
@@ -73,22 +73,10 @@
     [CascadingParameter]
     internal PageData PageData { get; set; }
 
-
-    protected override void OnInitialized()
-    {
-        if (PageData?.Language == Language.Fa)
-        {
-            OkButtonTitle = YesButtonTitle = "تائید";
-            NoButtonTitle = "انصراف";
-        }
-        else
-        {
-            OkButtonTitle = "Ok";
-            YesButtonTitle = "Yes";
-            NoButtonTitle = "No";
-        }
-        base.OnInitialized();
-    }
+    /// <summary>
+    /// The language of the default button titles.
+    /// </summary>
+    Language? TextLanguage => PageData?.Language ?? service.Language;
 
     [Parameter]
     public string Message { get; set; }

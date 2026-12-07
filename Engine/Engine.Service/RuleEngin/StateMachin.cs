@@ -77,7 +77,7 @@ namespace Caspian.Engine
         {
             var relation = Relations.SingleOrDefault(t => t.TokenKind == tokenKind && t.FromStateId == CurrentState.Id);
             if (relation == null)
-                throw new Exception("وضعیت نامعتبر", null);
+                throw new Exception("Error: Invalid state", null);
             CurrentState = States.Single(t => t.Id == relation.ToStateId);
             return CurrentState;
         }

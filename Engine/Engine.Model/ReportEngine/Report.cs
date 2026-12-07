@@ -41,10 +41,10 @@ namespace Caspian.Engine.Model
         [CheckOnDelete("The report has parameter(s) and can not be removed")]
         public IList<ReportParam> ReportParams { get; set; }
 
-        [CheckOnDelete("گزارش دارای پارامتر تجمعی می باشد و امکان حذف آن وجود ندارد.")]
+        [CheckOnDelete("The report has aggregate parameters, so it cannot be deleted")]
         public IList<AggregateReportParameter> AggregateReportParameters { get; set; }
 
-        [CheckOnDelete("گزارش دارای پنل می باشد و امکان حذف آن وجود ندارد")]
+        [CheckOnDelete("The report has panels, so it cannot be deleted")]
         public ICollection<TabPanel> TabPanels { get; set; }
     }
 }

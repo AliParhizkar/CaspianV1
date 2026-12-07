@@ -89,14 +89,7 @@
                     }
                     else
                     {
-                        if (dataService.Language == Language.Fa)
-                        {
-                            <h1 style="color:red">شما به این صفحه دسترسی ندارید</h1>
-                        }
-                        else
-                        {
-                            <h1 style="color:red">You do not have access to this page</h1>
-                        }
+                        <h1 style="color:red">@CaspianTexts.Get("You do not have access to this page", dataService.Language)</h1>
                     }
                 </div>
             }
@@ -128,42 +121,42 @@
                 </div>
             </div>
             <div class="c-pakage">
-                <div class="c-pakage-head">مالی </div>
+                <div class="c-pakage-head">@CaspianTexts.Get("Finance", dataService.Language)</div>
                 <div class="c-subsystems">
                     <a href="/Accounting">
                         <div class="c-subsystem">
                             <span class="fa fa-code"></span>
-                            <span>حسابداری</span>
+                            <span>@CaspianTexts.Get("Accounting", dataService.Language)</span>
                         </div>
                     </a>
                     <a href="/Marketing">
                         <div class="c-subsystem">
                             <span class="fa fa-code"></span>
-                            <span>فروش</span>
+                            <span>@CaspianTexts.Get("Sales", dataService.Language)</span>
                         </div>
                     </a>
                     <a href="/Warehouse">
                         <div class="c-subsystem">
                             <span class="fa fa-code"></span>
-                            <span>انبار</span>
+                            <span>@CaspianTexts.Get("Warehouse", dataService.Language)</span>
                         </div>
                     </a>
                     <a href="/Procurement/">
                         <div class="c-subsystem">
                             <span class="fa fa-code"></span>
-                            <span>تدارکات</span>
+                            <span>@CaspianTexts.Get("Procurement", dataService.Language)</span>
                         </div>
                     </a>
                     <a href="/Investment/">
                         <div class="c-subsystem">
                             <span class="fa fa-code"></span>
-                            <span>اموال و دارایی ثابت</span>
+                            <span>@CaspianTexts.Get("Fixed assets", dataService.Language)</span>
                         </div>
                     </a>
                     <a href="/PaymentAndReceipt/">
                         <div class="c-subsystem">
                             <span class="fa fa-code"></span>
-                            <span>دریافت و پرداخت</span>
+                            <span>@CaspianTexts.Get("Payment and receipt", dataService.Language)</span>
                         </div>
                     </a>
                 </div>
@@ -174,7 +167,7 @@
 
 @if (MultiLanguage.CanDefineLanguage)
 {
-    <Window @bind-Status="status" Style="width:400px" Title="عنوان" Modal>
+    <Window @bind-Status="status" Style="width:400px" Title="@(CaspianTexts.Get("Title", dataService.Language))" Modal>
         <div class="row c-controls">
             @if (ctrId.HasValue())
             {

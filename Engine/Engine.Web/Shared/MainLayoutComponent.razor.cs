@@ -92,6 +92,8 @@ namespace Caspian.Engine.Shared
             time = DateTime.Now.TimeOfDay.ShortString();
             pageData.RightToLeft = RightToLeft;
             pageData.Language = RightToLeft ? Language.Fa : Language.En;
+            // Components and services that don't get the PageData read the language from here.
+            dataService.Language = pageData.Language;
             var uri = new Uri(navigationManager.Uri);
             var url = uri.AbsolutePath;
             if (url.StartsWith("/"))

@@ -30,14 +30,14 @@
                     @switch (valueTypeControl)
                     {
                         case ValueTypeControl.Numeric:
-                            <NumericTextBox TValue="object" ValueChanged="SearchByFromValue" placeholder="از" />
+                            <NumericTextBox TValue="object" ValueChanged="SearchByFromValue" placeholder="@FromText" />
                             break;
                         case ValueTypeControl.Date:
-                            <span>از</span>
-                            <DatePicker TValue="DateOnly?" ValueChanged="SearchByFromValue" placeholder="از" />
+                            <span>@FromText</span>
+                            <DatePicker TValue="DateOnly?" ValueChanged="SearchByFromValue" placeholder="@FromText" />
                             break;
                         case ValueTypeControl.Time:
-                            <Timepicker TValue="object" ValueChanged="SearchByFromValue" placeholder="از" />
+                            <Timepicker TValue="object" ValueChanged="SearchByFromValue" placeholder="@FromText" />
                             break;
                         case ValueTypeControl.Boolean:
                             <CheckBox TValue="bool?" ValueChanged="SearchByValue" />
@@ -48,14 +48,14 @@
                     @switch (valueTypeControl)
                     {
                         case ValueTypeControl.Numeric:
-                            <NumericTextBox TValue="object" ValueChanged="SearchByToValue" placeholder="تا" />
+                            <NumericTextBox TValue="object" ValueChanged="SearchByToValue" placeholder="@ToText" />
                             break;
                         case ValueTypeControl.Date:
-                            <span>تا</span>
-                            <DatePicker TValue="DateOnly?" ValueChanged="SearchByToValue" placeholder="تا" />
+                            <span>@ToText</span>
+                            <DatePicker TValue="DateOnly?" ValueChanged="SearchByToValue" placeholder="@ToText" />
                             break;
                                 case ValueTypeControl.Time:
-                            <Timepicker TValue="object" ValueChanged="SearchByToValue" placeholder="تا" />
+                            <Timepicker TValue="object" ValueChanged="SearchByToValue" placeholder="@ToText" />
                             break;
                     }
                 </div>

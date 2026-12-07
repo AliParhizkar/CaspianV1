@@ -28,10 +28,10 @@ namespace Caspian.Engine.Model
         [ForeignKey(nameof(ReportGroupId))]
         public ReportGroup ReportGroup { get; set; }
 
-        [CheckOnDelete("پارامتر دارای پارامتر فرعی می باشد و امکان حذف آن وجود ندارد")]
+        [CheckOnDelete("The parameter has sub-parameters, so it cannot be deleted")]
         public IList<AggregateReportGroupParameter> Parameters { get; set; }
 
-        [CheckOnDelete("این پارامتر در گزارش استفاده شده و امکان حذف آن وجود ندارد.")]
+        [CheckOnDelete("The parameter is used in a report, so it cannot be deleted")]
         public ICollection<AggregateReportParameter> AggregateReportParameters { get; set; }
     }
 }

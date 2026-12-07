@@ -21,7 +21,7 @@ namespace Caspian.Engine.Model
 
         public int Ordering { get; set; }
 
-        [CheckOnDelete("منوی اصلی دارای منوی فرعی می باشد و امکان حذف آن وجود ندارد")]
+        [CheckOnDelete("The menu has submenus, so it cannot be deleted")]
         public IList<Menu> Menus { get; set; }
     }
 }

@@ -12,16 +12,16 @@ namespace Caspian.Engine.Service
     {
         void BindRule(Report report)
         {
-            RuleFor(t => t.DataLevel).Custom(t => t.DataLevel < 1 || t.DataLevel > 3, "سطح داده باید بین یک تا سه باشد");
+            RuleFor(t => t.DataLevel).Custom(t => t.DataLevel < 1 || t.DataLevel > 3, "The data level must be between 1 and 3");
             RuleForRemove().CustomAsync(async t =>
             {
                 var param = await ServiceProvider.GetService<ReportParamService>().GetAll().Include(t => t.Report)
                     .SingleAsync(t.Id);
                 return param.Report.PrintFileName.HasValue();
             }, "After creating the report, it is not possible to delete the report parameters");
-            RuleFor(t => t.ReportGroupParameterId).Custom(t => report.ReportParams.Any(u => u != t && u.ReportId == t.ReportId && u.ReportGroupParameterId == t.ReportGroupParameterId), "این گروه پارامتر قبلا اضافه شده است.");
-            RuleFor(t => t.DataLevel).Custom(t => report.ReportType >= ReportType.TowLevels && !report.ReportParams.Any(t => t.DataLevel == 2), "گزارش باید حداقلی یک فیلد سطح دو داشته باشد");
-            RuleFor(t => t.DataLevel).Custom(t => report.ReportType == ReportType.ThirdLevels && !report.ReportParams.Any(t => t.DataLevel == 3), "گزارش باید حداقلی یک فیلد سطح سه داشته باشد");
+            RuleFor(t => t.ReportGroupParameterId).Custom(t => report.ReportParams.Any(u => u != t && u.ReportId == t.ReportId && u.ReportGroupParameterId == t.ReportGroupParameterId), "This parameter group has already been added");
+            RuleFor(t => t.DataLevel).Custom(t => report.ReportType >= ReportType.TowLevels && !report.ReportParams.Any(t => t.DataLevel == 2), "The report must have at least one level-2 field");
+            RuleFor(t => t.DataLevel).Custom(t => report.ReportType == ReportType.ThirdLevels && !report.ReportParams.Any(t => t.DataLevel == 3), "The report must have at least one level-3 field");
         }
 
         public ReportParamService(IServiceProvider provider)

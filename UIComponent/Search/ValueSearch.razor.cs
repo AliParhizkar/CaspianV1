@@ -3,6 +3,7 @@ using System.Reflection;
 using System.ComponentModel;
 using System.Linq.Expressions;
 using Caspian.Common.Extension;
+using Caspian.Common.Localization;
 using Microsoft.AspNetCore.Components;
 
 namespace Caspian.UI
@@ -23,6 +24,12 @@ namespace Caspian.UI
 
         [CascadingParameter]
         internal PageData PageData { get; set; }
+
+        /// <summary>
+        /// Placeholders of the range's two inputs.
+        /// </summary>
+        string FromText => CaspianTexts.Get("From", PageData?.Language);
+        string ToText => CaspianTexts.Get("To", PageData?.Language);
 
         [Parameter]
         public int? TotalSpan { get; set; }

@@ -166,7 +166,7 @@ namespace Caspian.Common.Extension
         {
             var keys = type.GetProperties().Where(t => t.CustomAttributes.Any(u => u.AttributeType == typeof(KeyAttribute))).ToList();
             if (keys.Count != 1 && !checkAnyType)
-                throw new Exception("خطا:Type " + type.Name + " must be has a key");
+                throw new Exception("Error: Type " + type.Name + " must have a key");
             return keys.SingleOrDefault();
         }
 

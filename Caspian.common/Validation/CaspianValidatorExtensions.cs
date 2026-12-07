@@ -8,6 +8,7 @@ using System.Linq.Expressions;
 using System.Linq.Dynamic.Core;
 using Caspian.Common.Extension;
 using Caspian.Common.Attributes;
+using Caspian.Common.Localization;
 using Microsoft.EntityFrameworkCore;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,7 +36,7 @@ namespace Caspian.Common
             return ruleBuilder.Custom((value, context) =>
             {
                 if (func.Invoke(context.InstanceToValidate))
-                    context.AddFailure(message);
+                    context.AddFailure(context.Localize(message));
             });
         }
 
@@ -46,7 +47,7 @@ namespace Caspian.Common
             {
                 var message = func.Invoke(context.InstanceToValidate);
                 if (message.HasValue())
-                    context.AddFailure(message);
+                    context.AddFailure(context.Localize(message));
             });
         }
 
@@ -70,7 +71,7 @@ namespace Caspian.Common
                     var lambda = Expression.Lambda(expr, parameter);
                     var result = await service.GetAllRecords().Where(lambda).ToDynamicListAsync();
                     if (result.Count == 0)
-                        context.AddFailure(message);
+                        context.AddFailure(context.Localize(message));
                 }
             });
         }
@@ -98,7 +99,7 @@ namespace Caspian.Common
                     var lambda = Expression.Lambda(expr, parameter);
                     var result = await service.GetAllRecords().Where(lambda).ToDynamicListAsync();
                     if (result.Count == 0)
-                        context.AddFailure(message);
+                        context.AddFailure(context.Localize(message));
                 }
             });
         }
@@ -128,7 +129,7 @@ namespace Caspian.Common
                 var str = expr.ToString();
                 str = str.Substring(str.IndexOf('.') + 1);
                 if (!str.StartsWith(info.Name))
-                    throw new CaspianException($"خطا: PathExpression should started width {context.PropertyPath}");
+                    throw new CaspianException($"Error: PathExpression should start with {context.PropertyPath}");
                 str = str.Substring(str.IndexOf('.') + 1);
                 expr = parameter.CreateMemberExpresion(str);
                 info = (expr as MemberExpression).Member as PropertyInfo;
@@ -140,7 +141,7 @@ namespace Caspian.Common
 
                 return expr;
             }
-            throw new NotImplementedException("خطای عدم پیاده سازی");
+            throw new NotImplementedException("Not implemented");
         }
 
         public static IRuleBuilderOptionsConditions<TModel, TProperty> CustomAsync<TModel, TProperty>(this IRuleBuilder<TModel, TProperty> ruleBuilder,
@@ -149,7 +150,7 @@ namespace Caspian.Common
             return ruleBuilder.CustomAsync(async (value, context, token) =>
             {
                 if (await func.Invoke((TModel)context.InstanceToValidate))
-                    context.AddFailure(message);
+                    context.AddFailure(context.Localize(message));
             });
         }
 
@@ -160,7 +161,7 @@ namespace Caspian.Common
             {
                 var message = await func.Invoke(context.InstanceToValidate);
                 if (message.HasValue())
-                    context.AddFailure(message);
+                    context.AddFailure(context.Localize(message));
             });
         }
 
@@ -170,20 +171,31 @@ namespace Caspian.Common
             return ruleBuilder.Custom((value, context) =>
             {
                 if (func.Invoke(value))
-                    context.AddFailure(message);
+                    context.AddFailure(context.Localize(message));
             });
         }
 
+        /// <summary>
+        /// The language of the user being validated, taken from the validating service's <see cref="CaspianDataService"/>.
+        /// English when it isn't known.
+        /// </summary>
         public static Language GetLanguage<TModel>(this ValidationContext<TModel> context)
         {
-            Language language = Language.En;
-            if (context.RootContextData.ContainsKey("__ServiceProvider"))
-            {
-                var provider = context.RootContextData["__ServiceProvider"] as IServiceProvider;
-                var service = provider.GetService<CaspianDataService>();
-                language = service.Language ?? Language.Fa;
-            }
-            return language;
+            if (context.RootContextData.TryGetValue("__ServiceProvider", out var value) && value is IServiceProvider provider)
+                return provider.GetService<CaspianDataService>()?.Language ?? Language.En;
+            return Language.En;
+        }
+
+        /// <summary>
+        /// Translates a message into the language of the user being validated (see <see cref="CaspianTexts"/>).
+        /// With arguments, the message is a format text such as "There is no {0} with ID {1}".
+        /// </summary>
+        public static string Localize<TModel>(this ValidationContext<TModel> context, string text, params object[] args)
+        {
+            var language = context.GetLanguage();
+            if (args == null || args.Length == 0)
+                return CaspianTexts.Get(text, language);
+            return CaspianTexts.Format(text, language, args);
         }
 
         public static IRuleBuilderOptionsConditions<TModel, TProperty> Required<TModel, TProperty>(this IRuleBuilder<TModel, TProperty> ruleBuilder, 
@@ -191,7 +203,6 @@ namespace Caspian.Common
         {
             return ruleBuilder.Custom((value, context) =>
             {
-                var language = context.GetLanguage();
                 if (value is string && Convert.ToString(value) == "")
                     value = default(TProperty);
                 if ((value == null) && func?.Invoke((TModel)context.InstanceToValidate) != false)
@@ -209,12 +220,9 @@ namespace Caspian.Common
                     if (index >= 0)
                         path = path.Substring(index + 2);
                     attr = typeof(TModel).GetMyProperty(path).GetCustomAttribute<DisplayNameAttribute>();
-                    var name = attr == null ? context.DisplayName : attr.DisplayName;
-                    if (language == Language.Fa)
-                        message = message ?? $"لطفا {name} را مشخص نمایید";
-                    else
-                        message = message ?? $"Please specify the {name}";
-                    context.AddFailure(message);
+                    var name = context.Localize(attr == null ? context.DisplayName : attr.DisplayName);
+                    // Don't assign to message: every validation run shares it, so the first run's text and language would stick.
+                    context.AddFailure(message == null ? context.Localize("Please specify the {0}", name) : context.Localize(message));
                 }
             });
         }
@@ -223,14 +231,13 @@ namespace Caspian.Common
         {
             return ruleBuilder.Custom((value, context) =>
             {
-                var language = context.GetLanguage();
                 if (value != null && (value.CompareTo(min) < 0  || value.CompareTo(max) > 0))
                 {
-                    if (language == Language.Fa)
-                        message = message ?? "مقدار " + context.DisplayName + " باید بین {0} و {1} باشد";
+                    // A caller's message uses {0} for min and {1} for max.
+                    if (message == null)
+                        context.AddFailure(context.Localize("The value of {0} should be between {1} and {2}", context.Localize(context.DisplayName), min, max));
                     else
-                        message = message ?? "The value of " + context.DisplayName + " should be between {0} and {1} ";
-                    context.AddFailure(string.Format(message, min, max));
+                        context.AddFailure(context.Localize(message, min, max));
                 }
             });
         }
@@ -243,13 +250,7 @@ namespace Caspian.Common
                 {
                     var strMobileNumber = mobileNumber.ToString();
                     if (!Regex.IsMatch(strMobileNumber, "09\\d{9}"))
-                    {
-                        var language = context.GetLanguage();
-                        if (language == Language.Fa)
-                            context.AddFailure("شماره همراه باید 11 رقم باشد و با 09 شروع شود");
-                        else
-                            context.AddFailure("Mobile number must be 11 digits and start with 09(09125845632)");
-                    }
+                        context.AddFailure(context.Localize("The mobile number must be 11 digits and start with 09"));
                 }
             });
         }
@@ -286,7 +287,7 @@ namespace Caspian.Common
                 if (idCard.HasValue())
                 {
                     if (!idCard.CheckIdCard(delimiterChar))
-                        context.AddFailure("شماره کارت ملی نامعتبر است");
+                        context.AddFailure(context.Localize("The national ID number is invalid"));
                 }
             });
         }
@@ -299,25 +300,26 @@ namespace Caspian.Common
                 {
                     var reg = new Regex(regularExpression);
                     if (!reg.IsMatch(value))
-                        context.AddFailure(errorMessage);
+                        context.AddFailure(context.Localize(errorMessage));
                 }
             });
         }
 
-        public static IRuleBuilderOptionsConditions<TModel, string> CheckEmail<TModel>(this IRuleBuilder<TModel, string> ruleBuilder, string errorMessage = "آدرس الکترونیکی نامعتبر است")
+        public static IRuleBuilderOptionsConditions<TModel, string> CheckEmail<TModel>(this IRuleBuilder<TModel, string> ruleBuilder, string errorMessage = "The email address is invalid")
         {
             return ruleBuilder.Custom((email, context) =>
             {
                 if (email.HasValue())
                 {
-                    var address = new MailAddress(email);
-                    if (address.Address.Equals(email, StringComparison.OrdinalIgnoreCase) )
-                        context.AddFailure(errorMessage);
+                    // Valid only if the whole text is the address, not for example a display name followed by <address>.
+                    var isValid = MailAddress.TryCreate(email, out var address) && address.Address.Equals(email, StringComparison.OrdinalIgnoreCase);
+                    if (!isValid)
+                        context.AddFailure(context.Localize(errorMessage));
                 }
             });
         }
 
-        public static IRuleBuilderOptionsConditions<TModel, string> CheckUrl<TModel>(this IRuleBuilder<TModel, string> ruleBuilder, string errorMessage = "آدرس نامعتبر است")
+        public static IRuleBuilderOptionsConditions<TModel, string> CheckUrl<TModel>(this IRuleBuilder<TModel, string> ruleBuilder, string errorMessage = "The URL is invalid")
         {
             return ruleBuilder.Custom((url, context) =>
             {
@@ -325,7 +327,7 @@ namespace Caspian.Common
                 {
                     var result = Uri.TryCreate(url, UriKind.Absolute, out var uri);
                     if (!result || uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
-                        context.AddFailure(errorMessage);
+                        context.AddFailure(context.Localize(errorMessage));
                 }
             });
         }
@@ -338,9 +340,9 @@ namespace Caspian.Common
                 {
                     var strTelNumber = telNumber.ToString();
                     if (strTelNumber.Length > 11 || strTelNumber.Length < 8)
-                        context.AddFailure("شماره تلفن باید 11 رقم باشد.");
+                        context.AddFailure(context.Localize("The phone number must have 8 to 11 digits"));
                     if (!strTelNumber.StartsWith("0") || strTelNumber.StartsWith("09"))
-                        context.AddFailure("فرمت شماره تلفن نادرست است");
+                        context.AddFailure(context.Localize("The phone number format is invalid"));
                 }
             });
         }
@@ -352,9 +354,9 @@ namespace Caspian.Common
                 if (areaCode.HasValue())
                 {
                     if (areaCode.Length != 3)
-                        context.AddFailure("پیش کد شهر باید 3 رقم باشد");
+                        context.AddFailure(context.Localize("The area code must be 3 digits"));
                     else if (!areaCode.StartsWith("0") || areaCode.StartsWith("09"))
-                        context.AddFailure("فرمت پیش کد شهر نامعتبر می باشد");
+                        context.AddFailure(context.Localize("The area code format is invalid"));
                 }
             });
         }
@@ -367,9 +369,9 @@ namespace Caspian.Common
                 {
                     var strTelNumber = telNumber.ToString();
                     if (strTelNumber.Length > 8 || strTelNumber.Length < 5)
-                        context.AddFailure("شماره تلفن باید بین 5 تا 8 رقم باشد");
+                        context.AddFailure(context.Localize("The phone number must have 5 to 8 digits"));
                     else if (strTelNumber.StartsWith("0"))
-                        context.AddFailure("فرمت شماره تلفن نادرست است");
+                        context.AddFailure(context.Localize("The phone number format is invalid"));
                 }
             });
         }
@@ -387,7 +389,7 @@ namespace Caspian.Common
                 return model.GetMyValue(array[0]);
             var attr = info.GetCustomAttribute<ForeignKeyAttribute>();
             if (attr == null)
-                throw new CaspianException("خطای عدم پیاده سازی");
+                throw new CaspianException("Not implemented");
             var fkId = model.GetMyValue(attr.Name);
             Expression conditionExpr = null;
             var param = Expression.Parameter(info.PropertyType, "t");
@@ -503,7 +505,7 @@ namespace Caspian.Common
                 var service1 = provider.GetService<IBaseService<TModel>>();
                 isValid = !await service1.GetAll().AnyAsync(lambda);
                 if (!isValid)
-                    context.AddFailure(errorMessage);
+                    context.AddFailure(context.Localize(errorMessage));
             });
         }
 
@@ -574,7 +576,7 @@ namespace Caspian.Common
                             var hasDetails = await service.GetAllRecords().Where(lambda).OfType<object>().AnyAsync();
                             if (hasDetails)
                             {
-                                context.AddFailure(attr.ErrorMessage);
+                                context.AddFailure(context.Localize(attr.ErrorMessage));
                                 break;
                             }
                         }
@@ -594,8 +596,8 @@ namespace Caspian.Common
                     if (date.Year < 1000)
                     {
                         var attr = info.GetCustomAttribute<DisplayNameAttribute>();
-                        var name = attr?.DisplayName ?? info.Name;
-                        context.AddFailure($"لطفا {name} را مشخص نمائید");
+                        var name = context.Localize(attr?.DisplayName ?? info.Name);
+                        context.AddFailure(context.Localize("Please specify the {0}", name));
                     }
                 }
             });
@@ -626,27 +628,18 @@ namespace Caspian.Common
                     if (!isValid)
                     {
                         var attr = info.GetCustomAttribute<DisplayNameAttribute>();
-                        var name = attr?.DisplayName ?? info.Name;
+                        var name = context.Localize(attr?.DisplayName ?? info.Name);
                         string message = null;
-                        var language = context.GetLanguage();
                         if (tempValue == 0)
                         {
                             if (!isBitwise)
-                            {
-                                if (language == Language.En)
-                                    message = attr == null ? $"Please specify the value of the field{name}" : $"Please specify {name}";
-                                else
-                                    message = attr == null ? $"لطفا مقدار فیلد {name} را مشخص نمائید" : $"لطفا {name} را مشخص نمایید.";
-                            }
+                                message = attr == null ? context.Localize("Please specify the value of the {0} field", name)
+                                    : context.Localize("Please specify the {0}", name);
                         }
                         else
-                        {
-                            if (language == Language.Fa)
-                                message = $"مقدار {tempValue} برای نوع شمارشی {info.PropertyType.Name} نامعتبر است";
-                            else
-                                message = $"Value {tempValue} is invalid for {info.PropertyType.Name}";
-                        }
-                        context.AddFailure(message);
+                            message = context.Localize("The value {0} is invalid for {1}", tempValue, info.PropertyType.Name);
+                        if (message != null)
+                            context.AddFailure(message);
                     }
                 }
             });
@@ -658,8 +651,8 @@ namespace Caspian.Common
             {
                 if (value != null)
                 {
-                    var language = context.GetLanguage();
                     var displayAttr = info.GetCustomAttribute<DisplayNameAttribute>() ?? infoId.GetCustomAttribute<DisplayNameAttribute>();
+                    var name = context.Localize(displayAttr?.DisplayName ?? infoId.Name);
                     string message = null;
                     if (Convert.ToInt32(value) <= 0)
                     {
@@ -676,12 +669,7 @@ namespace Caspian.Common
                             }
                         }
                         if (!flag)
-                        {
-                            if (language == Language.Fa)
-                                message = $"لطفا {(displayAttr?.DisplayName ?? infoId.Name)} را مشخص نمایید";
-                            else
-                                message = $"Please specify the {(displayAttr?.DisplayName ?? infoId.Name)}";
-                        }
+                            message = context.Localize("Please specify the {0}", name);
                     }
                     else
                     {
@@ -701,12 +689,7 @@ namespace Caspian.Common
                             result = await service.AnyAsync(Convert.ToInt32(value));
                         }
                         if (!result)
-                        {
-                            if (language == Language.Fa)
-                                message = (displayAttr?.DisplayName ?? infoId.Name) + "ی با کد " + value + " وجود ندارد.";
-                            else
-                                message = $"There is no {displayAttr?.DisplayName ?? infoId.Name} with Id {value}";
-                        }
+                            message = context.Localize("There is no {0} with ID {1}", name, value);
                     }
                     if (message.HasValue())
                         context.AddFailure(message);
@@ -722,7 +705,7 @@ namespace Caspian.Common
                 {
                     var strCallNumber = callNumber.ToString();
                     if (strCallNumber.Length != 11 || !strCallNumber.StartsWith("0"))
-                        context.AddFailure("شماره تماس باید 11 رقم باشد و با صفر شروع شود.");
+                        context.AddFailure(context.Localize("The phone number must be 11 digits and start with 0"));
                 }
             });
         }
@@ -733,7 +716,7 @@ namespace Caspian.Common
             return ruleBuilder.Custom((value, context) =>
             {
                 if (!expression.Compile().Invoke((TModel)context.InstanceToValidate))
-                    context.AddFailure(message);
+                    context.AddFailure(context.Localize(message));
             });
         }
 

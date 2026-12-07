@@ -22,8 +22,8 @@ else
 {
     RenderFragment RenderButtons()
     {
-        string submitTitle = SubmitButtonTitle ?? (service.Language == Language.Fa ? "ثـبـت" : "Save");
-        string resetButtonTitle = ResetButtonTitle ?? (service.Language == Language.Fa ? "بازنشانی" : "Reset");
+        string submitTitle = SubmitButtonTitle ?? CaspianTexts.Get("Save", service.Language);
+        string resetButtonTitle = ResetButtonTitle ?? CaspianTexts.Get("Reset", service.Language);
         return __builder =>
         {
             <div class="c-form-action @(Class)">

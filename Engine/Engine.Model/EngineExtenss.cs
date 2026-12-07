@@ -23,7 +23,7 @@ namespace Caspian.Engine.Extension
                 return ValueTypeKind.Double;
             if (type == typeof(string))
                 return ValueTypeKind.String;
-            throw new NotImplementedException("خطای عدم پیاده سازی");
+            throw new NotImplementedException("Not implemented");
         }
     }
 }

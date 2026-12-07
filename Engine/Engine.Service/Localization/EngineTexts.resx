@@ -1,0 +1,237 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="A menu group with this title already exists" xml:space="preserve">
+    <value>A menu group with this title already exists</value>
+  </data>
+  <data name="A menu group with this icon already exists" xml:space="preserve">
+    <value>A menu group with this icon already exists</value>
+  </data>
+  <data name="An address with this number already exists" xml:space="preserve">
+    <value>An address with this number already exists</value>
+  </data>
+  <data name="A menu that is not shown doesn't need a menu group" xml:space="preserve">
+    <value>A menu that is not shown doesn't need a menu group</value>
+  </data>
+  <data name="The ordering must be greater than zero" xml:space="preserve">
+    <value>The ordering must be greater than zero</value>
+  </data>
+  <data name="The ordering must be unique within each menu group" xml:space="preserve">
+    <value>The ordering must be unique within each menu group</value>
+  </data>
+  <data name="A font with this name already exists" xml:space="preserve">
+    <value>A font with this name already exists</value>
+  </data>
+  <data name="A report with this title already exists" xml:space="preserve">
+    <value>A report with this title already exists</value>
+  </data>
+  <data name="The report group cannot be deleted" xml:space="preserve">
+    <value>The report group cannot be deleted</value>
+  </data>
+  <data name="The data level must be between 1 and 3" xml:space="preserve">
+    <value>The data level must be between 1 and 3</value>
+  </data>
+  <data name="This parameter group has already been added" xml:space="preserve">
+    <value>This parameter group has already been added</value>
+  </data>
+  <data name="The report must have at least one level-2 field" xml:space="preserve">
+    <value>The report must have at least one level-2 field</value>
+  </data>
+  <data name="The report must have at least one level-3 field" xml:space="preserve">
+    <value>The report must have at least one level-3 field</value>
+  </data>
+  <data name="The formula is incomplete" xml:space="preserve">
+    <value>The formula is incomplete</value>
+  </data>
+  <data name="A rule with this title already exists" xml:space="preserve">
+    <value>A rule with this title already exists</value>
+  </data>
+  <data name="A form rule must not contain a non-form rule" xml:space="preserve">
+    <value>A form rule must not contain a non-form rule</value>
+  </data>
+  <data name="A control with this caption already exists" xml:space="preserve">
+    <value>A control with this caption already exists</value>
+  </data>
+  <data name="Only one of the entity type and the field type can be set" xml:space="preserve">
+    <value>Only one of the entity type and the field type can be set</value>
+  </data>
+  <data name="Either the entity type or the field type must be set" xml:space="preserve">
+    <value>Either the entity type or the field type must be set</value>
+  </data>
+  <data name="The data model already has a parameter of this entity type" xml:space="preserve">
+    <value>The data model already has a parameter of this entity type</value>
+  </data>
+  <data name="The field has options, so its type cannot be changed" xml:space="preserve">
+    <value>The field has options, so its type cannot be changed</value>
+  </data>
+  <data name="The form already has an object with this title" xml:space="preserve">
+    <value>The form already has an object with this title</value>
+  </data>
+  <data name="The entity type must be empty" xml:space="preserve">
+    <value>The entity type must be empty</value>
+  </data>
+  <data name="Use only Latin letters and digits in the variable name" xml:space="preserve">
+    <value>Use only Latin letters and digits in the variable name</value>
+  </data>
+  <data name="A form with this title already exists" xml:space="preserve">
+    <value>A form with this title already exists</value>
+  </data>
+  <data name="There must be at least one column" xml:space="preserve">
+    <value>There must be at least one column</value>
+  </data>
+  <data name="There can be at most four columns" xml:space="preserve">
+    <value>There can be at most four columns</value>
+  </data>
+  <data name="A form with this name already exists" xml:space="preserve">
+    <value>A form with this name already exists</value>
+  </data>
+  <data name="Use only Latin letters and digits in the class name" xml:space="preserve">
+    <value>Use only Latin letters and digits in the class name</value>
+  </data>
+  <data name="A role with this name already exists" xml:space="preserve">
+    <value>A role with this name already exists</value>
+  </data>
+  <data name="Either the user or the role must be specified" xml:space="preserve">
+    <value>Either the user or the role must be specified</value>
+  </data>
+  <data name="Only one of the user and the role can be specified" xml:space="preserve">
+    <value>Only one of the user and the role can be specified</value>
+  </data>
+  <data name="This user name already exists" xml:space="preserve">
+    <value>This user name already exists</value>
+  </data>
+  <data name="The password must have at least 8 characters" xml:space="preserve">
+    <value>The password must have at least 8 characters</value>
+  </data>
+  <data name="Use only Latin letters, digits and special characters in the password" xml:space="preserve">
+    <value>Use only Latin letters, digits and special characters in the password</value>
+  </data>
+  <data name="The password must contain lowercase and uppercase Latin letters and digits" xml:space="preserve">
+    <value>The password must contain lowercase and uppercase Latin letters and digits</value>
+  </data>
+  <data name="A user with this email address already exists" xml:space="preserve">
+    <value>A user with this email address already exists</value>
+  </data>
+  <data name="A user with this mobile number already exists" xml:space="preserve">
+    <value>A user with this mobile number already exists</value>
+  </data>
+  <data name="An activity with this title already exists" xml:space="preserve">
+    <value>An activity with this title already exists</value>
+  </data>
+  <data name="An activity with this name already exists" xml:space="preserve">
+    <value>An activity with this name already exists</value>
+  </data>
+  <data name="Use only Latin letters and digits in the name" xml:space="preserve">
+    <value>Use only Latin letters and digits in the name</value>
+  </data>
+  <data name="An option with this title already exists" xml:space="preserve">
+    <value>An option with this title already exists</value>
+  </data>
+  <data name="An option with this name already exists" xml:space="preserve">
+    <value>An option with this name already exists</value>
+  </data>
+  <data name="A data model with this title already exists" xml:space="preserve">
+    <value>A data model with this title already exists</value>
+  </data>
+  <data name="A data model with this name already exists" xml:space="preserve">
+    <value>A data model with this name already exists</value>
+  </data>
+  <data name="An entity with this title already exists" xml:space="preserve">
+    <value>An entity with this title already exists</value>
+  </data>
+  <data name="The type is invalid" xml:space="preserve">
+    <value>The type is invalid</value>
+  </data>
+  <data name="A group with this title already exists" xml:space="preserve">
+    <value>A group with this title already exists</value>
+  </data>
+  <data name="A workflow with this title already exists" xml:space="preserve">
+    <value>A workflow with this title already exists</value>
+  </data>
+  <data name="This workflow has been deleted from the system" xml:space="preserve">
+    <value>This workflow has been deleted from the system</value>
+  </data>
+  <data name="The menu has submenus, so it cannot be deleted" xml:space="preserve">
+    <value>The menu has submenus, so it cannot be deleted</value>
+  </data>
+  <data name="The parameter has sub-parameters, so it cannot be deleted" xml:space="preserve">
+    <value>The parameter has sub-parameters, so it cannot be deleted</value>
+  </data>
+  <data name="The parameter is used in a report, so it cannot be deleted" xml:space="preserve">
+    <value>The parameter is used in a report, so it cannot be deleted</value>
+  </data>
+  <data name="The report has aggregate parameters, so it cannot be deleted" xml:space="preserve">
+    <value>The report has aggregate parameters, so it cannot be deleted</value>
+  </data>
+  <data name="The report has panels, so it cannot be deleted" xml:space="preserve">
+    <value>The report has panels, so it cannot be deleted</value>
+  </data>
+  <data name="The group has reports, so it cannot be deleted" xml:space="preserve">
+    <value>The group has reports, so it cannot be deleted</value>
+  </data>
+  <data name="The group has aggregate parameters, so it cannot be deleted" xml:space="preserve">
+    <value>The group has aggregate parameters, so it cannot be deleted</value>
+  </data>
+  <data name="The rule has tokens, so it cannot be deleted" xml:space="preserve">
+    <value>The rule has tokens, so it cannot be deleted</value>
+  </data>
+  <data name="The rule has parameters, so it cannot be deleted" xml:space="preserve">
+    <value>The rule has parameters, so it cannot be deleted</value>
+  </data>
+  <data name="The entity type has fields, so it cannot be deleted" xml:space="preserve">
+    <value>The entity type has fields, so it cannot be deleted</value>
+  </data>
+  <data name="The type has controls, so it cannot be deleted" xml:space="preserve">
+    <value>The type has controls, so it cannot be deleted</value>
+  </data>
+  <data name="The form has rows, so it cannot be deleted" xml:space="preserve">
+    <value>The form has rows, so it cannot be deleted</value>
+  </data>
+  <data name="The workflow has activities, so it cannot be deleted" xml:space="preserve">
+    <value>The workflow has activities, so it cannot be deleted</value>
+  </data>
+  <data name="The workflow has states, so it cannot be deleted" xml:space="preserve">
+    <value>The workflow has states, so it cannot be deleted</value>
+  </data>
+  <data name="A menu with this title already exists in this subsystem" xml:space="preserve">
+    <value>A menu with this title already exists in this subsystem</value>
+  </data>
+  <data name="You do not have access to this page" xml:space="preserve">
+    <value>You do not have access to this page</value>
+  </data>
+  <data name="Finance" xml:space="preserve">
+    <value>Finance</value>
+  </data>
+  <data name="Accounting" xml:space="preserve">
+    <value>Accounting</value>
+  </data>
+  <data name="Sales" xml:space="preserve">
+    <value>Sales</value>
+  </data>
+  <data name="Warehouse" xml:space="preserve">
+    <value>Warehouse</value>
+  </data>
+  <data name="Procurement" xml:space="preserve">
+    <value>Procurement</value>
+  </data>
+  <data name="Fixed assets" xml:space="preserve">
+    <value>Fixed assets</value>
+  </data>
+  <data name="Payment and receipt" xml:space="preserve">
+    <value>Payment and receipt</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+</root>

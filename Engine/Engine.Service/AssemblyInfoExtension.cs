@@ -15,10 +15,10 @@ namespace Caspian.Engine.Service
         {
             var type = assemblyInfo.GetAllServiceTypes(group.SubSystem).SingleOrDefault(t => t.Namespace == group.NameSpace && t.Name == group.ClassTitle);
             if (type == null)
-                throw new CaspianException("خطا: In namespace " + group.NameSpace + " type with name " + group.ClassTitle + " that has ReportClassAttribute not exist");
+                throw new CaspianException("Error: In namespace " + group.NameSpace + " there is no type named " + group.ClassTitle + " with ReportClassAttribute");
             var method = type.GetMethod(group.MethodName);
             if (method == null)
-                throw new CaspianException("خطا: In Type " + type.Name + " method with name " + group.MethodName + " not exists");
+                throw new CaspianException("Error: Type " + type.Name + " has no method named " + group.MethodName);
             return method.ReturnType.GenericTypeArguments[0];
         }
     }
@@ -47,7 +47,7 @@ namespace Caspian.Engine.Service
                 return ControlType.CheckBox;
             if (type == typeof(double) || type == typeof(decimal) || type == typeof(float) || type == typeof(Single))
                 return ControlType.Numeric;
-            throw new NotImplementedException("خطای عدم پیاده سازی");
+            throw new NotImplementedException("Not implemented");
         }
 
         public static bool IsForeignKey(this PropertyInfo property)
@@ -72,7 +72,7 @@ namespace Caspian.Engine.Service
                 case AggregateFunctionType.Sum:
                     return "مجموع";
                 default:
-                    throw new NotImplementedException("خطای عدم پیاده سازی");
+                    throw new NotImplementedException("Not implemented");
             }
         }
     }

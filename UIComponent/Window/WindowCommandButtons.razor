@@ -23,25 +23,10 @@ else
         return __builder =>
         {
             <div class="@($"c-window-action {CssClass}")">
-                <button class="c-btn c-primary" type="submit">@SubmitButtonTitle</button>
-                <button class="c-btn c-danger" type="button" @onclick="CloseWindow">@CancelButtonTitle</button>
+                <button class="c-btn c-primary" type="submit">@(SubmitButtonTitle ?? CaspianTexts.Get("Save", DataService.Language))</button>
+                <button class="c-btn c-danger" type="button" @onclick="CloseWindow">@(CancelButtonTitle ?? CaspianTexts.Get("Cancel", DataService.Language))</button>
             </div>
         };
-    }
-
-    protected override void OnInitialized()
-    {
-        if (DataService.Language == Language.Fa)
-        {
-            SubmitButtonTitle = "ثبت";
-            CancelButtonTitle = "انصراف";
-        }
-        else
-        {
-            SubmitButtonTitle = "Save";
-            CancelButtonTitle = "Cancel";
-        }
-        base.OnInitialized();
     }
 
     protected void CloseWindow()

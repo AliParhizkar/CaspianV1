@@ -67,7 +67,7 @@ namespace Caspian.UI
         public IServiceScope CreateScope()
         {
             var scope = ServiceScopeFactory.CreateScope();
-            scope.SetUserId(UserId);
+            scope.SetUserId(UserId, PageData?.Language ?? DataService.Language);
             return scope;
         }
 

@@ -6,6 +6,7 @@ using System.Linq.Expressions;
 using System.Linq.Dynamic.Core;
 using Caspian.Common.Extension;
 using FluentValidation.Results;
+using Caspian.Common.Localization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -141,7 +142,8 @@ namespace Caspian.Common.Service
         {
             var old = await SingleOrDefaultAsync(id);
             if (old == null)
-                throw new CaspianException("آیتم از سیستم حذف شده است");
+                throw new CaspianException(CaspianTexts.Get("The item has been deleted from the system",
+                    ServiceProvider.GetService<CaspianDataService>()?.Language));
             return old;
         }
 

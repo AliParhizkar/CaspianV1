@@ -10,9 +10,9 @@ namespace Caspian.Engine.Service
         public ActivityService(IServiceProvider provider)
             :base(provider)
         {
-            RuleFor(t => t.Title).Required(t => t.ActivityType == ActivityType.Task).UniqueAsync("فعالیتی با این عنوان در سیستم ثبت شده است");
-            RuleFor(t => t.Name).UniqueAsync("فعالیتی با این نام در سیستم ثبت شده است")
-                .Custom(t => t.Name.IsValidIdentifire(), "لطفا فقط از اعداد و حروف لاتین برای نامگذاری استفاده نمایید.");
+            RuleFor(t => t.Title).Required(t => t.ActivityType == ActivityType.Task).UniqueAsync("An activity with this title already exists");
+            RuleFor(t => t.Name).UniqueAsync("An activity with this name already exists")
+                .Custom(t => t.Name.IsValidIdentifire(), "Use only Latin letters and digits in the name");
         }
 
         public async Task<string> GetCodebehindAsync(int activityId)
@@ -69,7 +69,7 @@ namespace Caspian.Engine.Service
                 if (Compare(connector.CompareType.Value, value1, connector.Value.Value))
                     return connector;
             }
-            throw new Exception("خطا:در حالت " + activity.Title + " شروط انشعاب درست ثبت نشده اند");
+            throw new Exception("Error: The branch conditions of state " + activity.Title + " are not defined correctly");
         }
 
         private bool Compare(CompareType comapre, decimal value1, decimal value2)

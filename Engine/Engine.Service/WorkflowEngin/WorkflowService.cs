@@ -8,13 +8,13 @@ namespace Caspian.Engine.Service
         public WorkflowService(IServiceProvider provider)
             :base(provider)
         {
-            RuleFor(t => t.Title).Required().UniqueAsync("گردش کاری با این عنوان در سیستم تعریف شده است");
+            RuleFor(t => t.Title).Required().UniqueAsync("A workflow with this title already exists");
         }
 
         public void CheckExist(int workflowId)
         {
             if (!GetAll().Any(t => t.Id == workflowId))
-                throw new Exception("این گردش کار از سیستم حذف شده است.", null);
+                throw new Exception("This workflow has been deleted from the system", null);
         }
     }
 }

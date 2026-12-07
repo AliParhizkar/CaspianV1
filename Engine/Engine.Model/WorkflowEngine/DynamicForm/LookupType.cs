@@ -16,7 +16,7 @@ namespace Caspian.Engine
 
         public string LookupTypeName { get; set; }
 
-        [CheckOnDelete("این نوع دارای کنترل می باشد و امکان حذف آن وجود ندارد.")]
+        [CheckOnDelete("The type has controls, so it cannot be deleted")]
         public IList<BlazorControl> BlazorControls { get; set;}
     }
 }

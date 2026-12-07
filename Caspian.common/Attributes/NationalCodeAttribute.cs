@@ -11,7 +11,7 @@ namespace Caspian.Common.Attributes
         {
             if (value == null)
                 return true;
-            ErrorMessage = "کد ملی نامعتبر می باشد.";
+            ErrorMessage = "The national ID number is invalid";
             var str = value.ToString();
             if (DelimiterChar != '\0')
             {

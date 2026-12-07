@@ -98,9 +98,7 @@
                     {
                         if (arg.File.Size > MaxAllowedSize)
                         {
-                            var message = dataService.Language == Language.Fa ? 
-                                $"حداکثر مجاز برای حجم فایل برابر {MaxAllowedSize.DigitGrouping()} می باشد." : 
-                                $"The maximum size allowed for uploading is{MaxAllowedSize.DigitGrouping()}";
+                            var message = CaspianTexts.Format("The maximum file size is {0}", dataService.Language, MaxAllowedSize.DigitGrouping());
                             await jSRuntime.InvokeVoidAsync("caspian.common.showMessage", message);
                         }
                         else
@@ -114,8 +112,7 @@
                     {
                         if (arg.FileCount > MaxFilesCount)
                         {
-                            var message = dataService.Language == Language.Fa ? $"حداکثر تعداد فایل مجاز برای آپلود {MaxFilesCount} عدد است" :
-                                $"The maximum number of files allowed for upload is {MaxFilesCount}";
+                            var message = CaspianTexts.Format("The maximum number of files allowed for upload is {0}", dataService.Language, MaxFilesCount);
                             await jSRuntime.InvokeVoidAsync("caspian.common.showMessage", message);
                         }
                         else
@@ -126,7 +123,8 @@
                                 if (file.Size > MaxAllowedSize)
                                 {
                                     flag = false;
-                                    await jSRuntime.InvokeVoidAsync("caspian.common.showMessage", $" حجم فایل {file.Name} بیش از حجم مجاز ({MaxAllowedSize.DigitGrouping()}) می باشد.");
+                                    await jSRuntime.InvokeVoidAsync("caspian.common.showMessage", CaspianTexts.Format("The size of file {0} is more than the maximum ({1})",
+                                        dataService.Language, file.Name, MaxAllowedSize.DigitGrouping()));
                                     break;
                                 }
                             if (flag)
@@ -148,8 +146,7 @@
                             fileSize = MaxAllowedSize.Value / 1000_000 + "MB";
                         else if (MaxAllowedSize.Value >= 1000)
                             fileSize = MaxAllowedSize.Value / 1000 + "KB";
-                        var message = dataService.Language == Language.Fa ? $"حداکثر مجاز برای حجم فایل برابر {fileSize} می باشد." :
-                            $"The file size should be less than {fileSize}";
+                        var message = CaspianTexts.Format("The maximum file size is {0}", dataService.Language, fileSize);
                         await jSRuntime.InvokeVoidAsync("caspian.common.showMessage", message);
 
                     }

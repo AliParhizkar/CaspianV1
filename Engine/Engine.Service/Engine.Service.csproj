@@ -22,4 +22,10 @@
 		<ProjectReference Include="..\Engine.Model\Engine.Model.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<!-- Texts of the Engine. CaspianTexts registers every Localization/*Texts resource of a module's service assembly. -->
+		<EmbeddedResource Update="Localization\EngineTexts.resx" LogicalName="Caspian.Engine.Service.Localization.EngineTexts.resources" />
+		<EmbeddedResource Update="Localization\EngineTexts.fa.resx" LogicalName="Caspian.Engine.Service.Localization.EngineTexts.fa.resources" />
+	</ItemGroup>
+
 </Project>

@@ -1,0 +1,237 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="A menu group with this title already exists" xml:space="preserve">
+    <value>گروه منویی با این عنوان در سیستم ثبت شده است</value>
+  </data>
+  <data name="A menu group with this icon already exists" xml:space="preserve">
+    <value>گروه منویی با این آیکون در سیستم تعریف شده است</value>
+  </data>
+  <data name="An address with this number already exists" xml:space="preserve">
+    <value>آدرسی با این شماره در سیستم ثبت شده است</value>
+  </data>
+  <data name="A menu that is not shown doesn't need a menu group" xml:space="preserve">
+    <value>در صورت عدم نمایش منو نیازی به گروه آن نیست</value>
+  </data>
+  <data name="The ordering must be greater than zero" xml:space="preserve">
+    <value>مقدار فیلد مرتب سازی باید بزرگتر از صفر باشد</value>
+  </data>
+  <data name="The ordering must be unique within each menu group" xml:space="preserve">
+    <value>فیلد مرتب سازی به ازای هر گروه منو نمی تواند تکراری باشد.</value>
+  </data>
+  <data name="A font with this name already exists" xml:space="preserve">
+    <value>فونتی با این عنوان در سیستم ثبت شده است.</value>
+  </data>
+  <data name="A report with this title already exists" xml:space="preserve">
+    <value>گزارشی با این عنوان در سیستم ثبت شده است</value>
+  </data>
+  <data name="The report group cannot be deleted" xml:space="preserve">
+    <value>امکان حذف گروه گزارش وجود ندارد.</value>
+  </data>
+  <data name="The data level must be between 1 and 3" xml:space="preserve">
+    <value>سطح داده باید بین یک تا سه باشد</value>
+  </data>
+  <data name="This parameter group has already been added" xml:space="preserve">
+    <value>این گروه پارامتر قبلا اضافه شده است.</value>
+  </data>
+  <data name="The report must have at least one level-2 field" xml:space="preserve">
+    <value>گزارش باید حداقل یک فیلد سطح دو داشته باشد</value>
+  </data>
+  <data name="The report must have at least one level-3 field" xml:space="preserve">
+    <value>گزارش باید حداقل یک فیلد سطح سه داشته باشد</value>
+  </data>
+  <data name="The formula is incomplete" xml:space="preserve">
+    <value>فرمول ناتمام است</value>
+  </data>
+  <data name="A rule with this title already exists" xml:space="preserve">
+    <value>قانونی با این عنوان در سیستم ثبت شده است.</value>
+  </data>
+  <data name="A form rule must not contain a non-form rule" xml:space="preserve">
+    <value>قانون فرمی نباید شامل قانون غیرفرمی باشد</value>
+  </data>
+  <data name="A control with this caption already exists" xml:space="preserve">
+    <value>کنترلی با این عنوان در سیستم ثبت شده است</value>
+  </data>
+  <data name="Only one of the entity type and the field type can be set" xml:space="preserve">
+    <value>نوع موجودیت و نوع فیلد فقط یکی می تواند پر باشد</value>
+  </data>
+  <data name="Either the entity type or the field type must be set" xml:space="preserve">
+    <value>نوع موجودیت و نوع فیلد یکی باید پر باشد</value>
+  </data>
+  <data name="The data model already has a parameter of this entity type" xml:space="preserve">
+    <value>پارامتری از نوع این موجودیت در مدل داده ای وجود دارد</value>
+  </data>
+  <data name="The field has options, so its type cannot be changed" xml:space="preserve">
+    <value>فیلد دارای گزینه می باشد و امکان تغییر نوع آن وجود ندارد</value>
+  </data>
+  <data name="The form already has an object with this title" xml:space="preserve">
+    <value>آبجکتی با این عنوان در فرم ثبت شده است</value>
+  </data>
+  <data name="The entity type must be empty" xml:space="preserve">
+    <value>نوع موجودیت باید خالی باشد.</value>
+  </data>
+  <data name="Use only Latin letters and digits in the variable name" xml:space="preserve">
+    <value>برای تعریف متغیر فقط از کاراکترهای لاتین و یا اعداد استفاده کنید.</value>
+  </data>
+  <data name="A form with this title already exists" xml:space="preserve">
+    <value>فرمی با این عنوان در سیستم ثبت شده است</value>
+  </data>
+  <data name="There must be at least one column" xml:space="preserve">
+    <value>حداقل یک ستون باید وجود داشته باشد</value>
+  </data>
+  <data name="There can be at most four columns" xml:space="preserve">
+    <value>حداکثر چهار ستون می تواند وجود داشته باشد</value>
+  </data>
+  <data name="A form with this name already exists" xml:space="preserve">
+    <value>فرمی با این نام در سیستم ثبت شده است</value>
+  </data>
+  <data name="Use only Latin letters and digits in the class name" xml:space="preserve">
+    <value>برای تعریف کلاس فقط از کاراکترهای لاتین و اعداد استفاده نمایید.</value>
+  </data>
+  <data name="A role with this name already exists" xml:space="preserve">
+    <value>نقشی با این عنوان در سیستم وجود دارد</value>
+  </data>
+  <data name="Either the user or the role must be specified" xml:space="preserve">
+    <value>یکی از فیلدهای کاربر و یا نقش باید مشخص باشند</value>
+  </data>
+  <data name="Only one of the user and the role can be specified" xml:space="preserve">
+    <value>فقط یکی از فیلدهای کاربر و یا نقش باید مشخص باشد</value>
+  </data>
+  <data name="This user name already exists" xml:space="preserve">
+    <value>نام کاربری با این عنوان در سیستم وجود دارد</value>
+  </data>
+  <data name="The password must have at least 8 characters" xml:space="preserve">
+    <value>کلمه عبور باید حداقل 8 کاراکتر باشد</value>
+  </data>
+  <data name="Use only Latin letters, digits and special characters in the password" xml:space="preserve">
+    <value>تنها از حروف لاتین و اعداد و کاراکترهای خاص برای کلمه ی عبور استفاده نمائید</value>
+  </data>
+  <data name="The password must contain lowercase and uppercase Latin letters and digits" xml:space="preserve">
+    <value>کلمه عبور باید شامل حروف کوچک و بزرگ لاتین و عدد باشد</value>
+  </data>
+  <data name="A user with this email address already exists" xml:space="preserve">
+    <value>کاربری با این پست الکترونیکی در سیستم ثبت شده است</value>
+  </data>
+  <data name="A user with this mobile number already exists" xml:space="preserve">
+    <value>کاربری با این شماره همراه در سیستم ثبت شده است</value>
+  </data>
+  <data name="An activity with this title already exists" xml:space="preserve">
+    <value>فعالیتی با این عنوان در سیستم ثبت شده است</value>
+  </data>
+  <data name="An activity with this name already exists" xml:space="preserve">
+    <value>فعالیتی با این نام در سیستم ثبت شده است</value>
+  </data>
+  <data name="Use only Latin letters and digits in the name" xml:space="preserve">
+    <value>لطفا فقط از اعداد و حروف لاتین برای نامگذاری استفاده نمایید.</value>
+  </data>
+  <data name="An option with this title already exists" xml:space="preserve">
+    <value>گزینه ای با این عنوان در سیستم ثبت شده است</value>
+  </data>
+  <data name="An option with this name already exists" xml:space="preserve">
+    <value>گزینه ای با این نام در سیستم ثبت شده است</value>
+  </data>
+  <data name="A data model with this title already exists" xml:space="preserve">
+    <value>مدل داده ای با این عنوان در سیستم وجود دارد</value>
+  </data>
+  <data name="A data model with this name already exists" xml:space="preserve">
+    <value>مدل داده ای با این نام در سیستم وجود دارد</value>
+  </data>
+  <data name="An entity with this title already exists" xml:space="preserve">
+    <value>موجودیتی با این عنوان در سیستم تعریف شده است</value>
+  </data>
+  <data name="The type is invalid" xml:space="preserve">
+    <value>نوع نامعتبر است</value>
+  </data>
+  <data name="A group with this title already exists" xml:space="preserve">
+    <value>گروهی با این عنوان در سیستم ثبت شده است</value>
+  </data>
+  <data name="A workflow with this title already exists" xml:space="preserve">
+    <value>گردش کاری با این عنوان در سیستم تعریف شده است</value>
+  </data>
+  <data name="This workflow has been deleted from the system" xml:space="preserve">
+    <value>این گردش کار از سیستم حذف شده است.</value>
+  </data>
+  <data name="The menu has submenus, so it cannot be deleted" xml:space="preserve">
+    <value>منوی اصلی دارای منوی فرعی می باشد و امکان حذف آن وجود ندارد</value>
+  </data>
+  <data name="The parameter has sub-parameters, so it cannot be deleted" xml:space="preserve">
+    <value>پارامتر دارای پارامتر فرعی می باشد و امکان حذف آن وجود ندارد</value>
+  </data>
+  <data name="The parameter is used in a report, so it cannot be deleted" xml:space="preserve">
+    <value>این پارامتر در گزارش استفاده شده و امکان حذف آن وجود ندارد.</value>
+  </data>
+  <data name="The report has aggregate parameters, so it cannot be deleted" xml:space="preserve">
+    <value>گزارش دارای پارامتر تجمعی می باشد و امکان حذف آن وجود ندارد.</value>
+  </data>
+  <data name="The report has panels, so it cannot be deleted" xml:space="preserve">
+    <value>گزارش دارای پنل می باشد و امکان حذف آن وجود ندارد</value>
+  </data>
+  <data name="The group has reports, so it cannot be deleted" xml:space="preserve">
+    <value>گروه دارای گزارش می باشد و امکان حذف آن وجود ندارد</value>
+  </data>
+  <data name="The group has aggregate parameters, so it cannot be deleted" xml:space="preserve">
+    <value>گروه دارای پارامتر تجمیعی می باشد و امکان حذف آن وجود ندارد.</value>
+  </data>
+  <data name="The rule has tokens, so it cannot be deleted" xml:space="preserve">
+    <value>این قانون دارای توکن است و امکان حذف آن وجود ندارد</value>
+  </data>
+  <data name="The rule has parameters, so it cannot be deleted" xml:space="preserve">
+    <value>قانون دارای پارامتر است و امکان حذف آن وجود ندارد.</value>
+  </data>
+  <data name="The entity type has fields, so it cannot be deleted" xml:space="preserve">
+    <value>نوع موجودیت دارای فیلد می باشد و امکان حذف آن وجود ندارد</value>
+  </data>
+  <data name="The type has controls, so it cannot be deleted" xml:space="preserve">
+    <value>این نوع دارای کنترل می باشد و امکان حذف آن وجود ندارد.</value>
+  </data>
+  <data name="The form has rows, so it cannot be deleted" xml:space="preserve">
+    <value>فرم دارای ردیف می باشد و امکان حذف آن وجود ندارد</value>
+  </data>
+  <data name="The workflow has activities, so it cannot be deleted" xml:space="preserve">
+    <value>گردش دارای فعالیت می باشد و امکان حذف آن وجود ندارد.</value>
+  </data>
+  <data name="The workflow has states, so it cannot be deleted" xml:space="preserve">
+    <value>گردش دارای وضعیت می باشد و امکان حذف آن وجود ندارد.</value>
+  </data>
+  <data name="A menu with this title already exists in this subsystem" xml:space="preserve">
+    <value>منویی با این عنوان در این سامانه تعریف شده است</value>
+  </data>
+  <data name="You do not have access to this page" xml:space="preserve">
+    <value>شما به این صفحه دسترسی ندارید</value>
+  </data>
+  <data name="Finance" xml:space="preserve">
+    <value>مالی</value>
+  </data>
+  <data name="Accounting" xml:space="preserve">
+    <value>حسابداری</value>
+  </data>
+  <data name="Sales" xml:space="preserve">
+    <value>فروش</value>
+  </data>
+  <data name="Warehouse" xml:space="preserve">
+    <value>انبار</value>
+  </data>
+  <data name="Procurement" xml:space="preserve">
+    <value>تدارکات</value>
+  </data>
+  <data name="Fixed assets" xml:space="preserve">
+    <value>اموال و دارایی ثابت</value>
+  </data>
+  <data name="Payment and receipt" xml:space="preserve">
+    <value>دریافت و پرداخت</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>عنوان</value>
+  </data>
+</root>

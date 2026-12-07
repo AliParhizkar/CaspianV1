@@ -33,7 +33,7 @@ namespace Caspian.Engine
         [DisplayName("توضیحات")]
         public string Descript { get; set; }
 
-        [InverseProperty(nameof(Workflow)), CheckOnDelete("گردش دارای وضعیت می باشد و امکان حذف آن وجود ندارد.")]
+        [InverseProperty(nameof(Workflow)), CheckOnDelete("The workflow has states, so it cannot be deleted")]
         public IList<Activity> Activities { get; set; }
     }
 }

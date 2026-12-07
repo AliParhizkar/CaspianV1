@@ -31,7 +31,7 @@ namespace Caspian.Common.Extension
         {
             var entity = await query.SingleOrDefaultAsync(id);
             if (entity == null)
-                throw new CaspianException("آیتم از سیستم حذف شده است");
+                throw new CaspianException("The item has been deleted from the system");
             return entity;
         }
 

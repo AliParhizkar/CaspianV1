@@ -1,6 +1,8 @@
 ﻿using System.Reflection;
 using System.ComponentModel;
 using System.Linq.Expressions;
+using Caspian.Common;
+using Caspian.Common.Localization;
 using Microsoft.AspNetCore.Components;
 
 namespace Caspian.UI
@@ -34,9 +36,12 @@ namespace Caspian.UI
                 title = info.GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? info.Name;
             }
             else
-                title = "مشخصات اصلی";
+                title = CaspianTexts.Get("Main details", PageData?.Language);
             base.OnInitialized();
         }
+
+        [CascadingParameter]
+        internal PageData PageData { get; set; }
 
 
         [CascadingParameter]

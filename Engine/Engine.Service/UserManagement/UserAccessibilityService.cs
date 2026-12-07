@@ -10,11 +10,11 @@ namespace Caspian.Engine.Service
         public MenuAccessibilityService(IServiceProvider provider) :
             base(provider)
         {
-            RuleFor(t => t.UserId).Custom(t => t.RoleId == null && t.UserId == null, "یکی از فیلدهای کاربر و یا نقش باید مشخص باشند")
-                .Custom(t => t.RoleId.HasValue && t.UserId.HasValue, "فقط یکی از فیلدهای کاربر و یا نقش بای دمشخص باشند");
+            RuleFor(t => t.UserId).Custom(t => t.RoleId == null && t.UserId == null, "Either the user or the role must be specified")
+                .Custom(t => t.RoleId.HasValue && t.UserId.HasValue, "Only one of the user and the role can be specified");
 
-            RuleFor(t => t.RoleId).Custom(t => t.RoleId == null && t.UserId == null, "یکی از فیلدهای کاربر و یا نقش باید مشخص باشند")
-                .Custom(t => t.RoleId.HasValue && t.UserId.HasValue, "فقط یکی از فیلدهای کاربر و یا نقش بای دمشخص باشند");
+            RuleFor(t => t.RoleId).Custom(t => t.RoleId == null && t.UserId == null, "Either the user or the role must be specified")
+                .Custom(t => t.RoleId.HasValue && t.UserId.HasValue, "Only one of the user and the role can be specified");
         }
 
         /// <summary>

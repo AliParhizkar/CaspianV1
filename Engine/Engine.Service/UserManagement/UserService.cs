@@ -14,12 +14,12 @@ namespace Caspian.Engine.Service
         public UserService(IServiceProvider provider) :
             base(provider)
         {
-            RuleFor(t => t.UserName).Required().UniqueAsync("نام کاربری با این عنوان در سیستم وجود دارد");
+            RuleFor(t => t.UserName).Required().UniqueAsync("This user name already exists");
 
             RuleFor(t => t.LName).Required();
 
             RuleFor(t => t.Password).Required(t => t.Id == 0)
-                .Custom(t => t.Id == 0 && t.Password.HasValue() && t.Password.Length < 8, "کلمه عبور باید 8 کاراکتر باشد")
+                .Custom(t => t.Id == 0 && t.Password.HasValue() && t.Password.Length < 8, "The password must have at least 8 characters")
                 .Custom(t =>
                 {
                     if (t.Id > 0)
@@ -31,7 +31,7 @@ namespace Caspian.Engine.Service
                                 return true;
                     }
                     return false;
-                }, "تنها از حروف لاتین و اعداد و کاراکترهای خاص برای کلمه ی عبور استفاده نمائید").
+                }, "Use only Latin letters, digits and special characters in the password").
                 Custom(t => 
                 {
                     if (t.Id > 0)
@@ -51,11 +51,11 @@ namespace Caspian.Engine.Service
                         return !(hasUppercase && haseLowercase && hasNumber);
                     }
                     return false;
-                }, "کلمه عبور باید شامل حروف کوچک و بزرگ لاتین و عدد باشد");
+                }, "The password must contain lowercase and uppercase Latin letters and digits");
 
-            RuleFor(t => t.Email).UniqueAsync("کاربری با این پست الکترونیکی در سیستم ثبت شده است");
+            RuleFor(t => t.Email).UniqueAsync("A user with this email address already exists");
 
-            RuleFor(t => t.MobileNumber).UniqueAsync("کاربری با این شماره همراه در سیستم ثبت شده است");
+            RuleFor(t => t.MobileNumber).UniqueAsync("A user with this mobile number already exists");
         }
 
         public async Task<User> GetGuest()

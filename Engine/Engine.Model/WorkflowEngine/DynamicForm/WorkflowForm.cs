@@ -31,10 +31,10 @@ namespace Caspian.Engine
         /// <summary>
         /// Rows of form
         /// </summary>
-        [CheckOnDelete("فرم دااری ردیف می باشد و امکان حذف آن وجود ندادر")]
+        [CheckOnDelete("The form has rows, so it cannot be deleted")]
         public IList<HtmlRow> Rows { get; set; }
 
-        [CheckOnDelete("گردش دارای فعالیت می باشد و امکان حذف آن وجود ندارد.")]
+        [CheckOnDelete("The workflow has activities, so it cannot be deleted")]
         public IList<Activity> Activities { get; set; }
     }
 }

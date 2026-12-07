@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using System.Reflection;
 using Caspian.Common.Service;
+using Caspian.Common.Localization;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Caspian.UI.Service
@@ -9,6 +10,7 @@ namespace Caspian.UI.Service
     {
         public static void InjectServices(this Assembly assembly, IServiceCollection services)
         {
+            CaspianTexts.AddResources(assembly);
             var types = assembly.GetTypes();
             foreach(var type in types)
             {

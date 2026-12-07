@@ -64,12 +64,12 @@
         {
             if (!HideEdit)
             {
-                HeaderTitle = service.Language == Language.Fa ? "ویرایش" : "Edit";
+                HeaderTitle = CaspianTexts.Get("Edit", service.Language);
                 if (!HideDelete)
                     HeaderTitle += "-";
             }
             if (!HideDelete)
-                HeaderTitle += service.Language == Language.Fa ? "حذف" : "Delete";
+                HeaderTitle += CaspianTexts.Get("Delete", service.Language);
         }
         if (!HeaderWidth.HasValue())
         {

@@ -19,7 +19,7 @@ namespace Caspian.UI
             enumValues = new Dictionary<string, ICollection>();
             valueTypeValues = new List<ValueTypeContainer>();
             if (Service == null)
-                throw new CaspianException($"خطا:EntitySearch Component should have a service of type ISearchService<{typeof(TEntity)}>");
+                throw new CaspianException($"Error: The EntitySearch component needs a service of type ISearchService<{typeof(TEntity)}>");
             
             InternalService.SearchData = searchTypes;
             base.OnInitialized();

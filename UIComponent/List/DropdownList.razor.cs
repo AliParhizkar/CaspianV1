@@ -2,6 +2,7 @@
 using System.Reflection;
 using Microsoft.JSInterop;
 using Caspian.Common.Extension;
+using Caspian.Common.Localization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using System.ComponentModel.DataAnnotations;
@@ -125,7 +126,7 @@ namespace Caspian.UI
         {
             if (Source == null)
             {
-                string str = NoSelectText ?? (PageData?.Language == Language.Fa ? "لطفا انتخاب نمائید" : "Please select ...");
+                string str = NoSelectText ?? CaspianTexts.Get("Please select ...", PageData?.Language);
                 items = new ();
                 if (typeof(TValue).IsNullableType())
                     items.Add(new SelectListItem(null, str));
@@ -161,7 +162,7 @@ namespace Caspian.UI
                     }
                 }
             }
-            text = NoSelectText ?? (PageData?.Language == Language.Fa ? "لطفا انتخاب نمائید" : "Please select ...");
+            text = NoSelectText ?? CaspianTexts.Get("Please select ...", PageData?.Language);
             if (Value != null && EntitySearch == null)
             {
                 if (Source == null)
@@ -233,7 +234,7 @@ namespace Caspian.UI
             if (type.IsNullableType())
                 type = Nullable.GetUnderlyingType(type);
             if (!type.IsEnum)
-                throw new Exception("خطا: Type " + type.Name + " is not enum : " + ValueExpression.Body.ToString());
+                throw new Exception("Error: Type " + type.Name + " is not an enum: " + ValueExpression.Body.ToString());
             var fields = type.GetFields().Where(t => !t.IsSpecialName);
             if (FilterFunc != null)
                 return fields.Where(t => FilterFunc.Invoke((TValue)t.GetValue(null)));
@@ -267,7 +268,7 @@ namespace Caspian.UI
                 }
             }
             if (text == string.Empty)
-                text = NoSelectText ?? (PageData?.Language == Language.Fa ? "لطفا انتخاب نمائید" : "Please select ..."); ;
+                text = NoSelectText ?? CaspianTexts.Get("Please select ...", PageData?.Language); ;
             if (EntitySearch != null && !SingleSelect)
             {
                 var path = GetPropertyPath();

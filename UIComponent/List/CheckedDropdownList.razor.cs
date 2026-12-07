@@ -206,7 +206,7 @@ namespace Caspian.UI
         public Expression<Func<TEntity, bool>> ConditionExpression { get; set; }
 
         [Parameter]
-        public string PlaceHolder { get; set; } = "جستجو";
+        public string PlaceHolder { get; set; }
 
         [Parameter]
         public bool Filterable { get; set; }
@@ -215,7 +215,7 @@ namespace Caspian.UI
         public bool ShowSelectAll { get; set; }
 
         [Parameter]
-        public string SelectAllText { get; set; } = "انتخاب همه";
+        public string SelectAllText { get; set; }
 
         [Parameter]
         public ISimpleBatchService<TDetails> Service { get; set; }

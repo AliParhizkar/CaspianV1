@@ -1,11 +1,7 @@
 ﻿@namespace Caspian.UI
 @inject CaspianDataService service
 @{
-    string str = null;
-    if (service.Language == Language.Fa)
-        str = $"{startRowIndex}-{endRowIndex} از {TotalRecord} ردیف";
-    else
-        str = $"{startRowIndex}-{endRowIndex} From {TotalRecord} Rows";
+    var str = CaspianTexts.Format("{0}-{1} of {2} rows", PageData?.Language ?? service.Language, startRowIndex, endRowIndex, TotalRecord);
 }
 <div class="t-grid-pager t-grid-bottom">
     <div class="t-pager t-reset">

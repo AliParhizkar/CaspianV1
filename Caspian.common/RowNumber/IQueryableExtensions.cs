@@ -107,7 +107,7 @@ namespace Caspian.Common.RowNumber
                 case ExpressionType.Extension:
                     break;
                 default:
-                    throw new NotImplementedException("خطای عدم پیاده سازی");
+                    throw new NotImplementedException("Not implemented");
             }
         }
 
@@ -124,7 +124,7 @@ namespace Caspian.Common.RowNumber
                     var unaryExpr = (expression as UnaryExpression).Operand;
                     return UpdateOrderbyExpr(unaryExpr);
                 default:
-                    throw new NotImplementedException("خطای عدم پیاده سازی");
+                    throw new NotImplementedException("Not implemented");
             }
         }
     }

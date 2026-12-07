@@ -11,18 +11,14 @@ namespace Caspian.Engine.Service
             :base(provider)
         {
             RuleFor(t => t.Title).Required(t => t.Id > 0)
-                .CustomAsync(async t =>
-                {
-                    if (await GetAll().AnyAsync(u => t.Id != u.Id && t.Title == u.Title && t.SubsystemKind == u.SubsystemKind))
-                        return $"منویی با عنوان {t.Title} در این سامانه تعریف شده است";
-                    return null;
-                });
-            RuleFor(t => t.SourceId).Required().UniqueAsync(t => t.SubsystemKind, "آدرسی با این شماره در سیستم ثبت شده است");
+                .CustomAsync(async t => await GetAll().AnyAsync(u => t.Id != u.Id && t.Title == u.Title && t.SubsystemKind == u.SubsystemKind),
+                    "A menu with this title already exists in this subsystem");
+            RuleFor(t => t.SourceId).Required().UniqueAsync(t => t.SubsystemKind, "An address with this number already exists");
             RuleFor(t => t.URL).Required(t => t.ShowOnMenu && t.Id > 0);
             RuleFor(t => t.MenuCategoryId).Required(t => t.ShowOnMenu && t.Id > 0)
-                .Custom(t => t.MenuCategoryId.HasValue && !t.ShowOnMenu, "در صورت عدم نمایش منو نیازی به گروه آن نیست");
-            RuleFor(t => t.Ordering).Custom(t => t.Ordering < 0 || t.Id == 0 && t.Ordering == 0, "مقدار فیلد مرتب سازی باید بزرگتر  از صفر باشد")
-                .UniqueAsync(t => t.MenuCategoryId, "فیلد مرتب سازی به ازای هر گروه منو نمی تواند تکراری باشد.");
+                .Custom(t => t.MenuCategoryId.HasValue && !t.ShowOnMenu, "A menu that is not shown doesn't need a menu group");
+            RuleFor(t => t.Ordering).Custom(t => t.Ordering < 0 || t.Id == 0 && t.Ordering == 0, "The ordering must be greater than zero")
+                .UniqueAsync(t => t.MenuCategoryId, "The ordering must be unique within each menu group");
         }
 
         public async override Task<Menu> AddAsync(Menu entity)

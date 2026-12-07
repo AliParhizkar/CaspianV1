@@ -10,14 +10,14 @@
         @if (Filterable)
         {
             <div class="c-filtering">
-                <StringTextBox @bind-Value="filterText" BindingType="BindingType.OnInput" placeholder="@PlaceHolder" />
+                <StringTextBox @bind-Value="filterText" BindingType="BindingType.OnInput" placeholder="@(PlaceHolder ?? CaspianTexts.Get("Search", PageData?.Language))" />
             </div>
         }
         @if (ShowSelectAll)
         {
             bool? selectAll = Items.Count == SelectedIds.Count ? true : SelectedIds.Count == 0 ? false : null;
             <div class="c-select-all">
-                <CheckBox TValue="bool?" Title="@SelectAllText" Value="selectAll" ValueChanged="SelectAll" />
+                <CheckBox TValue="bool?" Title="@(SelectAllText ?? CaspianTexts.Get("Select all", PageData?.Language))" Value="selectAll" ValueChanged="SelectAll" />
             </div>
         }
     }

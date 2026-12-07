@@ -3,6 +3,7 @@ using Caspian.Common;
 using Microsoft.JSInterop;
 using Caspian.Common.Service;
 using Caspian.Common.Extension;
+using Caspian.Common.Localization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Components;
 
@@ -36,7 +37,9 @@ namespace Caspian.UI
 
         async Task RemoveAsync()
         {
+            var language = this.service.Language;
             using var scope = Factory.CreateScope();
+            scope.SetLanguage(language);
             var service = scope.GetService<IBaseService<TEntity>>();
             var id = Convert.ToInt32(typeof(TEntity).GetPrimaryKey().GetValue(RowData.Data));
             var old = await service.SingleAsync(id);
@@ -53,7 +56,7 @@ namespace Caspian.UI
                     }
                     catch (DbUpdateConcurrencyException exp)
                     {
-                        errorMessage = "این آیتم قبلا حذف شده است";
+                        errorMessage = CaspianTexts.Get("This item has already been deleted", language);
                     }
                 }
             }

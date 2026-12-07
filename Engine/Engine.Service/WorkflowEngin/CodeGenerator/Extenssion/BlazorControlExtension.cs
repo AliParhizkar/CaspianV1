@@ -106,7 +106,7 @@ namespace Caspian.Engine.Service
                     str.Append("\t\t\tbuilder.CloseComponent();\n");
                     break;
                 default:
-                    throw new NotImplementedException("خطای عدم پیاده سازی");
+                    throw new NotImplementedException("Not implemented");
             }
             return str.ToString();
         }
@@ -233,7 +233,7 @@ namespace Caspian.Engine.Service
                         str.Append("\t\t\tbuilder.CloseComponent();\n");
                         break;
                     default:
-                        throw new NotImplementedException("خطای عدم پیاده سازی");
+                        throw new NotImplementedException("Not implemented");
                 }
             }
             str.Append("\t\t\tbuilder.CloseElement();\n");
@@ -261,7 +261,7 @@ namespace Caspian.Engine.Service
                 case ControlType.DropdownList:
                     return $"\t\tDropdownList<{control.DataModelField.FieldName}> ddl{control.DataModelField.FieldName};\n";
             }
-            throw new NotImplementedException("خطای عدم پیاده سازی");
+            throw new NotImplementedException("Not implemented");
         }
 
         public static string GetControlType(this BlazorControl ctr, SubsystemKind subsystem, bool isServerSide)
@@ -313,7 +313,7 @@ namespace Caspian.Engine.Service
                         str += "?";
                     return $"{str}> txt{ctr.PropertyName};\n";
                 default:
-                    throw new NotImplementedException("خطای عدم پیاده سازی");
+                    throw new NotImplementedException("Not implemented");
             }
         }
 
@@ -338,7 +338,7 @@ namespace Caspian.Engine.Service
                     var entityType = new AssemblyInfo().GetModelType(subsystemKind, ctr.DataModelField.EntityFullName);
                     var info = entityType.GetProperties().SingleOrDefault(t => t.GetCustomAttribute<ForeignKeyAttribute>()?.Name == ctr.PropertyName);
                     if (info == null)
-                        throw new CaspianException($"خطا: In type {entityType.Name} property with name {ctr.PropertyName} not exist");
+                        throw new CaspianException($"Error: Type {entityType.Name} has no property named {ctr.PropertyName}");
                     if (ctr.LookupTypeId.HasValue)
                         return $"lkp{info.Name}";
                     return $"cmb{info.Name}";
@@ -353,7 +353,7 @@ namespace Caspian.Engine.Service
                         return $"ddl{ctr.DataModelField.FieldName}";
                     return $"ddl{ctr.PropertyName}";
                 default:
-                    throw new NotImplementedException("خطای عدم پیاده سازی");
+                    throw new NotImplementedException("Not implemented");
             }
         }
     }

@@ -34,7 +34,7 @@ namespace Caspian.Common
         {
             var contextType = GetModelTypes(subsystemKind).SingleOrDefault(t => t.BaseType == typeof(CaspianContext));
             if (contextType == null)
-                throw new CaspianException("خطا: Model must has DbContext that inherited from MyContext");
+                throw new CaspianException("Error: The model must have a DbContext that inherits from MyContext");
             return contextType;
         }
 
@@ -43,7 +43,7 @@ namespace Caspian.Common
             var contextType = type.Assembly.GetTypes().SingleOrDefault(t => t.BaseType == typeof(CaspianContext) ||
                 t.BaseType?.BaseType == typeof(CaspianContext));
             if (contextType == null)
-                throw new CaspianException("خطا: Model must has DbContext that inhirite from MyContext");
+                throw new CaspianException("Error: The model must have a DbContext that inherits from MyContext");
             return contextType;
         }
 
@@ -73,7 +73,7 @@ namespace Caspian.Common
         {
             var type = GetModelTypes(subsystemKind).SingleOrDefault(t => t.Name == typeName);
             if (type == null)
-                throw new CaspianException("خطا: " + "There are no type with name " + typeName + " in assembly");
+                throw new CaspianException("Error: There is no type with name " + typeName + " in assembly");
             return type;
         }
 
@@ -81,7 +81,7 @@ namespace Caspian.Common
         {
             var type = GetModelTypes(subsystemKind).SingleOrDefault(t => t.Namespace == @namespace && t.Name == className);
             if (type == null)
-                throw new CaspianException("خطا: " + "There are no type in namespace " + @namespace + " with name " + className);
+                throw new CaspianException("Error: There is no type in namespace " + @namespace + " with name " + className);
             return type;
         }
 

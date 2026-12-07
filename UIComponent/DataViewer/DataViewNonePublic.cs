@@ -8,6 +8,7 @@ using Caspian.Common.Service;
 using System.Linq.Expressions;
 using Caspian.Common.Extension;
 using System.Linq.Dynamic.Core;
+using Caspian.Common.Localization;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
@@ -125,13 +126,7 @@ namespace Caspian.UI
 
         protected override void OnParametersSet()
         {
-            if (DeleteMessage == null)
-            {
-                if (PageData?.Language != Language.En)
-                    DeleteMessage = "آیا با حذف موافقید؟";
-                else
-                    DeleteMessage = "Do you agree to delete?";
-            }
+            DeleteMessage ??= CaspianTexts.Get("Do you want to delete this item?", PageData?.Language);
             base.OnParametersSet();
         }
 

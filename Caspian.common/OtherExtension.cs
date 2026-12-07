@@ -46,7 +46,7 @@ namespace Caspian.Common
             }
             var fi = field.GetType().GetField(field.ToString());
             if (fi == null)
-                throw new Exception("هیچ فیلدی برای " + field.GetType().Name + " با مقدار " + field + " تعریف نشده است.");
+                throw new Exception("Error: " + field.GetType().Name + " has no field with the value " + field);
             da = fi.GetCustomAttribute<DisplayAttribute>();
             return da?.Name ?? Convert.ToString(field);
         }

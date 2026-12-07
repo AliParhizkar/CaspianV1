@@ -57,7 +57,7 @@ namespace Caspian.Engine
         //            case ExpressionType.LessThanOrEqual:
         //                return Expression.LessThanOrEqual(comapreExpr, Expression.Constant(0));
         //            default:
-        //                throw new NotImplementedException("خطای عدم پیاده سازی");
+        //                throw new NotImplementedException("Not implemented");
         //        }
         //    }
         //    else
@@ -72,7 +72,7 @@ namespace Caspian.Engine
         //            case ExpressionType.LessThanOrEqual:
         //                return Expression.LessThanOrEqual(valueExpr, Expression.Constant(value));
         //            default:
-        //                throw new NotImplementedException("خطای عدم پیاده سازی");
+        //                throw new NotImplementedException("Not implemented");
         //        }
         //    }
         //}

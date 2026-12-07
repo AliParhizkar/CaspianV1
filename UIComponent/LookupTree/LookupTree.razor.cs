@@ -5,6 +5,7 @@ using Microsoft.JSInterop;
 using System.ComponentModel;
 using System.Linq.Expressions;
 using Caspian.Common.Extension;
+using Caspian.Common.Localization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -306,10 +307,7 @@ namespace Caspian.UI
             var array = arrayList.ToArray(type);
             Value = (TValue)(Convert.ChangeType(array, typeof(TValue)));
             valueIsUpdated = true;
-            if (service.Language == Common.Language.Fa)
-                searchText = $"{selectedNodesValue.Count} آیتم انتخاب شده است";
-            else
-                searchText = $"{selectedNodesValue.Count} item are selected";
+            searchText = CaspianTexts.Format("{0} items selected", service.Language, selectedNodesValue.Count);
             if (ValueChanged.HasDelegate)
                 await ValueChanged.InvokeAsync(Value);
         }

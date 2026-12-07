@@ -495,8 +495,9 @@ namespace Caspian.UI
         protected IServiceScope CreateScope()
         {
             var scope = ServiceProvider.CreateScope();
-            UserId = ServiceProvider.GetService<CaspianDataService>().UserId;
-            scope.SetUserId(UserId);
+            var dataService = ServiceProvider.GetService<CaspianDataService>();
+            UserId = dataService.UserId;
+            scope.SetUserId(UserId, dataService.Language);
             return scope;
         }
 

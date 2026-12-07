@@ -10,7 +10,7 @@ namespace Caspian.Engine.Service
         public ReportGroupService(IServiceProvider provider)
             :base(provider)
         {
-            RuleFor(t => t.Title).Required().UniqueAsync("گزارشی با این عنوان در سیستم ثبت شده است");
+            RuleFor(t => t.Title).Required().UniqueAsync("A report with this title already exists");
             RuleFor(t => t.NameSpace).Required();
             RuleFor(t => t.ClassTitle).Required();
             RuleFor(t => t.MethodName).Required();
@@ -28,7 +28,7 @@ namespace Caspian.Engine.Service
 
         public override Task<ReportGroup> RemoveAsync(int id)
         {
-            throw new Exception("امکان حذف گروه گزارش وجود ندارد.");
+            throw new Exception("The report group cannot be deleted");
         }
     }
 }

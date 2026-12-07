@@ -15,4 +15,10 @@
 		<PackageReference Include="System.Linq.Dynamic.Core" Version="1.8.0" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<!-- Fixed resource names, so CaspianTexts finds them whatever the root namespace is. -->
+		<EmbeddedResource Update="Localization\CaspianTexts.resx" LogicalName="Caspian.Common.Localization.CaspianTexts.resources" />
+		<EmbeddedResource Update="Localization\CaspianTexts.fa.resx" LogicalName="Caspian.Common.Localization.CaspianTexts.fa.resources" />
+	</ItemGroup>
+
 </Project>

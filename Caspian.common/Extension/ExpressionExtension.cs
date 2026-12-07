@@ -140,7 +140,7 @@ namespace Caspian.Common.Extension
                             }
                             return Expression.Add(left, right);
                     }
-                    throw new System.NotImplementedException("خطای عدم پیاده سازی");
+                    throw new System.NotImplementedException("Not implemented");
                 case ExpressionType.Convert:
                 case ExpressionType.Not:
                 case ExpressionType.Quote:
@@ -180,7 +180,7 @@ namespace Caspian.Common.Extension
                     var body = param.ReplaceParameter(lambda.Body);
                     return Expression.Lambda(body, param);
             }
-            throw new System.NotImplementedException("خطای عدم پیاده سازی");
+            throw new System.NotImplementedException("Not implemented");
         }
 
         public static LambdaExpression ReplaceParameter(this ParameterExpression param, LambdaExpression expr)

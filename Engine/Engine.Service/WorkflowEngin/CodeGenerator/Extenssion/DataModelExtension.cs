@@ -64,7 +64,7 @@ namespace Caspian.Engine.Service
                     return "DateTime?";
                 case DataModelFieldType.MultiOptions:
                     return field.FieldName;
-                default: throw new NotImplementedException("خطای عدم پیاده سازی");
+                default: throw new NotImplementedException("Not implemented");
             }
         }
 

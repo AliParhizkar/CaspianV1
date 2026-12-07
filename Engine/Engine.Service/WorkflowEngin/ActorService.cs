@@ -24,7 +24,7 @@ namespace Caspian.Engine
                 }
             }
             if (mainType == null)
-                throw new Exception("خطا:No type in " + systemKind.ToString() + " dont implements interface IActor<>");
+                throw new Exception("Error: No type in " + systemKind.ToString() + " implements interface IActor<>");
             string methodName = null;
             switch(activity.ActorType)
             {
@@ -37,7 +37,7 @@ namespace Caspian.Engine
                     methodName = "GetMasterOfMasterUserId";
                     break;
                 default:
-                    throw new Exception("خطای عدم پیاده سازی");
+                    throw new Exception("Not implemented");
             }
             var actor = Activator.CreateInstance(mainType);
             return Convert.ToInt32(mainType.GetMethod(methodName).Invoke(actor, new object[] { userId}));

@@ -80,14 +80,14 @@ namespace Caspian.Engine.Service
                     .Members.FullSpan;
                 return sourceCode.Substring(span.Start, span.Length);
             }
-            throw new NotImplementedException("خطای عدم پیاده ساری");
+            throw new NotImplementedException("Not implemented");
         }
 
         public bool MethodIsAsync(string className, string methodName, string sourceCode)
         {
             var method = FindMethod(className, methodName, sourceCode);
             if (method == null)
-                throw new CaspianException($"خطا: Method with name {methodName} in type {className} not exist");
+                throw new CaspianException($"Error: Type {className} has no method named {methodName}");
             CSharpSyntaxNode type = method.ReturnType;
             if (type.Kind() == SyntaxKind.IdentifierName)
             {
@@ -150,7 +150,7 @@ namespace Caspian.Engine.Service
                         }
                         break;
                     default:
-                        throw new InvalidOperationException("خطای عدم پیاده سازی");
+                        throw new InvalidOperationException("Not implemented");
                 }
             }
             return list;

@@ -17,7 +17,7 @@ namespace Caspian.Engine
             foreach (var token in _Tokens)
                 stateMachin.Move(token.TokenKind);
             if (checkForFinal && stateMachin.CurrentState.Status != StateStatus.Final)
-                throw new CaspianException("فرمول ناتمام است");
+                throw new CaspianException("The formula is incomplete");
             IfElse(checkForFinal);
             BraketIfThen();
             BraketThenElse();

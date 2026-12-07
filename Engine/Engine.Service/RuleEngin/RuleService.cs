@@ -9,7 +9,7 @@ namespace Caspian.Engine.Service
         public RuleService(IServiceProvider provider)
             :base(provider)
         {
-            RuleFor(t => t.Title).Required().UniqueAsync("قانونی با این عنوان در سیستم ثبت شده است.");
+            RuleFor(t => t.Title).Required().UniqueAsync("A rule with this title already exists");
             RuleFor(t => t.TypeName).Required();
             RuleFor(t => t.EnumTypeName).Required(t => t.ResultType == ValueTypeKind.Enum);
             RuleFor(t => t.Id).CustomAsync(async t => 
@@ -18,7 +18,7 @@ namespace Caspian.Engine.Service
                     return false;
                 var result = await new TokenService(ServiceProvider).GetAll().AnyAsync(u => u.RuleId == t.Id && !u.RuleValue.FormRule);
                 return result;
-            }, "قانون فرمی نباید شامل قانون غیرفرمی باشد");
+            }, "A form rule must not contain a non-form rule");
         }
 
         public IQueryable<Rule> GetAll(SubsystemKind subsystemKind)
@@ -54,7 +54,7 @@ namespace Caspian.Engine.Service
                         return ValueTypeKind.Enum;
                     return ValueTypeKind.Double;
                 default:
-                    throw new NotFiniteNumberException("خطای عدم پیاده سازی");
+                    throw new NotFiniteNumberException("Not implemented");
 
             }
         }

@@ -11,10 +11,10 @@ namespace Caspian.Engine.Service
         public WorkflowFormService(IServiceProvider provider)
             :base(provider)
         {
-            RuleFor(t => t.Title).Required().UniqueAsync("فرمی با این عنوان در سیستم ثبت شده است");
-            RuleFor(t => t.ColumnCount).CustomValue(t => t < 1, "حداقل یک ستون باید وجود داشته باشد")
-                .CustomValue(t => t > 4, "جداکثر چهار ستون می تواند وجود داشته باشد");
-            RuleFor(t => t.Name).UniqueAsync("فرمی با این نام در سیستم ثبت شده است").Required().CustomValue(t => t.IsValidIdentifire(), "برای تعریف کلاس فقط از کاراکترهای لاتین و اعداد استفاده نمایید.");
+            RuleFor(t => t.Title).Required().UniqueAsync("A form with this title already exists");
+            RuleFor(t => t.ColumnCount).CustomValue(t => t < 1, "There must be at least one column")
+                .CustomValue(t => t > 4, "There can be at most four columns");
+            RuleFor(t => t.Name).UniqueAsync("A form with this name already exists").Required().CustomValue(t => t.IsValidIdentifire(), "Use only Latin letters and digits in the class name");
         }
 
         public async Task<WorkflowForm> GetWorkflowForm(int workflowFormId)

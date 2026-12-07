@@ -14,18 +14,31 @@ namespace Caspian.UI
             return item?.Text;
         }
 
-        internal static void SetUserId(this IServiceScope scope, int userId)
+        /// <summary>
+        /// Gives a new scope the current user, and the user's language if given (it's left unchanged otherwise).
+        /// Services in the scope use the language for their messages, see CaspianTexts.
+        /// </summary>
+        internal static void SetUserId(this IServiceScope scope, int userId, Language? language = null)
         {
-            scope.GetService<CaspianDataService>().UserId = userId;
+            var service = scope.GetService<CaspianDataService>();
+            service.UserId = userId;
+            if (language.HasValue)
+                service.Language = language;
         }
 
         internal static void SetUserId(this IServiceScope scope, PageData pageData)
         {
             if (pageData != null)
-            {
-                var service = scope.GetService<CaspianDataService>();
-                service.UserId = pageData.UserId;
-            }
+                scope.SetUserId(pageData.UserId, pageData.Language);
+        }
+
+        /// <summary>
+        /// Gives a new scope the user's language, for the messages of its services.
+        /// </summary>
+        internal static void SetLanguage(this IServiceScope scope, Language? language)
+        {
+            if (language.HasValue)
+                scope.GetService<CaspianDataService>().Language = language;
         }
 
         public static string GetCssClassName(this DefaultLayout layout)

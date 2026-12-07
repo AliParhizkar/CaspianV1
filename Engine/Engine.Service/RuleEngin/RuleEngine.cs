@@ -129,7 +129,7 @@ namespace Caspian.Engine.Service
                 case OperatorType.Not: return 9;
                 case OperatorType.OpenBracket: return 10;
             }
-            throw new Exception("خطا:OpratorType is Invalid", null);
+            throw new Exception("Error: The operator type is invalid", null);
         }
 
         public IList<Token> UpdateTokens(IList<Token> tokens)
@@ -186,7 +186,7 @@ namespace Caspian.Engine.Service
             }
             catch(Exception ex)
             {
-                throw new Exception("سلام", ex);
+                throw new Exception("Error: The formula could not be converted to prefix notation", ex);
             }
             
             var stack = new Stack<object>();
@@ -287,7 +287,7 @@ namespace Caspian.Engine.Service
             }
             if (item1 is double || item1 is decimal)
                 return Convert.ToDouble(item1) + Convert.ToDouble(item2);
-            throw new NotImplementedException("خطای عدم پیاده سازی");
+            throw new NotImplementedException("Not implemented");
         }
 
         private object Mines(object item1, object item2)
@@ -364,7 +364,7 @@ namespace Caspian.Engine.Service
                 }
             }
             var q = item1.GetType();
-            throw new Exception("حالت پیش بینی نشده");
+            throw new Exception("Error: Unexpected state");
         }
 
         public void InfixToPrefix(Queue<Token> queue)
