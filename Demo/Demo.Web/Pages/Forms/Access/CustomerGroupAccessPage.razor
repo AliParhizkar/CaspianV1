@@ -72,7 +72,9 @@
                         </EntitySearch>
                         <div class="col-md-12 text-center">
                             <hr class="mt-0" />
-                            <span class="d-membership">Others Customers</span>
+                            <h3>
+                                <span class="d-membership">Others Customers</span>
+                            </h3>
                         </div>
                     </div>
                     <DataGrid TEntity="Customer" ContentHeight="250" Service="Service.OtherService"
@@ -112,7 +114,9 @@
                         </EntitySearch>
                         <div class="col-md-12 text-center">
                             <hr class="mt-0" />
-                            <span class="d-membership">Members Customers</span>
+                            <h3>
+                                <span class="d-membership">Members Customers</span>
+                            </h3>
                         </div>
                     </div>
                     <DataGrid TEntity="CustomerGroupMembership" Service="Service" ContentHeight="250" DeleteMessage=""
@@ -151,7 +155,7 @@
         using var scope = CreateScope();
         var query = Service.GetFilteredOthers(scope);
         var count = await query.CountAsync();
-        if (await Confirm($"آیا با افزودن {count} مشتری به گروه موافقید؟"))
+        if (await Confirm($"Are you sure you want to add ({count}) customers to the group?"))
         {
             count = await query.ExecuteInsertAsync(t => new CustomerGroupMembership()
             {
@@ -160,7 +164,7 @@
             }, scope);
             await Service.DataView.ReloadAsync();
             await Service.OtherDataView.ReloadAsync();
-            ShowMessage($"تعداد {count} مشتری با موفقیت به گروه اضافه شد");
+            ShowMessage($"{count} customers were successfully added to the group.");
         }
     }
 
@@ -169,12 +173,12 @@
         using var scope = CreateScope();
         var query = Service.GetFilteredAccess(scope);
         var count = await query.CountAsync();
-        if (await Confirm($"آیا با حذف {count} مشتری از گروه مشتریان موافقید؟"))
+        if (await Confirm($"Are you sure you want to remove {count} customers from the customer group?"))
         {
             count = await query.ExecuteDeleteAsync();
             await Service.DataView.ReloadAsync();
             await Service.OtherDataView.ReloadAsync();
-            ShowMessage($"تعداد {count} مشتری با موفقیت از گروه حذف شدند");
+            ShowMessage($"{count} customers were successfully removed from the group.");
         }
     }
 

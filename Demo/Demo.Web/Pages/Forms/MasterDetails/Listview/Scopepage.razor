@@ -11,7 +11,7 @@
     <Tabs>
         <TabPanelItem Title="<i class='fa fa-bar-chart'></i>Demo">
             <div class="p-3">
-                <DataGrid TEntity="Scope" Service="Service" ContentHeight="300" DeleteMessage="با حذف حوزه اعتبارسنجی های آن نیز حذف می شود آیا با حذف موافقید؟">
+                <DataGrid TEntity="Scope" Service="Service" ContentHeight="300" DeleteMessage="Deleting the scope will also delete its validation rules. Are you sure you want to proceed?">
                     <Columns>
                         <GridColumn Field="t => t.Title" />
                         <GridCommandColumns />

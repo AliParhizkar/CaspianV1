@@ -110,16 +110,16 @@ namespace Caspian.Engine
 
     public enum ReportType: byte
     {
-        [Display(Name = "گزارش ساده")]
+        [Display(Name = "Simple report")]
         Simple = 1,
 
-        [Display(Name = "گزارش تجمعی")]
+        [Display(Name = "Aggregate report")]
         Aggregate,
 
-        [Display(Name = "گزارش 2 سطحی")]
+        [Display(Name = "Two Level report")]
         TowLevels,
 
-        [Display(Name = "گزارش 3 سطحی")]
+        [Display(Name = "Three Level report")]
         ThirdLevels
     }
 

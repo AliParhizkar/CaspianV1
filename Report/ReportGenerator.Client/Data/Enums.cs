@@ -100,19 +100,19 @@ namespace Caspian.Report
     public enum SystemVariable
     {
         [Display(Name = "Date")]
-        Date = 1,
+        ReportDate = 1,
 
         [Display(Name = "First Name")]
-        FName,
+        FirstName,
 
         [Display(Name = "Last Name")]
-        LName,
+        LastName,
 
         [Display(Name = "Name")]
-        FLName,
+        FullName,
 
         [Display(Name = "Personnel Code")]
-        UserId
+        PersonalCode
     }
 
     public enum BorderStyle

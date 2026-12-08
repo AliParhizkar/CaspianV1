@@ -77,17 +77,17 @@
     }
 
 
-    @code
+@code
 {
-        string str;
-        int? formType = 1;
+    string str;
+    int? formType = 1;
 
-        void OpenNewPage(Employee employee)
+    void OpenNewPage(Employee employee)
+    {
+        if (formType == 2)
         {
-            if (formType == 2)
-            {
-                var url = $"/Demo/Relation1to1to1Crud/{employee.Id}";
-                NavigationManager.NavigateTo(url);
-            }
+            var url = $"/Demo/Relation1to1to1Crud/{employee.Id}";
+            NavigationManager.NavigateTo(url);
         }
     }
+}

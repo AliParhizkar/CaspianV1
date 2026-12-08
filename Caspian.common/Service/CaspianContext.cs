@@ -1,9 +1,10 @@
 ﻿using System;
 using System.Reflection;
-using Caspian.Common.Migrations;
+using System.Data.Common;
 using Caspian.Common.Extension;
 using Caspian.Common.JsonValue;
 using Caspian.Common.RowNumber;
+using Caspian.Common.Migrations;
 using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
@@ -15,11 +16,19 @@ namespace Caspian.Common
 {
     public class CaspianContext : DbContext
     {
+        DbConnection connection;
+        public CaspianContext(DbConnection connection)
+        {
+            this.connection = connection;
+        }
+
+        protected bool ManualMigration { get; set; }
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             var subsystemData = GetType().Assembly.GetSubsystemMetaData();
             var schema = subsystemData.Schema;
-            optionsBuilder.UseSqlServer(CS.Con, t =>
+            optionsBuilder.UseSqlServer(connection, false,t =>
             {
                 t.AddRowNumberSupport();
                 t.MigrationsHistoryTable("__EFMigrationsHistory", schema);
@@ -34,8 +43,10 @@ namespace Caspian.Common
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            if (ManualMigration)
+                return;
             var assembly = this.GetType().Assembly;
-            var schema = assembly.GetSubsystemMetaData().Schema;
+            var defaultSchema = assembly.GetSubsystemMetaData().Schema;
             var allTypes = assembly.GetTypes().Where(t => t.GetCustomAttribute<TableAttribute>() != null);
             foreach (var type in allTypes)
                 modelBuilder.Entity(type);
@@ -44,18 +55,27 @@ namespace Caspian.Common
             foreach (var type in types)
             {
                 TableAttribute tableAttribute = type.GetCustomAttribute<TableAttribute>();
+                TableAsViewAttribute viewAttribute = null;
                 if (tableAttribute == null)
-                    throw new CaspianException($"Type {type.FullName} is a entity and haven't any TableAttribute");
-                if (!tableAttribute.Schema.HasValue())
-                    throw new CaspianException($"in Type {type.FullName} schema is null or empty");
-                if (!typeof(SubsystemKind).GetFields().Any(t => t.GetCustomAttribute<SubsystemMetaDataAttribute>()?.Schema == tableAttribute.Schema))
-                    throw new CaspianException($"In type {type.FullName} schema is \"{tableAttribute.Schema}\" and there isn't any subsystem with this schema");
-                if (tableAttribute.Schema.ToLower() != schema.ToLower())
                 {
-                    modelBuilder.Entity(type).ToTable(tableAttribute.Name, tableAttribute.Schema, t =>
-                    {
-                        t.ExcludeFromMigrations();
-                    });
+                    viewAttribute = type.GetCustomAttribute<TableAsViewAttribute>();
+                    if (viewAttribute == null)
+                        throw new CaspianException($"Type {type.FullName} is a entity and haven't any TableAttribute or {nameof(TableAsViewAttribute)}");
+                }
+                string schema = null;
+                if (viewAttribute == null)
+                {
+                    if (tableAttribute.Schema == "")
+                        throw new CaspianException($"In Type {type.FullName} schema is empty");
+                    if (!typeof(SubsystemKind).GetFields().Any(t => t.GetCustomAttribute<SubsystemMetaDataAttribute>()?.Schema == tableAttribute.Schema))
+                        throw new CaspianException($"In type {type.FullName} schema is \"{tableAttribute.Schema}\" and there isn't any subsystem with this schema");
+                    schema = tableAttribute.Schema ?? defaultSchema ?? "dbo";
+                }
+                else if (!viewAttribute.SchemaName.HasValue() || !viewAttribute.TableName.HasValue())
+                    throw new CaspianException($"In type {type.FullName} schema or table name is null or empty");
+                if (viewAttribute != null)
+                {
+                    modelBuilder.Entity(type).ToView(viewAttribute.TableName, viewAttribute.SchemaName);
                     continue;
                 }
                 else if (type.Assembly != assembly)

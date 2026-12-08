@@ -37,12 +37,12 @@ namespace Caspian.Engine.ReportGenerator
         {
             var message = ""; ;
             if (!allis.HasValue())
-                message = "لطفا اسم مستعار پارامتر را مشخص نمایید";
+                message = "Please specify the parameter alias.";
             else
             {
                 var multiple = parameters.Any(t => t.Path != path && t.Allis == allis) || parameters.Any(t => t.Parameters?.Any(u => u.Path != path && u.Allis == allis) == true);
                 if (multiple)
-                    message = "پارامتر دیگر دارای این اسم مستعار می باشد";
+                    message = "Another parameter already has this alias.";
             }
             if (message.HasValue())
                 ShowMessage(message);
@@ -53,7 +53,7 @@ namespace Caspian.Engine.ReportGenerator
                 {
                     var identityNode = selectedParameter.Parameters.SingleOrDefault(u => u.AggregateParameterType == AggregateParameterType.Identity);
                     if (identityNode != null)
-                        identityNode.Allis = $"شناسه {selectedParameter.Allis}";
+                        identityNode.Allis = $"{selectedParameter.Allis} Identifier";
                 }
                 windowStatus = WindowStatus.Close;
                 CreateTree();
@@ -63,39 +63,43 @@ namespace Caspian.Engine.ReportGenerator
         async Task UpsertAll()
         {
             using var service = CreateScope().GetService<AggregateReportGroupParameterService>();
-            foreach(var param in parameters.Union(removedParameters.Where(t => t.AggregateParameterType == AggregateParameterType.Parent)))
+            using var transaction = service.Context.Database.BeginTransaction();
+            foreach (var parameter in parameters)
             {
-                if (param.Id == 0)
-                    await service.AddAsync(param);
-                else
+                if (parameter.AggregateParameterType == AggregateParameterType.Parent)
                 {
-                    var list = new List<ChangedEntity<AggregateReportGroupParameter>>();
-                    if (param.Parameters != null)
+                    var children = parameter.Parameters;
+                    if (parameter.Id == 0)
+                         await service.AddAsync(parameter);
+                    else
+                        await service.UpdateAsync(parameter);
+                    service.SaveChanges();
+                    foreach (var child in children)
                     {
-                        list = param.Parameters.Select(t => new ChangedEntity<AggregateReportGroupParameter>()
-                        {
-                            ChangeType = t.Id == 0 ? ChangeType.Added : ChangeType.Updated,
-                            Entity = t
-                        }).ToList();
+                        child.ParentParameterId = parameter.Id;
+                        if (child.Id == 0)
+                            await service.AddAsync(child);
+                        else
+                            await service.UpdateAsync(child);
+                        service.SaveChanges();
                     }
-
-                    list.AddRange(removedParameters.Where(t => t.ParentParameterId == param.Id).Select(t => new ChangedEntity<AggregateReportGroupParameter>() 
-                    {
-                        ChangeType = ChangeType.Deleted,
-                        Entity = t
-                    }));
-                    //service.SetChangedEntities(list);
-                    await service.UpdateAsync(param);
                 }
-                await service.SaveChangesAsync();
             }
-            foreach (var param in removedParameters.Where(t => t.AggregateParameterType == AggregateParameterType.Parent))
-            {
-                var old = await service.SingleAsync(param.Id);
-                service.Remove(old);
-                await service.SaveChangesAsync();
-            }
-            ShowMessage("ثبت با موفقیت انجام شد.");
+            transaction.Commit();
+            //var list = removedParameters.Where(t => t.AggregateParameterType != AggregateParameterType.Parent)
+            //    .Select(t => new ChangedEntity<AggregateReportGroupParameter>()
+            //    {
+            //        ChangeType = ChangeType.Deleted,
+            //        Entity = t
+            //    }).ToList();
+            //list.AddRange(parameters.Where(t => t.AggregateParameterType == AggregateParameterType.Parent).Select(t =>
+            //    new ChangedEntity<AggregateReportGroupParameter>()
+            //    {
+            //        ChangeType = t.Id == 0 ? ChangeType.Added : ChangeType.Deleted,
+            //        Entity = t
+            //    }));
+
+            ShowMessage("Parameters updated successfully");
             await ReLoadData();
         }
 
@@ -150,14 +154,13 @@ namespace Caspian.Engine.ReportGenerator
                 var fKey = propertyInfo.GetCustomAttribute<ForeignKeyAttribute>().Name;
                 var path = parent.Path;
                 var lastIndex = path.LastIndexOf('.');
-                if (lastIndex > 0)
-                    path = path.Substring(0, lastIndex);
-                path += '.' + fKey;
+                path = path.Substring(0, lastIndex + 1);
+                path += fKey;
                 parent.Parameters.Insert(0, new AggregateReportGroupParameter()
                 {
                     AggregateParameterType = AggregateParameterType.Identity,
                     Path = path,
-                    Allis = $"شناسه {parent.Allis}",
+                    Allis = $"{parent.Allis} Identifier",
                     ReportGroupId = GroupId,
                 });
             }

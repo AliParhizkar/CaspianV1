@@ -4,18 +4,15 @@ using Caspian.Common.Service;
 
 namespace Caspian.Engine.Service
 {
-    public class ReportGroupService : MasterDetailsService<ReportGroup, ReportGroupParameter>, 
-        IMasterDetailsService<ReportGroup, ReportGroupParameter>
+    public class ReportGroupService : MasterDetailsService<ReportGroup, ReportGroupParameter>
     {
         public ReportGroupService(IServiceProvider provider)
             :base(provider)
         {
-            RuleFor(t => t.Title).Required().UniqueAsync("گزارشی با این عنوان در سیستم ثبت شده است");
+            RuleFor(t => t.Title).Required().UniqueAsync("A report with this title has already been registered in the system.");
             RuleFor(t => t.NameSpace).Required();
             RuleFor(t => t.ClassTitle).Required();
             RuleFor(t => t.MethodName).Required();
-
-            RuleForEach(t => t.ReportGroupParameters).SetValidator(t => new ReportGroupParameterService(provider, t.ReportGroupParameters));
         }
 
         async public override Task UpdateAsync(ReportGroup entity)

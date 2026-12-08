@@ -11,26 +11,28 @@ namespace Caspian.Engine.Service
 {
     public class ReportEngine
     {
-        IServiceScope ServiceScope;
+        IServiceProvider serviceProvider;
 
-        public ReportEngine(IServiceScope scope)
+        public ReportEngine(IServiceProvider serviceProvider)
         {
-            ServiceScope = scope;
+            this.serviceProvider = serviceProvider;
         }
 
 
         public async Task<IList> GetData(int reportId, IQueryable data)
         {
-            var report = await ServiceScope.GetService<ReportService>().SingleAsync(reportId);
-            
+            var report = await serviceProvider.GetCaspianService<ReportService>().SingleAsync(reportId);
             if (report.ReportType == ReportType.Aggregate)
             {
-                var parameters = await ServiceScope.GetService<AggregateReportGroupParameterService>().GetAll().Where(t => t.AggregateReportParameters.Any(u => u.ReportId == reportId)).Include(t => t.ParentParameter).ToListAsync();
+                var query = serviceProvider.GetCaspianService<AggregateReportGroupParameterService>().GetAll();
+                query = query.Where(t => t.AggregateReportParameters.Any(u => u.ReportId == reportId) && t.AggregateParameterType != AggregateParameterType.Parent);
+                query = query.Include(t => t.ParentParameter);
+                var parameters = await query.ToListAsync();
                 return await data.CreateGroupByQuery(parameters).ToDynamicArrayAsync();
             }
             else
             {
-                var service = ServiceScope.GetService<ReportParamService>();
+                var service = serviceProvider.GetService<ReportParamService>();
                 var reportParams = await service.GetAll().Include(t => t.ReportGroupParameter).Where(t => t.ReportId == reportId).ToListAsync();
                 data = data.SelectSimpleReport(reportParams.Select(t => t.ReportGroupParameter));
                 var list = await data.ToDynamicListAsync();
@@ -42,8 +44,8 @@ namespace Caspian.Engine.Service
                 var items = new ArrayList();
                 foreach (var item in multiLevelsData)
                 {
-                    var converteddata = ConvertDataToMultiLevelObject(item, multiLevelType);
-                    items.Add(converteddata);
+                    var convertedData = ConvertDataToMultiLevelObject(item, multiLevelType);
+                    items.Add(convertedData);
                 }
                 return items;
             }

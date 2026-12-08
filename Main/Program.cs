@@ -1,21 +1,25 @@
-﻿using Caspian.UI;
-using UIComponent;
-using Aspose.Words;
-using Engine.Model;
+﻿using Aspose.Words;
 using Caspian.Common;
-using Syncfusion.Blazor;
-using Caspian.UI.Service;
+using Caspian.Common.Service;
 using Caspian.Engine.Model;
-using System.Globalization;
 using Caspian.Engine.Service;
+using Caspian.UI;
+using Caspian.UI.Service;
+using Engine.Model;
 using Engine.Web.Pages.Account;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
+using Main.Model;
+using Main.Service;
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Components.Authorization;
-
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Syncfusion.Blazor;
+using System.Data.Common;
+using System.Globalization;
+using UIComponent;
 
 namespace Main
 {
@@ -44,6 +48,13 @@ namespace Main
                 .SetApplicationName("SharedCookieApp");
             string domain = null;
             new License().SetLicense($"{builder.Environment.ContentRootPath}\\Aspose.Total.NET.lic");
+            Stimulsoft.Base.StiLicense.Key = "6vJhGtLLLz2GNviWmUTrhSqnOItdDwjBylQzQcAOiHkO46nMQvol4ASeg91in+mGJLnn2KMIpg3eSXQSgaFOm15+0l" +
+"hekKip+wRGMwXsKpHAkTvorOFqnpF9rchcYoxHXtjNDLiDHZGTIWq6D/2q4k/eiJm9fV6FdaJIUbWGS3whFWRLPHWC" +
+"BsWnalqTdZlP9knjaWclfjmUKf2Ksc5btMD6pmR7ZHQfHXfdgYK7tLR1rqtxYxBzOPq3LIBvd3spkQhKb07LTZQoyQ" +
+"3vmRSMALmJSS6ovIS59XPS+oSm8wgvuRFqE1im111GROa7Ww3tNJTA45lkbXX+SocdwXvEZyaaq61Uc1dBg+4uFRxv" +
+"yRWvX5WDmJz1X0VLIbHpcIjdEDJUvVAN7Z+FW5xKsV5ySPs8aegsY9ndn4DmoZ1kWvzUaz+E1mxMbOd3tyaNnmVhPZ" +
+"eIBILmKJGN0BwnnI5fu6JHMM/9QR2tMO1Z4pIwae4P92gKBrt0MqhvnU1Q6kIaPPuG2XBIvAWykVeH2a9EP6064e11" +
+"PFCBX4gEpJ3XFD0peE5+ddZh+h495qUc1H2B";
             if (!builder.Environment.IsProduction())
             {
                 CS.Con = builder.Configuration.GetConnectionString("TestDB");
@@ -64,6 +75,7 @@ namespace Main
                 CS.Con = builder.Configuration.GetConnectionString("ServerDb");
                 domain = builder.Configuration.GetSection("Authentication:Domain").Value;
             }
+            builder.Services.AddScoped<DbConnection>(sp => new SqlConnection(CS.Con));
             MultiLanguage.CanDefineLanguage = Convert.ToBoolean(builder.Configuration.GetSection("ChangePage").Value);
             if (builder.Environment.IsStaging())
             {
@@ -75,6 +87,7 @@ namespace Main
                     options.Cookie.SecurePolicy = CookieSecurePolicy.None;
                 });
             }
+            builder.Services.AddScoped<IBaseService<DemoRequest>, DemoRequestService>();
             builder.Services.AddCascadingAuthenticationState();
             builder.Services.AddAuthentication(options =>
             {
@@ -93,7 +106,8 @@ namespace Main
             builder.Services.AddCaspianUIComponentsServices();
             builder.Services.AddSingleton(t =>
             {
-                using var context = new Caspian.Engine.Model.Context();
+                using var sqlConnection = new SqlConnection(CS.Con);
+                using var context = new Caspian.Engine.Model.Context(sqlConnection);
 
                 return new SingletonMenuService()
                 {
@@ -115,6 +129,7 @@ namespace Main
             #endregion
             builder.Services.AddControllers();
             #region Inject Context For each entity model
+            builder.Services.AddScoped<Main.Model.Context>();
             builder.Services.AddScoped<Accounting.Model.Context>();
             builder.Services.AddScoped<Demo.Model.Context>();
             builder.Services.AddScoped<Caspian.Engine.Model.Context>();
@@ -151,7 +166,6 @@ namespace Main
             }
             // Configure the HTTP request pipeline.
             //app.UseHttpsRedirection();
-            var context1 = new Demo.Model.Context();
             app.UseStaticFiles();
             app.UseRouting();
             app.UseAuthentication();

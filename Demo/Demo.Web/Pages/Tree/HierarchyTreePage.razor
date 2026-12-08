@@ -61,7 +61,7 @@
                             <StringTextBox @bind-Value="@organSearchCustomTemplate" OnChange="async () => await customTemplateTree.ReloadAsync()" BindingType="BindingType.OnInput" placeholder="Search ..." />
                         </div>
                         <div>
-                            <TreeView @ref="customTemplateTree" TEntity="OrganUnit" style="height:500px" OnRightClick="ShowContextMenu"
+                            <TreeView @ref="customTemplateTree" TEntity="OrganUnit" style="height:500px"
                                       TextFunc="t => t.Title" FilterFunc="t => !organSearchCustomTemplate.HasValue() || t.Title.StartsWith(organSearchCustomTemplate)">
                                 <AfterNodeTemplate>
                                     <span class="d-tree-icon">
@@ -93,36 +93,17 @@
         <WindowCommandButtons ColSpan="9" />
     </CaspianForm>
 </Window>
-<ContextMenu @bind-Status="contextMenuStatus" Left="left" Top="top">
-    <ContextMenuItem Title="ایجاد شاخه" />
-    <ContextMenuItem Title="ایجاد زیر شاخه" />
-    <ContextMenuItem Separator />
-    <ContextMenuItem Title="ویرایش شاخه" />
-    <ContextMenuItem Separator />
-    <ContextMenuItem Title="حذف شاخه" />
-</ContextMenu>
+
 
 @code
 {
-    double left, top;
-    bool contextMenuStatus;
-    string organSearch;
-    string organSearchCustomTemplate;
+    TreeView<OrganUnit> databindingTree;
+
+    string organSearch, organSearchCustomTemplate;
     WindowStatus status;
     OrganUnit organUnit;
-    TreeView<OrganUnit> databindingTree;
     TreeView<OrganUnit> customTemplateTree;
     IControl firstControl;
-
-    void ShowContextMenu(NodeMouseEventArg e)
-    {
-        if (e.MouseEventArgs.Button == 2)
-        {
-            contextMenuStatus = true;
-            left = e.MouseEventArgs.ClientX - 10;
-            top = e.MouseEventArgs.ClientY - 10;
-        }
-    }
 
     async Task DeleteOrganUnit(NodeView node)
     {

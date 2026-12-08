@@ -95,4 +95,18 @@ namespace Caspian.Common
 
         public string Schema { get; set; }
     }
+
+    [AttributeUsage(AttributeTargets.Class)]
+    public class TableAsViewAttribute: Attribute
+    {
+        public TableAsViewAttribute(string schemaName, string tableName)
+        {
+            this.SchemaName = schemaName;
+            this.TableName = tableName;
+        }
+
+        internal string SchemaName { get; private set; }
+
+        internal string TableName { get; private set; }
+    }
 }

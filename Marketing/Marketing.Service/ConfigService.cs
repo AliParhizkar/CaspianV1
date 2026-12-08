@@ -22,8 +22,8 @@ namespace Marketing.Service
             {
                 if (merchantConfig == null)
                 {
-                    using var context = new MarketingContext();
-                    merchantConfig = context.Set<Config>().AsNoTracking().SingleOrDefault();
+                    //using var context = new MarketingContext();
+                    //merchantConfig = context.Set<Config>().AsNoTracking().SingleOrDefault();
                 }
                 return merchantConfig;
             }

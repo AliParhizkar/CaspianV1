@@ -13,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Caspian.UI
 {
-    public class UIService<TEntity>: IInternalUIService<TEntity> where TEntity : class
+    internal class UIService<TEntity>: IInternalUIService<TEntity> where TEntity : class
     {
         protected IJSRuntime jSRuntime;
         protected BaseComponentService baseComponentService;
@@ -45,6 +45,8 @@ namespace Caspian.UI
 
         public Action OnDataViewInitialize {  get; set; }
 
+        public Action OnEntitySearchInitialize { get; set; }
+
         /// <summary>
         /// For one to one relation use this data
         /// </summary>
@@ -61,6 +63,8 @@ namespace Caspian.UI
         public IEntityTabPanel EntityTabPanel { get; private set; }
 
         public DataView<TEntity> DataView { get; private set; }
+
+        public EntitySearch<TEntity> EntitySearch { get; private set; }
 
         protected bool HideInsertIcon { get; set; }
 
@@ -396,6 +400,13 @@ namespace Caspian.UI
         public void CaspianValidationValidatorInitializer(CaspianValidationValidator<TEntity> validator)
         {
             validator.OnBeforeValidation = service => InitializeValidatorService(service);
+        }
+
+        public void EntitySearchInitializer(EntitySearch<TEntity> entitySearch)
+        {
+            EntitySearch = entitySearch;
+            if (OnEntitySearchInitialize != null)
+                OnEntitySearchInitialize();
         }
         #endregion
 

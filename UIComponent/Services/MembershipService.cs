@@ -27,10 +27,11 @@ namespace Caspian.UI
                 throw new CaspianException($"In type {typeof(TAccess).Name} There is more than 1 property of type {typeof(TOther).Name}. please specify master property");
             var property = properties.Single();
             property.SetValue(base.Search, Activator.CreateInstance<TOther>());
-            Search = Activator.CreateInstance<TOther>();
             HideInsertIcon = true;
             OtherService = provider.GetService<IUIService<TOther>>();
-            (OtherService as IInternalUIService<TOther>).OnDataViewInitialize = () => OtherDataViewInitializer();
+            var otherService = OtherService as IInternalUIService<TOther>;
+            otherService.OnDataViewInitialize = () => OtherDataViewInitializer();
+            otherService.OnEntitySearchInitialize = () => OtherEntitySearchInitializer();
         }
 
         public int MasterId { get; set; }
@@ -76,18 +77,23 @@ namespace Caspian.UI
 
         public DataView<TOther> OtherDataView { get; private set; }
 
-        public TOther Search { get; set; }
+        public EntitySearch<TOther> OtherEntitySearch { get; private set; }
 
         public IQueryable<TOther> GetFilteredOthers(IServiceScope scope) => OtherDataView.GetQuery(scope);
 
         public IQueryable<TAccess> GetFilteredAccess(IServiceScope scope) => base.DataView.GetQuery(scope);
+
+        public void OtherEntitySearchInitializer()
+        {
+            OtherEntitySearch = OtherService.EntitySearch;
+        }
 
         public void OtherDataViewInitializer()
         {
             OtherDataView = OtherService.DataView;
             ///We don't want the Deletion-Message to be displayed.
             OtherDataView.DeleteMessage = "";
-            OtherDataView.Search = Search;
+            //OtherDataView.Search = Search;
             OtherDataView.ShowInsertIcon = false;
             OtherDataView.InsertIconState(!onlyForSearch);
             if (typeof(TOther) == typeof(User))

@@ -104,7 +104,8 @@ namespace Caspian.UI
             (DetailsService as IInternalSearchService<TEntity>)?.DataViewInitializer(this);
             (Service as IInternalSearchService<TEntity>)?.DataViewInitializer(this);
             BatchService?.DetailDataViewInitializer(this);
-            InternalConditionExpr = BatchService?.GetDetailsFilterExpression();
+            if (BatchService != null)
+                InternalConditionExpr = BatchService?.GetDetailsFilterExpression();
             base.OnInitialized();
         }
 

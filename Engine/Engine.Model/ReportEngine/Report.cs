@@ -21,13 +21,13 @@ namespace Caspian.Engine.Model
 
         public string FilteringFileName { get; set; }
 
-        [DisplayName("نوع گزارش")]
+        [DisplayName("Report Type")]
         public ReportType ReportType { get; set; }
 
         /// <summary>
-        /// The first level of subreport
+        /// The first level of sub report
         /// </summary>
-        [DisplayName("Subreport level")]
+        [DisplayName("Sub report level")]
         public SubReportLevel? SubReportLevel { get; set; }
 
         [DisplayName("Description")]
@@ -41,10 +41,10 @@ namespace Caspian.Engine.Model
         [CheckOnDelete("The report has parameter(s) and can not be removed")]
         public IList<ReportParam> ReportParams { get; set; }
 
-        [CheckOnDelete("گزارش دارای پارامتر تجمعی می باشد و امکان حذف آن وجود ندارد.")]
+        [CheckOnDelete("The report includes an aggregate parameter that cannot be removed.")]
         public IList<AggregateReportParameter> AggregateReportParameters { get; set; }
 
-        [CheckOnDelete("گزارش دارای پنل می باشد و امکان حذف آن وجود ندارد")]
+        [CheckOnDelete("The report includes a panel that cannot be removed.")]
         public ICollection<TabPanel> TabPanels { get; set; }
     }
 }

@@ -1,271 +1,143 @@
-﻿@inject IJSRuntime runTime
-@using Caspian.UI
-@using Demo.Model;
-@using Microsoft.AspNetCore.Components.Rendering;
-@using Microsoft.EntityFrameworkCore;
-@using System.Linq.Expressions
-@using Caspian.Common
-@page "/"
+﻿@page "/"
 
-<div class="c-menu row text-center">
-    <div class="col-md-9 row">
-        <div class="col-md-4">
-            <span class="s-logo"></span>
-        </div>
-        <div class="col-md-2">
-            <button class="s-btn">
-                <span>Demo</span>
-            </button>
-        </div>
-        <div class="col-md-2">
-            <button class="s-btn">
-                <span>Resume</span>
-            </button>
-        </div>
-        <div class="col-md-2">
-            <button class="s-btn"><span>About Us</span></button>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <a href="Account/Login">
-            <button class="s-btn">
-                <span>Login</span>
-            </button>
-        </a>
+<HeadContent>
+    <meta name="description" content="Caspian is a code-first .NET and Blazor Server framework for building enterprise applications designed to evolve. Explore the architecture and discuss an independent technical evaluation.">
+    <meta name="theme-color" content="#09192b">
+    <title>Caspian — Enterprise Software, Designed to Evolve</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</HeadContent>
 
+<header class="site-header">
+    <div class="wrap header-inner">
+        <a href="#top" class="brand" aria-label="Caspian home"><span class="brand-icon" aria-hidden="true">C</span><span class="brand-text">Caspian<span>Enterprise framework</span></span></a>
+        <nav id="navLinks" class="nav-links" aria-label="Primary navigation">
+            <a href="#why">The challenge</a><a href="#approach">How it works</a><a href="#capabilities">Capabilities</a><a href="#partners">Partnerships</a><a href="#evaluation">Evaluation</a>
+        </nav>
+        <div class="nav-right"><a href="/DemoRequest" class="btn btn-outline header-cta" data-request-demo-link>Request a Demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M14 6l6 6-6 6" /></svg></a><button class="menu-btn" id="menuButton" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">☰</button></div>
     </div>
-</div>
-<div class="c-hero mb-5">
-    <div class="c-padd">
-    </div>
-    <div class="c-message"><span>کاسپین</span>؛ فریم‌ورکی برای توسعه سریع، امن و پایدار نرم‌افزارهای سازمانی</div>
-</div>
-<h4 class="text-center">Relayable software</h4>
-<hr class="spiliter1" />
-<hr class="spiliter2" />
-<div class="row p-5 ps-4 pe-4">
-    <div class="col-md-6 pe-4">
-        <div class="list-item">
-            <div class="s-list reliable-icon-1">
-                <span />
+</header>
+
+<main id="top">
+    <section class="hero" aria-labelledby="heroTitle">
+        <div class="wrap hero-content">
+            <div>
+                <div class="kicker">Code-first enterprise development</div>
+                <h1 id="heroTitle">Enterprise software should be <em>easier to change.</em></h1>
+                <p class="lead">Caspian is a .NET and Blazor Server framework built to reduce repetitive engineering work, manage complex data relationships, and keep developers free to create custom business workflows.</p>
+                <div class="actions"><a href="/DemoRequest" class="btn btn-mint" data-request-demo-link>Request a Demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M14 6l6 6-6 6" /></svg></a><a class="btn btn-outline" data-in-depth-link aria-disabled="true">Explore Caspian in Depth ↗</a></div>
+                <div class="hero-foot"><span>Real C# &amp; Razor code</span><span>Reusable service architecture</span><span>Custom workflows</span></div>
             </div>
-            <div class="list-info">
-                <h4>Quality</h4>
-                <span>For a software, the first condition of reliability is having the right quality, no one will trust poor quality software.</span>
-            </div>
-        </div>
-        <div class="list-item">
-            <div class="s-list">
-                <span />
-            </div>
-            <div class="list-info">
-                <h4>Cost & time</h4>
-                <span>The second condition is reliability, cost and time management of software system production and change.</span>
-            </div>
-        </div>
-        <div class="list-item">
-            <div class="s-list reliable-icon-3">
-                <span />
-            </div>
-            <div class="list-info">
-                <h4>Maintenance</h4>
-                <span>The third condition of reliability is the maintenance cost management, considering that the software maintenance period is longer than the production time, this item is more important.</span>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-6 ps-4">
-        <img style="width:100%" src="Images/Svg.png" />
-    </div>
-</div>
-<h4 class="text-center">How dao gain relayable software</h4>
-<hr class="spiliter1" />
-<hr class="spiliter2" />
-<div class="m-5 ms-0 me-0 box-container">
-    <div class="box">
-        <div class="box-item">
-            <div class="box-head">
-                <span class="box-title">Reusability</span>
-                <span class="fa fa-quote-right"></span>
-            </div>
-        </div>
-        <div class="box-item">
-            <div class="box-head">
-                <span class="box-title">Ease of use</span>
-                <span class="fa fa-quote-right"></span>
-            </div>
-        </div>
-        <div class="box-item">
-            <div class="box-head">
-                <span class="box-title">Unlimited development</span>
-                <span class="fa fa-quote-right"></span>
-            </div>
-        </div>
-        <div class="box-item">
-            <div class="box-head">
-                <span class="box-title">Avoid complexity</span>
-                <span class="fa fa-quote-right"></span>
-            </div>
-        </div>
-        <div class="box-item">
-            <div class="box-head">
-                <span class="box-title">Reduce coding</span>
-                <span class="fa fa-quote-right"></span>
-            </div>
-        </div>
-        <div class="box-item">
-            <div class="box-head">
-                <span class="box-title">Detecting error on compile time</span>
-                <span class="fa fa-quote-right"></span>
-            </div>
-        </div>
-    </div>
-</div>
-<h4 class="text-center">Work experience</h4>
-<hr class="spiliter1" />
-<hr class="spiliter2" />
-<div onr="alert()" class="row p-5 c-work-experience">
-    <div class="col-md-6 pe-4">
-        <img style="width:100%" src="Images/work experience.jpg" />
-    </div>
-    <div class="col-md-6 ps-4">
-        <div class="list-item">
-            <div class="s-list blazor-icon">
-                <span />
-            </div>
-            <div class="list-info">
-                <h4>Blazor component</h4>
-                <span>For a software, the first condition of reliability is having the right quality, no one will trust poor quality software.</span>
-            </div>
-        </div>
-        <div class="list-item">
-            <div class="s-list food-icon">
-                <span />
-            </div>
-            <div class="list-info">
-                <h4>Food & restorant</h4>
-                <span>The second condition is reliability, cost and time management of software system production and change.</span>
-            </div>
-        </div>
-        <div class="list-item">
-            <div class="s-list hr-icon">
-                <span />
-            </div>
-            <div class="list-info">
-                <h4>Human resource</h4>
-                <span>The third condition of reliability is the maintenance cost management, considering that the software maintenance period is longer than the production time, this item is more important.</span>
-            </div>
-        </div>
-    </div>
-</div>
-<h4 class="text-center">Skills & Ability</h4>
-<hr class="spiliter1" />
-<hr class="spiliter2" />
-<div class="row c-skills mt-4">
-    <div class="col-md-7 ps-4 pt-5 pb-5">
-        <div class="s-head">
-            <div class="s-profile-head row">
-                <div class="col-md-9">
-                    <span class="p-caspian">Caspian</span>
-                    <span class="p-cto">CTO Profile</span>
-                </div>
-                <div class="col-md-3 text-end">
-                    <span class="fa fa-share-alt"></span>
-                    <span class="fa fa-download"></span>
-                </div>
-            </div>
-            <div class="s-profile row">
-                <div class="col-md-4 ps-4">
-                    <span class="s-profile-image"></span>
-                </div>
-                <div class="col-md-8 pe-2">
-                    <h4>Ali Parhizkar</h4>
-                    <span class="s-pos">Chief Development Officer</span>
-                    <div>
-                        <span>
-                            بعنوان برنامه نویس ارشد، 10 سال از 15 سال زندگی حرفه ام را صرف تولید کامپوننت هایی با Reusability بالا، سهولت بکارگیری، امکان توسعه تا حد لازم، اجتناب از پیچیدگی کد، کاهش حجم کدنویسی، شناسایی خطاها در زمان کامپایل به جای زمان
-                        </span>
+            <div class="hero-demo" aria-label="Illustration of Caspian's master-detail development model">
+                <div class="code-window">
+                    <div class="window-head"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="filename">Customer.razor</span></div>
+                    <div class="window-code">
+                        <span class="c4">// One Master, two Detail types</span>
+                        <span class="c1">@@inject</span> <span class="c2">IUIService</span>&lt;
+                        <span class="c3">Customer</span>,
+                        <span class="c3">CustomerGroupMembership</span>,
+                        <span class="c3">CustomerAddress</span>&gt; Service
+
+                        <span class="c4">// Different interfaces.</span>
+                        <span class="c4">// Shared transaction model.</span>
                     </div>
                 </div>
-                <hr class="mt-3" />
-                <div class="col-md-4 ps-4">
-                    <span class="c-skill-icon"></span>
+                <div class="struct-card">
+                    <div class="struct-top"><span>Shared master-detail service</span><span class="struct-status">One transaction</span></div>
+                    <div class="struct-line"></div>
+                    <div class="struct-master">Customer <span>MASTER</span></div>
+                    <div class="struct-branches"><div>Group membership<small>CheckedListbox / Detail 1</small></div><div>Customer addresses<small>DataGrid / Detail 2</small></div></div>
                 </div>
-                <div class="col-md-8 pe-2">
-                    <h6 class="pt-4 pb-4 text-center">Skills & Experiment</h6>
-                    <div class="skill-head">
-                        <div class="skill-head-title">
-                            <span>Skills</span>
-                        </div>
-                        <div class="skill-head-rate">
-                            <span></span>
-                        </div>
-                        <div class="skill-head-expr">
-                            <span>Year</span>
-                        </div>
-                    </div>
-                    <div class="skill-item">
-                        <div class="skill-item-title">
-                            <span>Quality management </span>
-                        </div>
-                        <div class="skill-item-rate">
-                            <span>98%</span>
-                            <progress value="98" max="100"></progress>
-                        </div>
-                        <div class="skill-item-expr">
-                            <span>>9</span>
-                        </div>
-                    </div>
-                    <div class="skill-item c-odd">
-                        <div class="skill-item-title">
-                            <span>Cost & time management </span>
-                        </div>
-                        <div class="skill-item-rate">
-                            <span>98%</span>
-                            <progress value="98" max="100"></progress>
-                        </div>
-                        <div class="skill-item-expr">
-                            <span>>9</span>
-                        </div>
+                <div class="float-label">Built for change ↗</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="tech-strip"><div class="wrap strip-inner"><span class="strip-label">Engineering foundation</span><div class="strip-items"><span>.NET / C#</span><span>Blazor Server</span><span>Generic UI services</span><span>Transactional Master-Detail</span></div></div></div>
+
+    <section id="why" class="section challenge">
+        <div class="wrap">
+            <div class="heading"><span class="eyebrow">The problem</span><h2>Building an application is only the beginning.</h2><p>Enterprise systems grow for years. The difficulty is not just adding another screen — it is making changes without multiplying complexity or breaking existing behavior.</p></div>
+            <div class="challenge-grid"><article class="problem"><div class="num">01 / REPEATED WORK</div><h3>Same mechanics. Again and again.</h3><p>Forms, validation, relationships, and common data operations are implemented repeatedly across applications.</p></article><article class="problem"><div class="num">02 / COMPLEX DEPENDENCIES</div><h3>Small changes, wide effects.</h3><p>As business rules spread across features and layers, modifications become harder to understand and test.</p></article><article class="problem"><div class="num">03 / LONG-TERM COST</div><h3>Maintenance becomes the challenge.</h3><p>Teams need to evolve business software while keeping its architecture understandable and adaptable.</p></article></div>
+            <div class="founder-quote"><div class="quote-accent"></div><div><p>“The hardest part was not building enterprise software. It was changing it safely.”</p><small>The problem that led to Caspian</small></div></div>
+        </div>
+    </section>
+
+    <section class="section principles" aria-labelledby="principleTitle">
+        <div class="wrap">
+            <div class="heading"><span class="eyebrow">Four principles · One goal</span><h2 id="principleTitle">Less repeated work. More control over change.</h2><p>Caspian is designed around four engineering priorities, not a promise to replace developers or eliminate coding.</p></div><div class="principle-grid">
+                <div class="principle"><strong>01</strong><h3>High flexibility</h3><p>Build the business experience you need, not just the interface a designer permits.</p></div>
+                <div class="principle"><strong>02</strong><h3>Lower complexity</h3><p>Centralize common behaviors instead of reimplementing them across forms.</p></div>
+                <div class="principle"><strong>03</strong><h3>Sustainable evolution</h3><p>Structure applications for ongoing change with consistent service behavior.</p></div>
+                <div class="principle"><strong>04</strong><h3>Lower total cost</h3><p>Target less repetitive effort and simpler maintenance. Measure results in practice.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="approach" class="section examples">
+        <div class="wrap">
+            <div class="heading"><span class="eyebrow">Real framework patterns</span><h2>One foundation.<br>Very different applications.</h2><p>From standard CRUD to multiple detail types and custom interactions, developers work with reusable APIs rather than building every mechanism from scratch.</p></div>
+            <div class="example-wrap">
+                <div class="example-left">
+                    <h3>See the pattern in code</h3><p>Selected excerpts from Caspian demo scenarios.</p><div class="example-tabs" role="tablist" aria-label="Caspian examples">
+                        <button class="example-tab active" type="button" role="tab" aria-selected="true" data-example="crud"><strong>01 &nbsp; Standard CRUD</strong><small>Common operations, minimal page code</small></button>
+                        <button class="example-tab" type="button" role="tab" aria-selected="false" data-example="details"><strong>02 &nbsp; Two detail types</strong><small>Different UIs, one transaction</small></button>
+                        <button class="example-tab" type="button" role="tab" aria-selected="false" data-example="custom"><strong>03 &nbsp; Custom order flow</strong><small>Public APIs and Batch management</small></button>
                     </div>
                 </div>
-            </div>
+                <div class="example-right">
+                    <div class="code-top"><span id="codeFile">Standard CRUD / Razor</span><span class="tag">C# + Razor</span></div><pre class="sample-code" id="sampleCode" aria-live="polite">@@inject IUIService&lt;Country&gt; Service
 
+&lt;DataGrid TEntity="Country" Service="Service" /&gt;
+&lt;CaspianForm Service="Service"&gt;
+    &lt;StringTextBox @@bind-Value="context.Title" /&gt;
+    &lt;FormCommandButton /&gt;
+&lt;/CaspianForm&gt;</pre><div class="example-summary" id="sampleSummary"><strong>Common behavior stays in the framework.</strong> The page describes the form; common CRUD behavior is coordinated through its UI service.</div>
+                </div>
+            </div><p class="note">Illustrative excerpts adapted from working Caspian demo pages. This is a code preview, not a live application editor.</p>
         </div>
-    </div>
-    <div class="col-md-5 text-end pe-4 pt-5 pb-5">
-        <img src="Images/Skills.jpg" />
-    </div>
-</div>
-<footer>
-    <div style="color:white;" class="s-footer mt-5 p-4 row">
-        <div class="col-md-6">
-            <h5>Contact Us</h5>
-            <div class="pt-2 ps-5">
-                <span class="fa fa-map-marker"></span><span>No. 14, North Shahin St., Janat Abad Central, Tehran</span>
-            </div>
-        </div>
-        <div class="col-md-6 ps-5 pt-3">
-            <div class="ps-5 pt-4">
-                <span class="fa fa-phone"></span><span>+989193863224</span>
-            </div>
-            <div class="ps-5 pt-2">
-                <span class="fa fa-envelope"></span><span>a_parhizkar2002@yahoo.com</span>
-            </div>
-            <div class="ps-5 pt-2">
-                <span class="fa fa-github"></span><span>git</span>
+    </section>
+
+    <section id="capabilities" class="section capabilities">
+        <div class="wrap">
+            <div class="heading"><span class="eyebrow">Capabilities today</span><h2>More than a collection of UI components.</h2><p>Reusable services and declarative rules give developers a common foundation across forms, data relationships, and enterprise subsystems.</p></div>
+            <div class="cap-grid">
+                <article class="feature"><span class="feature-icon">{ }</span><h3>CRUD &amp; validation</h3><p>Generic UI services, form/grid coordination, and service-layer validation reduce recurring application code.</p><span class="micro">Application foundation</span></article>
+                <article class="feature"><span class="feature-icon">↔</span><h3>Transactional Master-Detail</h3><p>Manage insert, update, and delete changes across related entities, then save together or roll back on failure.</p><span class="micro">Data consistency</span></article>
+                <article class="feature"><span class="feature-icon">⌘</span><h3>Developer-controlled UX</h3><p>Use public APIs to create specialized workflows, inline editing, keyboard navigation, and custom detail interactions.</p><span class="micro">Code-first freedom</span></article>
+                <article class="feature"><span class="feature-icon">▦</span><h3>Modular subsystems</h3><p>Related enterprise subsystems can be developed and deployed independently within the application architecture.</p><span class="micro">Long-term evolution</span></article>
+                <article class="feature"><span class="feature-icon">∑</span><h3>Report builder</h3><p>Build detailed and aggregated reports, including operations such as SUM and COUNT. Search is not yet available.</p><span class="micro">Business reporting</span></article>
+                <article class="feature"><span class="feature-icon">!</span><h3>Guardrails for data changes</h3><p>Entity-level delete checks and migration warnings can stop certain destructive operations for technical review.</p><span class="micro">Human-controlled decisions</span></article>
             </div>
         </div>
-    </div>
-</footer>
+    </section>
 
-@code
-{
+    <section id="partners" class="section partnership">
+        <div class="wrap partner-inner">
+            <div><span class="eyebrow">Exploring strategic partnerships</span><h2>Strong engineering needs a path to market.</h2><p>Caspian has been developed from real enterprise software experience. The next step is independent technical validation and a commercially grounded plan for international growth.</p><p style="margin-top:19px">We are interested in conversations with software companies and potential partners who see value in developer productivity, enterprise architecture, and long-term maintainability.</p><a class="btn btn-mint" style="margin-top:30px" href="#evaluation">How we can start →</a></div>
+            <div class="partner-list"><div class="partner-row"><span>What Caspian brings</span><h3>The framework and technical direction</h3><p>A code-first enterprise development approach, working software examples, and a founder-led technical roadmap.</p></div><div class="partner-row"><span>What a partner may bring</span><h3>Commercial experience and market access</h3><p>Enterprise relationships, business development, go-to-market capability, and potentially investment.</p></div><div class="partner-row"><span>What comes first</span><h3>Evidence, not premature commitment</h3><p>Start with technical discussion and a bounded practical assessment. Decide on deeper cooperation only if the results support it.</p></div></div>
+        </div>
+    </section>
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-            await runTime.InvokeVoidAsync("caspian.common.bindBox");
-        
-        await base.OnAfterRenderAsync(firstRender);
-    }
-}
+    <section id="evaluation" class="section evaluation">
+        <div class="wrap">
+            <div class="heading"><span class="eyebrow">A practical next step</span><h2>Start small. Evaluate independently.</h2><p>A serious technical decision should be based on hands-on evidence, not a polished fifteen-minute presentation.</p></div><div class="eval-steps">
+                <article class="eval-step"><span class="stage">Step 01 · Introduction</span><h3>Short technical review</h3><p>Discuss architecture, inspect code examples, ask difficult questions, and decide whether deeper evaluation makes sense.</p><div class="detail">Suggested: one experienced .NET engineer · 60–90 minutes</div></article>
+                <article class="eval-step"><span class="stage">Step 02 · Hands-on</span><h3>Small development exercise</h3><p>Build a focused application feature with Caspian and observe learning effort, flexibility, and API behavior.</p><div class="detail">Suggested: one engineer · 1–3 working days</div></article>
+                <article class="eval-step"><span class="stage">Step 03 · If promising</span><h3>Deeper independent assessment</h3><p>Define a more representative project and agreed criteria before considering a broader technical or commercial commitment.</p><div class="detail">Scope and resources agreed together</div></article>
+            </div><p class="eval-note">Each step is optional. There is no requirement to commit to the next stage before reviewing the previous result.</p>
+        </div>
+    </section>
+
+    <section class="section roadmap">
+        <div class="wrap roadmap-inner"><div><span class="eyebrow">On the roadmap · Not yet integrated</span><h2>Code-first freedom.<br>AI-assisted productivity.</h2><p>Learning any framework takes time. We are exploring how an AI assistant could help developers understand Caspian components, discover suitable APIs, and write or review real Razor and C# code.</p><p class="fine-print">Early experiments with existing code are exploratory. An integrated Caspian AI assistant is not a current product feature.</p></div><div class="roadmap-idea"><span class="pretitle">Illustrative future experience</span><p>“How do I build an order form with a custom product picker, while keeping Master-Detail Batch behavior?”</p><div class="reply">AI assistance could help identify the relevant Caspian services and public APIs, then propose code for the developer to review and test.</div></div></div>
+    </section>
+
+    <section id="contact" class="contact">
+        <div class="wrap"><div class="contact-panel"><div><span class="kicker">Choose your next step</span><h2>Explore Caspian at your own pace.</h2><p>Request a guided technical demonstration, or browse the in-depth resource library to examine the framework's capabilities in more detail.</p></div><div class="contact-actions"><a data-request-demo-link class="btn btn-mint">Request a Demo →</a><a data-in-depth-link aria-disabled="true" class="btn btn-outline">Explore Caspian in Depth ↗</a><small id="inDepthHelp" hidden>The in-depth resource URL has not been configured yet.</small></div></div><div class="contact-note">A short demonstration is only an introduction. Architecture, code examples, and limitations can be explored more deeply in later technical discussions.</div></div>
+    </section>
+</main>
+
+<footer class="footer"><div class="wrap footer-inner"><span><strong>Caspian</strong> &nbsp; © 2026 · Enterprise application development framework.</span><div class="footer-links"><a href="#why">The challenge</a><a href="#capabilities">Capabilities</a><a href="#evaluation">Evaluation</a><a href="#top">Back to top ↑</a></div></div></footer>
+

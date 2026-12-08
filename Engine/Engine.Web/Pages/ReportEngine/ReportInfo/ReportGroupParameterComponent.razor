@@ -40,7 +40,7 @@
                                 @group.ReportGroupParameters[index].PropertyPath
                             </div>
                             <div class="c-field-alise">
-                                <StringTextBox @bind-Value="group.ReportGroupParameters[index].Alias" Style="direction:rtl" />
+                                <StringTextBox @bind-Value="group.ReportGroupParameters[index].Alias" />
                             </div>
                         }
                     </div>
@@ -75,7 +75,7 @@
             ChangeType = ChangeType.Deleted,
             Entity = t
         }));
-        //service.SetChangedEntities(list);
+        service.DetailService.SetChangedEntities(list);
         await service.UpdateAsync(group);
         await service.SaveChangesAsync();
         ShowMessage("Parameters updated successfully");

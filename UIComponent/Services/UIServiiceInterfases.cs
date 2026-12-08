@@ -14,6 +14,8 @@ namespace Caspian.UI
     {
         DataView<TEntity> DataView { get; }
 
+        EntitySearch<TEntity> EntitySearch { get; }
+
         TEntity Search { get; }
 
         IEnumSearch<TValue> GetEnumField<TValue>(Expression<Func<TEntity, TValue>> expression) where TValue : Enum;
@@ -30,6 +32,8 @@ namespace Caspian.UI
         void LookupInitializer(ILookup<TEntity> lookup);
         bool IsLookup();
         Task SelectItemOnLookup();
+
+        void EntitySearchInitializer(EntitySearch<TEntity> entitySearch);
     }
 
     public interface IUIService
@@ -59,6 +63,8 @@ namespace Caspian.UI
         void TabPanelInitializer(IEntityTabPanel tabPanel);
 
         Action OnDataViewInitialize { get; set; }
+
+        Action OnEntitySearchInitialize { get; set; }
 
         /// <summary>
         /// Its fetch UpsertData from database by using MasterId as primary key

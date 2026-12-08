@@ -1,0 +1,118 @@
+﻿@page "/DemoRequest"
+@inherits BasePage
+@{ 
+    base.BuildRenderTree(__builder);
+}
+
+@using Model 
+<HeadContent>
+    <meta name="description" content="Caspian is a code-first .NET and Blazor Server framework for building enterprise applications designed to evolve. Explore the architecture and discuss an independent technical evaluation.">
+    <meta name="theme-color" content="#09192b">
+    <title>Caspian — Enterprise Software, Designed to Evolve</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</HeadContent>
+
+<div class="cd-page">
+    <header class="cd-topbar">
+        <div class="cd-shell cd-topbar-inner">
+            <a class="cd-brand" href="index.html" aria-label="Caspian home"><span class="cd-logo-mark" aria-hidden="true"></span><span>Caspian</span></a>
+            <a class="cd-back" href="index.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /><path d="M20 12H9" /></svg>
+                Back to website
+            </a>
+        </div>
+    </header>
+
+    <main class="cd-section">
+        <div class="cd-shell">
+            <div class="cd-breadcrumb"><span>Caspian</span><span>/</span><span>Request a Demo</span></div>
+            <div class="cd-grid">
+                <section class="cd-story" aria-labelledby="cd-story-title">
+                    <div class="cd-story-glow" aria-hidden="true"></div>
+                    <div class="cd-story-content">
+                        <div class="cd-kicker">See it in action</div>
+                        <h1 id="cd-story-title">Let's explore <em>Caspian.</em></h1>
+                        <p class="cd-story-lead">A focused introduction to a code-first framework designed to make enterprise software easier to build, customize, and evolve.</p>
+                    </div>
+                    <div class="cd-visual-wrap">
+                        <img class="cd-visual" src="/Content/Images/caspian-demo-illustration.webp" alt="Abstract modular software interface with connected application components" loading="eager" decoding="async">
+                    </div>
+                    <div class="cd-story-foot">
+                        <span class="cd-story-foot-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>15–17 min walkthrough</span>
+                        <span class="cd-story-foot-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v-.01" /><path d="M9.3 9a3 3 0 0 1 5.4 1.8c0 2-2.7 2.2-2.7 4.2" /><circle cx="12" cy="12" r="10" /></svg>Time for questions</span>
+                    </div>
+                </section>
+
+                <section class="cd-form-card" aria-labelledby="cd-form-title">
+                    <div class="cd-form-eyebrow"><span class="cd-status-dot" aria-hidden="true"></span> INTRODUCTORY CONVERSATION</div>
+                    <h2 id="cd-form-title" class="cd-form-title">Request an introductory demo</h2>
+                    <p class="cd-form-subtitle">Share a few details, and we'll contact you by email to arrange a convenient time.</p>
+                    <div class="cd-meeting-meta">
+                        <span class="cd-meeting-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m15 10 5-3v10l-5-3" /></svg> Online meeting</span>
+                        <span class="cd-meeting-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l4 2" /></svg> 30 min including Q&amp;A</span>
+                    </div>
+
+                    <div class="cd-fields-title"><strong>Your details</strong><span><span class="cd-req">*</span> Required fields</span></div>
+                    <CaspianForm Model="demoRequest" TEntity="DemoRequest" OnValidSubmit="async () => await SaveData()">
+                        <div class="cd-two">
+                            <div class="cd-field">
+                                <label for="cd-full-name">Full name <span class="cd-req">*</span></label>
+                                <StringTextBox @bind-Value="context.FullName" autocomplete="name" placeholder="Your full name" />
+                            </div>
+                            <div class="cd-field">
+                                <label for="cd-work-email">Work email <span class="cd-req">*</span></label>
+                                <StringTextBox @bind-Value="context.WorkEmail" placeholder="name@company.com" />
+                            </div>
+                        </div>
+                        <div class="cd-field">
+                            <label for="cd-company">Company name <span class="cd-req">*</span></label>
+                            <StringTextBox @bind-Value="context.CompanyName" autocomplete="organization" placeholder="Your company"  />
+                        </div>
+                        <div class="cd-two">
+                            <div class="cd-field"><label for="cd-job-title">Job title <span class="cd-opt">(optional)</span></label><input class="cd-input" id="cd-job-title" name="jobTitle" type="text" maxlength="120" autocomplete="organization-title" placeholder="Your role"></div>
+                            <div class="cd-field"><label for="cd-company-web">Company website <span class="cd-opt">(optional)</span></label>
+                                <StringTextBox @bind-Value="context.CompanyWebsite" placeholder="https://example.com" />
+                            </div>
+                        </div>
+                        <div class="cd-field">
+                            <label for="cd-notes">Additional information <span class="cd-opt">(optional)</span></label>
+                            <StringTextBox @bind-Value="context.AdditionalInformation" MultiLine Rows="3" placeholder="Anything you'd like us to know before the demo?" />
+                        </div>
+                        <div class="cd-bottom-border"></div>
+                        <p class="cd-privacy">We'll use the information you provide to contact you about this demo request. No meeting is booked automatically.</p>
+                        <button class="cd-submit" type="submit">Submit Demo Request <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+                        <p class="cd-after-submit">We'll reply by email to coordinate the meeting.</p>
+                        <p class="cd-preview-only"><strong>Design preview:</strong> The submission endpoint is not connected yet. No request will be stored or sent from this preview.</p>
+                        <div id="cd-form-feedback" class="cd-notice" role="status" aria-live="polite" hidden><strong>Preview completed</strong>The form is valid, but no request has been sent. Connect your database endpoint before publishing.</div>
+                    </CaspianForm>
+                </section>
+            </div>
+        </div>
+    </main>
+    <footer class="cd-footer"><div class="cd-shell cd-footer-inner"><span class="cd-footer-brand">Caspian<span class="cd-tiny-dot">·</span> Code-first enterprise development</span><span>Designed for software that evolves.</span></div></footer>
+</div>
+
+@code 
+{
+    Model.DemoRequest demoRequest;
+
+    protected override void OnInitialized()
+    {
+        demoRequest = new Model.DemoRequest();
+        base.OnInitialized();
+    }
+
+    async Task SaveData()
+    {
+        using var service = CreateScope().GetService<Main.Service.DemoRequestService>();
+        if (await Confirm("Do you agree with the registration?"))
+        {
+            await service.AddAsync(demoRequest);
+            await service.SaveChangesAsync();
+            ShowMessage("Registration completed successfully.");
+            demoRequest = new DemoRequest();
+        }
+    }
+}

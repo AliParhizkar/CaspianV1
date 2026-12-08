@@ -152,7 +152,6 @@
                                         @if (con.UpsertMode == null)
                                         {
                                             <button class="c-btn c-primary" disabled="disabled">...</button>
-                                            <IconButton IconType="IconType.Plus" @onclick="OpenInsert" />
                                         }
                                         else
                                         {
@@ -223,13 +222,6 @@
     int? receiptId;
     double? left;
     IList<WarehouseReceipt> receipts;
-    async Task OpenInsert()
-    {
-        await Service.DetailService.DataView.OpenForInsert(new ReceiptDetail()
-        {
-            QuantityMain = 5
-        });
-    }
 
     async Task InitializeReciept(int reciptId)
     {

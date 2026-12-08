@@ -9,6 +9,7 @@ using Caspian.Common.Extension;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.Data.SqlClient;
 
 namespace ReportUiModels
 {
@@ -33,11 +34,11 @@ namespace ReportUiModels
             };
             AggregateFunctionsDictionary = new Dictionary<string, string>()
             {
-                {"Sum", "مجموع" }, {"Average", "میانگین"}, {"Maximum", "بیشترین"}, {"Minimum", "کمترین"}
+                {"Sum", "Sum" }, {"Average", "Average"}, {"Maximum", "Maximum"}, {"Minimum", "Minimum"}
             };
             AggregateDateFunctionsNameDictionary = new Dictionary<string, string>()
             {
-                {"First", "اولین" }, {"Last", "آخرین"}
+                {"First", "First" }, {"Last", "Last"}
             };
         }
 
@@ -48,7 +49,8 @@ namespace ReportUiModels
             if (reportNode != null && reportNode.DynamicParameterType.HasValue)
             {
                 var parameterType = reportNode.DynamicParameterType.Value;
-                using var context = new Context();
+                using var sqlConnection = new SqlConnection(CS.Con);
+                using var context = new Context(sqlConnection);
                 if (enTitle.HasValue())
                     type = type.GetMyProperty(enTitle).PropertyType;
                 switch(parameterType)

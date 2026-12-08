@@ -37,9 +37,7 @@
     </Tabs>
 </TabPanel>
 <Window @bind-Status="status" Title="Product" Style="width:850px">
-    <Content>
-        <PopupProductPage CategoryId="popupCategoryId.Value" Page="this" />
-    </Content>
+    <PopupProductComponent CategoryId="popupCategoryId.Value" Page="this" />
 </Window>
 @code
 {

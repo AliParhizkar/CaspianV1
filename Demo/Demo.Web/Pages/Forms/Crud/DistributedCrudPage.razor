@@ -23,10 +23,8 @@
                 </div>
                 <div class="col-md-8">
                     <div class="c-controls c-header row align-items-center">
-                        <CaspianContainer>
-                            <ComboBox TEntity="ProductCategory" TValue="int?" Value="categoryId" TextExpression="t => t.Title"
-                                      ColSpan="8" ValueChanged="CategoryChanged" Title="Product Category" />
-                        </CaspianContainer>
+                        <ComboBox TEntity="ProductCategory" TValue="int?" Value="categoryId" TextExpression="t => t.Title"
+                                  ColSpan="8" ValueChanged="CategoryChanged" Title="Product Category" />
                     </div>
                     <div class="c-body p-3">
                         @if (categoryId.HasValue)

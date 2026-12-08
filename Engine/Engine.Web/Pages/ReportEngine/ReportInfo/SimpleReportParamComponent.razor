@@ -35,17 +35,17 @@
                 <div class="params-body">
                     <div class="engin-main">
                         <div class="c-alise-head @(className)">
-                            <div class="c-field-name">عنوان فیلد گزارش</div>
+                            <div class="c-field-name">Report Field Title</div>
                             @if (report.ReportType != ReportType.Simple)
                             {
-                                <div class="c-field-level">سطح گزارش</div>
+                                <div class="c-field-level">Report Level</div>
                             }
                         </div>
                     </div>
                     <div class="engine-body @(className)">
                         @if (selectedParameters.Count == 0)
                         {
-                            <div class="no-content">هیچ فیلدی انتخاب نشده است</div>
+                            <div class="no-content">No field has been selected.</div>
                         }
                         else
                         {

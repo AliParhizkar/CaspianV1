@@ -4,7 +4,7 @@ using Caspian.Common.Service;
 
 namespace Caspian.Engine.Service
 {
-    public class ReportGroupParameterService: BaseService<ReportGroupParameter>
+    public class ReportGroupParameterService: DetailService<ReportGroupParameter>
     {
         public ReportGroupParameterService(IServiceProvider provider)
             : base(provider) 

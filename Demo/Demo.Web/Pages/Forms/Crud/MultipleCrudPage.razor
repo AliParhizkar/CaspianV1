@@ -87,7 +87,7 @@
                                 </div>
                                 <div class="col-md-4 ps-2 pt-4">
                                     <div class="col-md-12 justify-content-center d-flex">
-                                        <Fileupload OnChange="e => SetImage(e, context)">
+                                        <Fileupload OnChange="e => SetImage(e, context)" MaxAllowedSize="120_000">
                                             <PictureBox Data="context.Image" style="width:200px;height:200px" />
                                         </Fileupload>
                                     </div>

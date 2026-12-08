@@ -9,6 +9,7 @@ namespace Caspian.Engine.Model
         [Key]
         public short Id { get; set; }
 
+        [MaxLength(150)]
         public string Name { get; set; }
     }
 }

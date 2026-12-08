@@ -91,6 +91,8 @@ namespace Caspian.Common.Service
 
         internal async Task SubmitChangesForUpdateAsync()
         {
+            if (changedEntities == null)
+                return;
             foreach (var change in this.changedEntities)
             {
                 switch(change.ChangeType)

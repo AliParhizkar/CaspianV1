@@ -16,7 +16,7 @@ namespace Caspian.Common.Service
             UserId = provider.GetService<CaspianDataService>().UserId;
             Detail2Service = provider.GetService<IBaseService<TDetail1>>() as DetailService<TDetail1>;
             if (Detail2Service == null)
-                throw new CaspianException($"There are any service that implement IDetailService<{typeof(TDetail1)}>");
+                throw new CaspianException($"There are any service that implement IDetailService<{typeof(TDetail1).Name}>");
             var lambda = CreateRuleForEachExpression();
             Detail2Service.SetMasterType(typeof(TMaster));
             RuleForEach(lambda).SetValidator(Detail2Service as IBaseService<TDetail1>);

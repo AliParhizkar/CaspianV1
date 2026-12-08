@@ -23,7 +23,6 @@ namespace ReportGenerator.Services
             dic.AddElement("Relations").AddAttribute("isList", true).AddAttribute("count", 0);
             dic.AddElement("Report").AddAttribute("isRef", 0);
             dic.AddElement("Resources").AddAttribute("isList", true).AddAttribute("count", 0);
-            dic.AddElement("Variables").AddAttribute("isList", true).AddAttribute("count", 0);
             var variables = dic.AddElement("Variables").AddAttribute("isList", true).AddAttribute("count", 5).Element("Variables");
             variables.AddElement(GetVariable("ReportDate", typeof(DateTime))).AddElement(GetVariable("FirstName"))
                 .AddElement(GetVariable("LastName")).AddElement(GetVariable("FullName")).AddElement(GetVariable("PersonalCode"));

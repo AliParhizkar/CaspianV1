@@ -148,6 +148,8 @@ namespace Caspian.UI
                 return className + (TotalSpan.Value - ColSpan);
             }
             var container = EntitySearch as ICaspianContainer ?? CaspianForm as ICaspianContainer ?? CaspianContainer;
+            if (container == null && ColSpan.HasValue)
+                return $"col-md-{12 - ColSpan.Value}";
             return (disabled ? "c-disabled " : "") + container.GetLabelContainerCSSClassName(ColSpan.Value);
         }
 

@@ -92,8 +92,8 @@ namespace ReportGenerator.Controllers
             {
                 var groupParameters = await GetService<AggregateReportGroupParameterService>().GetAll()
                     .Where(t => t.ReportGroupId == report.ReportGroupId).ToListAsync();
-                var parameters = await GetService<AggregateReportParameterService>().GetAll().Where(t => t.ReportId == reportId)
-                    .ToListAsync();
+                var parameters = await GetService<AggregateReportParameterService>().GetAll()
+                    .Where(t => t.ReportId == reportId).Include(t => t.AggregateReportGroupParameter).ToListAsync();
                 var list = new List<ParameterData>();
                 foreach(var parameter in parameters.Select(t => t.AggregateReportGroupParameter))
                 {
@@ -194,12 +194,16 @@ namespace ReportGenerator.Controllers
         [HttpGet]
         public async Task<FileContentResult> GetReport(int reportId)
         {
-            var query = GetService<OrderDetailService>().GetAll().Where(t => t.Order.CustomerId != null);
-            var list = await new ReportEngine(provider.CreateScope()).GetData(reportId, query);
+            var query = GetService<OrderDetailService>().GetAll();
+            var list = await new ReportEngine(provider).GetData(reportId, query);
             var report = await GetService<ReportService>().SingleAsync(reportId);
             var path = $"{environment.ContentRootPath}/ReportFiles/Print/{report.PrintFileName}.mrt";
             var stiReport = new StiReport();
+
             stiReport.RegBusinessObject("list", list);
+            stiReport["FullName"] = "Ali Parhizkar";
+            stiReport["ReportDate"] = DateTime.Now.GetDateOnly().ToShortDateString();
+            stiReport["PersonalCode"] = "12T3658";
             stiReport.Load(path);
             stiReport.Render(false);
 

@@ -210,10 +210,7 @@ namespace Caspian.Common
                         path = path.Substring(index + 2);
                     attr = typeof(TModel).GetMyProperty(path).GetCustomAttribute<DisplayNameAttribute>();
                     var name = attr == null ? context.DisplayName : attr.DisplayName;
-                    if (language == Language.Fa)
-                        message = message ?? $"لطفا {name} را مشخص نمایید";
-                    else
-                        message = message ?? $"Please specify the {name}";
+                    message = message ?? $"Please specify the {name}";
                     context.AddFailure(message);
                 }
             });
@@ -304,7 +301,7 @@ namespace Caspian.Common
             });
         }
 
-        public static IRuleBuilderOptionsConditions<TModel, string> CheckEmail<TModel>(this IRuleBuilder<TModel, string> ruleBuilder, string errorMessage = "آدرس الکترونیکی نامعتبر است")
+        public static IRuleBuilderOptionsConditions<TModel, string> CheckEmail<TModel>(this IRuleBuilder<TModel, string> ruleBuilder, string errorMessage = "Email address is invalid")
         {
             return ruleBuilder.Custom((email, context) =>
             {
@@ -317,7 +314,7 @@ namespace Caspian.Common
             });
         }
 
-        public static IRuleBuilderOptionsConditions<TModel, string> CheckUrl<TModel>(this IRuleBuilder<TModel, string> ruleBuilder, string errorMessage = "آدرس نامعتبر است")
+        public static IRuleBuilderOptionsConditions<TModel, string> CheckUrl<TModel>(this IRuleBuilder<TModel, string> ruleBuilder, string errorMessage = "Website is invalid")
         {
             return ruleBuilder.Custom((url, context) =>
             {

@@ -50,7 +50,7 @@
 
     protected override void OnInitialized()
     {
-        Service.OnUpsert = async (provider, product) => product.Id > 0 || product.Price > 0 && product.TakeoutPrice > 0 || await Page.Confirm("آیا با ثبت موافقید؟");
+        Service.OnUpsert = async (provider, product) => product.Id > 0 || product.Price > 0 && product.TakeoutPrice > 0 || await Page.Confirm("Are you sure you want to register this food item with a zero price?");
         base.OnInitialized();
     }
 }

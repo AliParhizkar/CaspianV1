@@ -66,6 +66,7 @@ namespace Caspian.Engine.ReportGenerator
             }
             using var service = CreateScope().GetService<ReportService>();
             var old = await service.SingleAsync(ReportId);
+            service.DetailService.SetChangedEntities(new List<ChangedEntity<ReportParam>>());
             service.Detail2Service.SetChangedEntities(changedEntities);
             await service.UpdateAsync(old);
             await service.SaveChangesAsync();

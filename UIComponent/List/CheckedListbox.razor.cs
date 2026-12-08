@@ -233,10 +233,10 @@ namespace Caspian.UI
         public bool ShowSelectAll { get; set; }
 
         [Parameter]
-        public string SelectAllText { get; set; } = "انتخاب همه";
+        public string SelectAllText { get; set; } = "Select All";
 
         [Parameter]
-        public string PlaceHolder { get; set; } = "جستجو";
+        public string PlaceHolder { get; set; } = "Search";
 
         [Parameter]
         public IList<TDetails> Values { get; set; }
