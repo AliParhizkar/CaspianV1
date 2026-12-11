@@ -130,4 +130,44 @@ namespace Demo.Model
         [Display(Name = "گروه کاری")]
         WorkGroup,
     }
+
+    /// <summary>
+    /// A student's year of study. Values start at 1, so Caspian treats 0 as "not specified" and asks for it on save.
+    /// </summary>
+    public enum StudentLevel : byte
+    {
+        [Display(Name = "Freshman")]
+        Freshman = 1,
+
+        [Display(Name = "Sophomore")]
+        Sophomore,
+
+        [Display(Name = "Junior")]
+        Junior,
+
+        [Display(Name = "Senior")]
+        Senior
+    }
+
+    /// <summary>
+    /// Extracurricular activities. A bitwise enum: a student can have several, and none is allowed.
+    /// </summary>
+    [EnumType(IsBitwise = true)]
+    public enum StudentActivity : byte
+    {
+        [Display(Name = "Sports")]
+        Sports = 1,
+
+        [Display(Name = "Music")]
+        Music = 2,
+
+        [Display(Name = "Art")]
+        Art = 4,
+
+        [Display(Name = "Science club")]
+        ScienceClub = 8,
+
+        [Display(Name = "Volunteering")]
+        Volunteering = 16
+    }
 }

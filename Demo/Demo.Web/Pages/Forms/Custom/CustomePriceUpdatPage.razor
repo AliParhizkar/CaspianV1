@@ -1,4 +1,4 @@
-﻿@page "/Demo/CustomePriceUpdat"
+﻿@page "/Demo/CustomePriceUpdat" 
 @inject IUIService<Product> Service
 @namespace Demo.Web.Pages
 @attribute [Source(47, "Custome Price Updat")]
@@ -66,6 +66,8 @@
     {
         if (e.Code == "Enter" || e.Code == "NumpadEnter")
         {
+            var uiService = CreateScope().GetService<IUIService<Product>>();
+            uiService.CloseWindow
             using var service = CreateScope().GetService<ProductService>();
             var errorMessage = await service.ValidateAndUpdatePrice(productId, price);
             if (errorMessage == null)

@@ -112,7 +112,8 @@
     {
         detailsWindow = false;
         var type = subsystem.GetEntityAssembly().GetTypes().Single(t => t.BaseType == typeof(CaspianContext));
-        using CaspianContext context = Activator.CreateInstance(type) as CaspianContext;
+        using var sqlConnection = new Microsoft.Data.SqlClient.SqlConnection(CS.Con);
+        using CaspianContext context = Activator.CreateInstance(type, sqlConnection) as CaspianContext;
         try
         {
             context.Database.Migrate();

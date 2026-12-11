@@ -46,7 +46,7 @@
         </CaspianForm>
     </Window>
 </div>
-
+ 
 @code
 {
     async Task SetImage(InputFileChangeEventArgs e, Product product) => product.Image = await e.File.GetByteArrayAsync();

@@ -33,7 +33,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Demo.Service", "Demo\Demo.S
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Demo.Web", "Demo\Demo.Web\Demo.Web.csproj", "{54C25DF8-6A0E-919E-FA87-884F68267BEA}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Marketing", "Marketing", "{D787A060-DFB1-4FA8-AD95-660852CD4F8D}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Sales", "Sales", "{D787A060-DFB1-4FA8-AD95-660852CD4F8D}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Marketing.Model", "Marketing\Marketing.Model\Marketing.Model.csproj", "{3B03A51F-11F0-7B12-D12A-80F925588261}"
 EndProject
@@ -49,7 +49,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Warehouse.Service", "wareho
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Warehouse.Web", "warehouse\Warehouse.Web\Warehouse.Web.csproj", "{5984DD35-9427-4008-8E71-ABDCFE841A12}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Accounting", "Accounting", "{59E8E92A-3338-4654-8DC6-CE9F28D6CCBA}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Finance", "Finance", "{59E8E92A-3338-4654-8DC6-CE9F28D6CCBA}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Accounting.Model", "Accounting\Accounting.Model\Accounting.Model.csproj", "{CB0060BB-6657-4B31-AC7B-F8BB47A58C51}"
 EndProject
@@ -57,7 +57,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Accounting.Service", "Accou
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Accounting.Web", "Accounting\Accounting.Web\Accounting.Web.csproj", "{FA40F7F0-8E9F-43E1-AE1F-B13E8FD2EEE6}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Investment", "Investment", "{FC11EBEC-FC74-4B40-996C-A87626ED86E2}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Human Resources", "Human Resources", "{FC11EBEC-FC74-4B40-996C-A87626ED86E2}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Investment.Service", "Investment\Investment.Service\Investment.Service.csproj", "{F276B036-4C23-415B-8B58-773CBEBC6BC2}"
 EndProject

@@ -68,7 +68,7 @@ namespace Caspian.UI
             if (detailService != null)
                 detailService.DetailCaspianValidationValidatorInitializer(this);
             else if (CaspianForm?.Service != null)
-                CaspianForm.Service.CaspianValidationValidatorInitializer(this);
+                (CaspianForm.Service as IInternalUIService<TModel>).CaspianValidationValidatorInitializer(this);
             base.OnInitialized();
         }
 

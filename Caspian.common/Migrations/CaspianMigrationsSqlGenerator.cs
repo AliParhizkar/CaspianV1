@@ -43,16 +43,33 @@ namespace Caspian.Common.Migrations
         protected override void Generate(DropColumnOperation operation, IModel model, MigrationCommandListBuilder builder, bool terminate = true)
         {
             DropDefaultConstraint(operation.Schema, operation.Table, operation.Name, builder);
+
             builder.AppendLine("DECLARE @sqlCommand varchar(1000);");
+            builder.AppendLine("DECLARE @isComputedColumn bit = 0;");
+
+            builder.AppendLine($@"
+                SELECT @isComputedColumn = [c].[is_computed]
+                FROM [sys].[columns] [c] 
+                INNER JOIN [sys].[tables] [t] ON [c].[object_id] = [t].[object_id]
+                INNER JOIN [sys].[schemas] [s] ON [t].[schema_id] = [s].[schema_id]
+                WHERE [c].[name] = N'{operation.Name}'
+                AND [t].[name] = N'{operation.Table}'
+                AND [s].[name] = N'{operation.Schema}';");
+
+            builder.AppendLine("IF @isComputedColumn = 0");
+            builder.AppendLine("BEGIN");
+
+           
             builder.AppendLine($"set @sqlCommand = 'Select count(1) from (select distinct {operation.Name} from {operation.Schema}.{operation.Table}) as t'");
             builder.AppendLine("declare @result table ([rowcount] int);");
             builder.AppendLine("insert into @result ([rowcount])");
             builder.AppendLine("EXEC (@sqlCommand)");
+            
             builder.AppendLine("declare @rowcount int = (select top (1) [rowcount] from @result);");
             builder.AppendLine("if @rowcount > 1");
             var errorMessage = $"Column \"{operation.Name}\" in Table \"{operation.Schema}.{operation.Table}\" has more than a values and can not be dropped";
             builder.AppendLine($"throw 51000, '{errorMessage}', 1");
-            builder.AppendLine("else");
+            builder.AppendLine("END");
             builder.AppendLine($"exec ('alter table {operation.Schema}.{operation.Table} drop column {operation.Name}')");
             builder.AppendLine(Dependencies.SqlGenerationHelper.StatementTerminator);
             EndStatement(builder);

@@ -33,5 +33,8 @@ namespace Demo.Model
         [InverseProperty("RegCity")]
         [CheckOnDelete("شهر محل صدور شناسنامه کارکند می باشد و امکان حذف آن وجود ندارد")]
         public IList<IdentificationDetail> IdentificationDetailsRegCity { get; set; }
+
+        [CheckOnDelete("شهر دارای دانشجو می باشد و امکان حذف آن وجود ندارد ")]
+        public IList<Student> students { get; set; }
     }
 }

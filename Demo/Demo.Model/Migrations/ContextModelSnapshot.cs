@@ -22,327 +22,6 @@ namespace Demo.Model.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Caspian.Engine.Model.ExceptionData", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ErrorFileName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<short?>("LineNumber")
-                        .HasColumnType("smallint");
-
-                    b.Property<DateTime>("RegisterDate")
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime2");
-
-                    b.Property<short>("RepetitionTimes")
-                        .HasColumnType("smallint");
-
-                    b.Property<string>("SourceCodeFileName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<byte>("SubSystemKind")
-                        .HasColumnType("tinyint");
-
-                    b.Property<string>("Version")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("ExceptionsData", "cmn", t =>
-                        {
-                            t.ExcludeFromMigrations();
-                        });
-                });
-
-            modelBuilder.Entity("Caspian.Engine.Model.ExceptionDetail", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("ExceptionDataId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("RegisterDate")
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ExceptionDataId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("ExceptionDetails", "cmn", t =>
-                        {
-                            t.ExcludeFromMigrations();
-                        });
-                });
-
-            modelBuilder.Entity("Caspian.Engine.Model.Menu", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<bool>("IsDropped")
-                        .HasColumnType("bit");
-
-                    b.Property<int?>("MenuCategoryId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Ordering")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("ShowOnMenu")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("SourceId")
-                        .HasColumnType("int");
-
-                    b.Property<byte>("SubsystemKind")
-                        .HasColumnType("tinyint");
-
-                    b.Property<string>("Title")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("URL")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MenuCategoryId");
-
-                    b.ToTable("Menus", "cmn", t =>
-                        {
-                            t.ExcludeFromMigrations();
-                        });
-                });
-
-            modelBuilder.Entity("Caspian.Engine.Model.MenuAccessibility", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("MenuId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("RoleId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("UserId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MenuId");
-
-                    b.HasIndex("RoleId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("MenusAccessibility", "cmn", t =>
-                        {
-                            t.ExcludeFromMigrations();
-                        });
-                });
-
-            modelBuilder.Entity("Caspian.Engine.Model.MenuCategory", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("IconFont")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("Ordering")
-                        .HasColumnType("int");
-
-                    b.Property<byte>("SubsystemKind")
-                        .HasColumnType("tinyint");
-
-                    b.Property<string>("Title")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("MenuCategories", "cmn", t =>
-                        {
-                            t.ExcludeFromMigrations();
-                        });
-                });
-
-            modelBuilder.Entity("Caspian.Engine.Model.PersianDateTable", b =>
-                {
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
-
-                    b.Property<byte>("Day")
-                        .HasColumnType("tinyint");
-
-                    b.Property<byte>("DayOfPersianWeek")
-                        .HasColumnType("tinyint");
-
-                    b.Property<byte>("Month")
-                        .HasColumnType("tinyint");
-
-                    b.Property<string>("PersianDate")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<short>("Year")
-                        .HasColumnType("smallint");
-
-                    b.HasKey("Date");
-
-                    b.ToTable("PersianDatesTable", "cmn", t =>
-                        {
-                            t.ExcludeFromMigrations();
-                        });
-                });
-
-            modelBuilder.Entity("Caspian.Engine.Model.Role", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ConcurrencyStamp")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Name")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("NormalizedName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Roles", "cmn", t =>
-                        {
-                            t.ExcludeFromMigrations();
-                        });
-                });
-
-            modelBuilder.Entity("Caspian.Engine.Model.User", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("AccessFailedCount")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ConcurrencyStamp")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Email")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("EmailConfirmed")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("FName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("LockoutEnabled")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTimeOffset?>("LockoutEnd")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("MobileNumber")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Name")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("NormalizedEmail")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("NormalizedUserName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Password")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PasswordHash")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PhoneNumber")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("PhoneNumberConfirmed")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("SecurityStamp")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("TwoFactorEnabled")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("UserName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Users", "cmn", t =>
-                        {
-                            t.ExcludeFromMigrations();
-                        });
-                });
-
-            modelBuilder.Entity("Caspian.Engine.Model.UserMembership", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("RoleId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("RoleId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("UsersMembership", "cmn", t =>
-                        {
-                            t.ExcludeFromMigrations();
-                        });
-                });
-
             modelBuilder.Entity("Demo.Model.AccountCoding", b =>
                 {
                     b.Property<int>("Id")
@@ -437,8 +116,6 @@ namespace Demo.Model.Migrations
 
                     b.HasIndex("ProvinceId");
 
-                    b.HasIndex("UpsertUserId");
-
                     b.ToTable("Cities", "demo");
                 });
 
@@ -466,9 +143,7 @@ namespace Demo.Model.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UpsertUserId");
-
-                    b.ToTable("Countries ", "demo");
+                    b.ToTable("Countries", "demo");
                 });
 
             modelBuilder.Entity("Demo.Model.Courier", b =>
@@ -534,7 +209,7 @@ namespace Demo.Model.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)")
-                        .HasComputedColumnSql("(case when [CustomerType]=(1) then ([FName]+' ')+[LName] else [CompanyName] end)");
+                        .HasComputedColumnSql("(case when [CustomerType]=(0) then ([FName]+' ')+[LName] else [CompanyName] end)");
 
                     b.Property<int>("CustomerNumber")
                         .HasColumnType("int");
@@ -927,8 +602,6 @@ namespace Demo.Model.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
-
                     b.ToTable("Meetings", "demo");
                 });
 
@@ -970,8 +643,6 @@ namespace Demo.Model.Migrations
                     b.HasIndex("CourierId");
 
                     b.HasIndex("CustomerId");
-
-                    b.HasIndex("Date");
 
                     b.ToTable("Orders", "demo");
                 });
@@ -1260,6 +931,73 @@ namespace Demo.Model.Migrations
                     b.ToTable("SimpleData", "demo");
                 });
 
+            modelBuilder.Entity("Demo.Model.Student", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<byte>("Activities")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateOnly>("BirthDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("CityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("FirstName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<byte>("Gender")
+                        .HasColumnType("tinyint");
+
+                    b.Property<decimal>("Gpa")
+                        .HasPrecision(3, 2)
+                        .HasColumnType("decimal(3,2)");
+
+                    b.Property<bool>("HasScholarship")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LastName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<byte>("Level")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<byte[]>("Photo")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("StudentNumber")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime>("UpsertDate")
+                        .HasPrecision(2)
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UpsertUserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CityId");
+
+                    b.ToTable("Students", "demo");
+                });
+
             modelBuilder.Entity("Demo.Model.SubReligion", b =>
                 {
                     b.Property<int>("Id")
@@ -1358,76 +1096,6 @@ namespace Demo.Model.Migrations
                     b.ToTable("WarehouseReceipt", "demo");
                 });
 
-            modelBuilder.Entity("Caspian.Engine.Model.ExceptionDetail", b =>
-                {
-                    b.HasOne("Caspian.Engine.Model.ExceptionData", "ExceptionData")
-                        .WithMany("Details")
-                        .HasForeignKey("ExceptionDataId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Caspian.Engine.Model.User", "User")
-                        .WithMany("ExceptionDetails")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("ExceptionData");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Caspian.Engine.Model.Menu", b =>
-                {
-                    b.HasOne("Caspian.Engine.Model.MenuCategory", "MenuCategory")
-                        .WithMany("Menus")
-                        .HasForeignKey("MenuCategoryId");
-
-                    b.Navigation("MenuCategory");
-                });
-
-            modelBuilder.Entity("Caspian.Engine.Model.MenuAccessibility", b =>
-                {
-                    b.HasOne("Caspian.Engine.Model.Menu", "Menu")
-                        .WithMany("Accessibilities")
-                        .HasForeignKey("MenuId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Caspian.Engine.Model.Role", "Role")
-                        .WithMany("MenuAccessibilities")
-                        .HasForeignKey("RoleId");
-
-                    b.HasOne("Caspian.Engine.Model.User", "User")
-                        .WithMany("Accessibilities")
-                        .HasForeignKey("UserId");
-
-                    b.Navigation("Menu");
-
-                    b.Navigation("Role");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Caspian.Engine.Model.UserMembership", b =>
-                {
-                    b.HasOne("Caspian.Engine.Model.Role", "Role")
-                        .WithMany("Memberships")
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Caspian.Engine.Model.User", "User")
-                        .WithMany("Memberships")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Role");
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("Demo.Model.AccountCoding", b =>
                 {
                     b.HasOne("Demo.Model.AccountCoding", "ParentCode")
@@ -1461,26 +1129,9 @@ namespace Demo.Model.Migrations
                         .HasForeignKey("ProvinceId")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("Caspian.Engine.Model.User", "UpsertUser")
-                        .WithMany()
-                        .HasForeignKey("UpsertUserId");
-
                     b.Navigation("Country");
 
                     b.Navigation("Province");
-
-                    b.Navigation("UpsertUser");
-                });
-
-            modelBuilder.Entity("Demo.Model.Country", b =>
-                {
-                    b.HasOne("Caspian.Engine.Model.User", "UpsertUser")
-                        .WithMany()
-                        .HasForeignKey("UpsertUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("UpsertUser");
                 });
 
             modelBuilder.Entity("Demo.Model.CourseStudy", b =>
@@ -1662,17 +1313,6 @@ namespace Demo.Model.Migrations
                     b.Navigation("Subunit");
                 });
 
-            modelBuilder.Entity("Demo.Model.Meeting", b =>
-                {
-                    b.HasOne("Caspian.Engine.Model.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("Demo.Model.Order", b =>
                 {
                     b.HasOne("Demo.Model.Courier", "Courier")
@@ -1685,17 +1325,9 @@ namespace Demo.Model.Migrations
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("Caspian.Engine.Model.PersianDateTable", "PersianDate")
-                        .WithMany()
-                        .HasForeignKey("Date")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.Navigation("Courier");
 
                     b.Navigation("Customer");
-
-                    b.Navigation("PersianDate");
                 });
 
             modelBuilder.Entity("Demo.Model.OrderDetail", b =>
@@ -1803,6 +1435,17 @@ namespace Demo.Model.Migrations
                     b.Navigation("SubReligion");
                 });
 
+            modelBuilder.Entity("Demo.Model.Student", b =>
+                {
+                    b.HasOne("Demo.Model.City", "City")
+                        .WithMany("students")
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("City");
+                });
+
             modelBuilder.Entity("Demo.Model.SubReligion", b =>
                 {
                     b.HasOne("Demo.Model.SimpleData", "Religion")
@@ -1836,37 +1479,6 @@ namespace Demo.Model.Migrations
                     b.Navigation("Warehouse");
                 });
 
-            modelBuilder.Entity("Caspian.Engine.Model.ExceptionData", b =>
-                {
-                    b.Navigation("Details");
-                });
-
-            modelBuilder.Entity("Caspian.Engine.Model.Menu", b =>
-                {
-                    b.Navigation("Accessibilities");
-                });
-
-            modelBuilder.Entity("Caspian.Engine.Model.MenuCategory", b =>
-                {
-                    b.Navigation("Menus");
-                });
-
-            modelBuilder.Entity("Caspian.Engine.Model.Role", b =>
-                {
-                    b.Navigation("Memberships");
-
-                    b.Navigation("MenuAccessibilities");
-                });
-
-            modelBuilder.Entity("Caspian.Engine.Model.User", b =>
-                {
-                    b.Navigation("Accessibilities");
-
-                    b.Navigation("ExceptionDetails");
-
-                    b.Navigation("Memberships");
-                });
-
             modelBuilder.Entity("Demo.Model.AccountCoding", b =>
                 {
                     b.Navigation("ChildrenCodes");
@@ -1882,6 +1494,8 @@ namespace Demo.Model.Migrations
                     b.Navigation("IdentificationDetailsBirthBirthCity");
 
                     b.Navigation("IdentificationDetailsRegCity");
+
+                    b.Navigation("students");
                 });
 
             modelBuilder.Entity("Demo.Model.Country", b =>

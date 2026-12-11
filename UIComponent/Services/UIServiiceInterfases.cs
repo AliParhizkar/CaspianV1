@@ -72,6 +72,8 @@ namespace Caspian.UI
         /// <returns></returns>
         Task FetchAsync();
         void StateHasChanged();
+
+        void CaspianValidationValidatorInitializer(CaspianValidationValidator<TEntity> validator);
     }
 
     public interface IUIService<TEntity> : IUIService, ISearchService<TEntity> where TEntity : class
@@ -87,7 +89,5 @@ namespace Caspian.UI
         Func<IServiceProvider, TEntity, Task<bool>> OnUpsert { get; set; }
 
         IServiceProvider ServiceProvider { get; }
-
-        void CaspianValidationValidatorInitializer(CaspianValidationValidator<TEntity> validator);
     }
 }
