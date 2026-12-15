@@ -475,6 +475,31 @@ namespace Caspian.UI
             }
         }
 
+        public async Task<bool> UpdateAsync(TEntity entity)
+        {
+            var pKey = typeof(TEntity).GetPrimaryKey();
+            var id = Convert.ToInt32(pKey.GetValue(entity));
+            using var service = CreateScope().GetService<IBaseService<TEntity>>();
+            var old = await service.SingleOrDefaultAsync(id);
+            if (old == null)
+                await jSRuntime.InvokeVoidAsync("caspian.common.showMessage", $"Item with id {id} has removed");
+            else
+            {
+                old.CopySimpleProperty(entity);
+                var result = await service.ValidateAsync(old);
+                if (result.IsValid)
+                {
+                    await service.UpdateAsync(old);
+                    await service.SaveChangesAsync();
+                    await DataView?.ReloadAsync();
+                    return true;
+                }
+                else
+                    await jSRuntime.InvokeVoidAsync("caspian.common.showMessage", result.Errors.First());
+            }
+            return false;
+        }
+
         public async Task FetchAsync()
         {
             if (CrudId > 0)

@@ -34,26 +34,6 @@ namespace Demo.Service
         }
 
 
-        public async Task<string> ValidateAndUpdatePrice(int id, int price)
-        {
-            var old = await SingleAsync(id);
-            old.Price = price;
-            var result = await ValidateAsync(old);
-            if (result.IsValid)
-                await UpdateAsync(old);
-            return result.Errors.FirstOrDefault()?.ErrorMessage;
-        }
-
-        public async Task<string> ValidateAndUpdateTakeoutPrice(int id, int takeoutPrice)
-        {
-            var old = await SingleAsync(id);
-            old.TakeoutPrice = takeoutPrice;
-            var result = await ValidateAsync(old);
-            if (result.IsValid)
-                await UpdateAsync(old);
-            return result.Errors.FirstOrDefault()?.ErrorMessage;
-        }
-
         public async Task ToggleEnable(int id)
         {
             var old = await SingleAsync(id);

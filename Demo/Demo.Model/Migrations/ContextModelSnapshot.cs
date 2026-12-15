@@ -458,6 +458,33 @@ namespace Demo.Model.Migrations
                     b.ToTable("Families", "demo");
                 });
 
+            modelBuilder.Entity("Demo.Model.FieldOfStudy", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FieldsOfStudy", "demo");
+                });
+
             modelBuilder.Entity("Demo.Model.IdentificationDetail", b =>
                 {
                     b.Property<int>("Id")
@@ -952,6 +979,9 @@ namespace Demo.Model.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int>("FieldOfStudyId")
+                        .HasColumnType("int");
+
                     b.Property<string>("FirstName")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
@@ -994,6 +1024,8 @@ namespace Demo.Model.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CityId");
+
+                    b.HasIndex("FieldOfStudyId");
 
                     b.ToTable("Students", "demo");
                 });
@@ -1443,7 +1475,15 @@ namespace Demo.Model.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("Demo.Model.FieldOfStudy", "FieldOfStudy")
+                        .WithMany("Students")
+                        .HasForeignKey("FieldOfStudyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
                     b.Navigation("City");
+
+                    b.Navigation("FieldOfStudy");
                 });
 
             modelBuilder.Entity("Demo.Model.SubReligion", b =>
@@ -1539,6 +1579,11 @@ namespace Demo.Model.Migrations
                     b.Navigation("IdentificationDetail");
 
                     b.Navigation("ReligionAndSubReligion");
+                });
+
+            modelBuilder.Entity("Demo.Model.FieldOfStudy", b =>
+                {
+                    b.Navigation("Students");
                 });
 
             modelBuilder.Entity("Demo.Model.MainUnit", b =>

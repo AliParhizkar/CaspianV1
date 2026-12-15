@@ -26,6 +26,8 @@ namespace Caspian.UI
         public int? SelectedRowIndex { get; protected set; }
 
         [Parameter]
+        public EventCallback<TEntity> OnRowSelect { get; set; }
+
         public TEntity Search { get; set; }
 
         [Parameter]
@@ -388,6 +390,8 @@ namespace Caspian.UI
                         StateHasChanged();
                     }
                 }
+                if (OnRowSelect.HasDelegate)
+                    await OnRowSelect.InvokeAsync(this.items[SelectedRowIndex.Value]);
             }
         }
 

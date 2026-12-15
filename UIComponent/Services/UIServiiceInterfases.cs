@@ -89,5 +89,7 @@ namespace Caspian.UI
         Func<IServiceProvider, TEntity, Task<bool>> OnUpsert { get; set; }
 
         IServiceProvider ServiceProvider { get; }
+
+        Task<bool> UpdateAsync(TEntity entity);
     }
 }

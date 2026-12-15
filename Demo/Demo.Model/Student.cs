@@ -33,6 +33,12 @@ namespace Demo.Model
         [DisplayName("Email"), MaxLength(100)]
         public string Email { get; set; }
 
+        [DisplayName("Field Of Study")]
+        public int FieldOfStudyId { get; set; }
+
+        [ForeignKey(nameof(FieldOfStudyId))]
+        public FieldOfStudy FieldOfStudy { get; set; }
+
         [DisplayName("City")]
         public int CityId { get; set; }
 

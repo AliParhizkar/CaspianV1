@@ -1,22 +1,84 @@
 ﻿@page "/Demo/Test"
 @using Caspian.Engine
+@inject IUIService<Product> Service
 @attribute [Source(81, "Test")]
 @inherits BasePage
 @namespace Demo.Web.Pages
 @{
     base.BuildRenderTree(__builder);
 }
-<div style="background-color:white;padding:5px;">
-    <RuleBuilder TEntity="OrderDetail" TValue="double" UniqueId="OrderDetail-1">
-        <RuleItem Field="t => t.Order.OrderType" Title="نوع سفارش" />
-        <RuleItem Field="t => t.Price" Title="قیمت محصول" />
-        <RuleItem Field="t => t.Quantity" Title="تعداد/مقدار" />
-    </RuleBuilder>
+
+
+<div class="row p-4 c-controls pt-0">
+    <EntitySearch Service="Service" ColumnsCount="2">
+        <ComboBox TEntity="ProductCategory" TValue="int" @bind-Value="context.ProductCategoryId" TextExpression="t => t.Title"
+                  ColSpan="4" TotalSpan="6" />
+        <DropdownList @bind-Value="context.ActiveType" ColSpan="4" TotalSpan="6" />
+    </EntitySearch>
+
+
+    <div class="col-md-12 pt-4">
+        <DataGrid Service="Service" TEntity="Product" PageSize="10" ContentHeight="400" ShowInsertIcon="false" OnRowSelect="p => selectedProductId = p.Id">
+            <Columns>
+                <GridColumn Field="t => t.ProductCategory.Title" Title="Product category" />
+                <GridColumn Field="t => t.Title" />
+                <GridColumn Field="t => t.Price.ToString()" style="width:150px;">
+                    <Template>
+                        @if (selectedProductId == context.Data.Id)
+                        {
+                            <NumericTextBox @ref="txtPrise" TValue="int" Value="context.Data.Price" ValueChanged="value => context.Data.Price = value"
+                                            @onkeyup="async e => await UpdatePrices(e, context.Data.Id, context.Data.Price, null)" />
+
+                        }
+                        else
+                        {
+                            <span>@context.Data.Price</span>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="t => t.TakeoutPrice.ToString()" style="width:150px;">
+                    <Template>
+                        @if (selectedProductId == context.Data.Id)
+                        {
+                            <NumericTextBox  @ref="txtTakeoutPrice" TValue="int" Value="context.Data.TakeoutPrice" ValueChanged="value => context.Data.TakeoutPrice = value"
+                                            @onkeyup="async e => await UpdatePrices(e, context.Data.Id, null, context.Data.TakeoutPrice)" />
+
+                        }
+                        else
+                        {
+                            <span>@context.Data.TakeoutPrice</span>
+                        }
+                    </Template>
+                </GridColumn>
+            </Columns>
+        </DataGrid>
+    </div>
 </div>
-
-
 
 @code
 {
-    
+    int selectedProductId;
+    IControl txtPrise, txtTakeoutPrice;
+    async Task UpdatePrices(KeyboardEventArgs e, int productId, int? price, int? takeoutPrice)
+    {
+        if (e.Code == "Enter" || e.Code == "NumpadEnter")
+        {
+            using var service = CreateScope().GetService<ProductService>();
+            var old = await service.SingleAsync(productId);
+            old.Price = price ?? old.Price;
+            old.TakeoutPrice = takeoutPrice ?? old.TakeoutPrice;
+            if (await Service.UpdateAsync(old))
+            {
+                if (price.HasValue)
+                    await txtTakeoutPrice.FocusAsync();
+                else
+                {
+                    await Service.DataView.SelectNextRow();
+                    StateHasChanged();
+                    await Task.Delay(10);
+                    await txtPrise.FocusAsync();
+                }
+            }
+        }
+    }
 }

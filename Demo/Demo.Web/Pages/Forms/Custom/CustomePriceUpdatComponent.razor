@@ -1,5 +1,6 @@
 ﻿@namespace Demo.Web.Pages
 @inherits BasePage
+@inject IUIService<Product> Service
 @{
     base.BuildRenderTree(__builder);
 }
@@ -45,13 +46,13 @@
                             <GridColumn Field="t => t.Price.ToString()" style="width:150px;">
                                 <Template>
                                     <NumericTextBox @ref="PriceControl" OnDispose="ctr => priceControls.Remove(ctr)" TValue="int" Value="context.Data.Price" ValueChanged="value => context.Data.Price = value"
-                                                    @onkeyup="async e => await UpdatePrice(e, context.Data.Id, context.Data.Price)" />
+                                                    @onkeyup="async e => await UpdatePrices(e, context.Data.Id, context.Data.Price, null)" />
                                 </Template>
                             </GridColumn>
                             <GridColumn Field="t => t.TakeoutPrice.ToString()" style="width:150px;">
                                 <Template>
                                     <NumericTextBox @ref="TakeoutPriceControl" OnDispose="ctr => takeoutPriceControls.Remove(ctr)" TValue="int" Value="context.Data.TakeoutPrice" ValueChanged="value => context.Data.TakeoutPrice = value"
-                                                    @onkeyup="async e => await UpdateTakeoutPrice(e, context.Data.Id, context.Data.TakeoutPrice)" />
+                                                    @onkeyup="async e => await UpdatePrices(e, context.Data.Id, null, context.Data.TakeoutPrice)" />
                                 </Template>
                             </GridColumn>
                         </Columns>
@@ -93,31 +94,24 @@
         }
     }
 
-    async Task UpdatePrice(KeyboardEventArgs e, int productId, int price)
+    async Task UpdatePrices(KeyboardEventArgs e, int productId, int? price, int? takeoutPrice)
     {
         if (e.Code == "Enter" || e.Code == "NumpadEnter")
         {
             using var service = CreateScope().GetService<ProductService>();
-            var errorMessage = await service.ValidateAndUpdatePrice(productId, price);
-            if (errorMessage == null)
+            var old = await service.SingleAsync(productId);
+            old.Price = price ?? old.Price;
+            old.TakeoutPrice = takeoutPrice ?? old.TakeoutPrice;
+            if (await Service.UpdateAsync(old))
             {
-                await service.SaveChangesAsync();
-                await takeoutPriceControls[grid.SelectedRowIndex.Value].FocusAsync();
+                if (price.HasValue)
+                    await takeoutPriceControls[Service.DataView.SelectedRowIndex.Value].FocusAsync();
+                else
+                {
+                    await Service.DataView.SelectNextRow();
+                    await priceControls[Service.DataView.SelectedRowIndex.Value].FocusAsync();
+                }
             }
-            else
-                ShowMessage(errorMessage);
-        }
-    }
-
-    async Task UpdateTakeoutPrice(KeyboardEventArgs e, int productId, int takeoutPrice)
-    {
-        if (e.Code == "Enter" || e.Code == "NumpadEnter")
-        {
-            using var service = CreateScope().GetService<ProductService>();
-            await service.ValidateAndUpdateTakeoutPrice(productId, takeoutPrice);
-            await service.SaveChangesAsync();
-            await grid.SelectNextRow();
-            await priceControls[grid.SelectedRowIndex.Value].FocusAsync();
         }
     }
 }

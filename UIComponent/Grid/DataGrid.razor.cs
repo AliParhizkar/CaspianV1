@@ -338,9 +338,6 @@ namespace Caspian.UI
         [Parameter]
         public int? TableWidth { get; set; }
 
-        [Parameter]
-        public EventCallback<TEntity> OnRowSelect { get; set; }
-
         public EventCallback<TEntity> OnInternalRowSelect { get; set; }
 
         [Parameter]
