@@ -1,0 +1,12 @@
+@page "/Institute/UserManagement/RoleAccess/{RoleId:int}"
+@namespace Institute.Web.Pages
+@attribute [Source(2, "Role Menu Access")]
+<div class="p-3">
+    <RoleAccessComponent SubSystem="SubsystemKind.Institute" />
+</div>
+
+@code
+{
+    [Parameter]
+    public int RoleId { get; set; }
+}

@@ -12,7 +12,7 @@ For errors, read [reference/troubleshooting.md](reference/troubleshooting.md). F
 ## Facts that shape every step
 
 - Everything targets `net10.0`. The startup project is `Main`, a Blazor web app.
-- Each module (Engine, Accounting, Demo, Investment, Marketing, PaymentAndReceipt, Procurement, Warehouse) has a `*.Model` project with its own DbContext, its own SQL schema and its own `__EFMigrationsHistory`. All modules share one database through the static `CS.Con`.
+- Each module (Engine, Accounting, Demo, Institute, Investment, Marketing, PaymentAndReceipt, Procurement, Warehouse) has a `*.Model` project with its own DbContext, its own SQL schema and its own `__EFMigrationsHistory`. All modules share one database through the static `CS.Con`.
 - Outside Production, `Main/Program.cs` uses the `TestDB` connection string from `Main/appsettings.json`. Production uses `ServerDb`. `Main/Properties/launchSettings.json` sets `Development` for every profile.
 - **Build with Visual Studio's MSBuild, not `dotnet build`.** `dotnet build` fails on this solution for two reasons:
   - `Demo.Web` has an unused Office COM reference, which .NET's MSBuild can't resolve (MSB4803).
@@ -83,7 +83,7 @@ SQL error 26 ("Error Locating Server/Instance Specified") at login means this st
    4. Delete both `*_PendingCheck*.cs` files and restore the snapshot, using `git checkout -- <snapshot>` or your copy.
    5. **Never undo with `dotnet ef migrations remove --no-build`.** The compiled assembly doesn't contain the new migration, so it would remove the previous real one instead.
    6. With the developer's agreement, add the real migration using the module's naming pattern (for example, the next `V<n>`). Rebuild (step 2) and re-run the script.
-5. Check the result: `dotnet ef migrations has-pending-model-changes --project <Module>/<Module>.Model --startup-project Main --context <Context> --no-build` reports no changes for every module. The database should have the schemas `cmn, acc, demo, ivm, mrk, par, pcm, wh`.
+5. Check the result: `dotnet ef migrations has-pending-model-changes --project <Module>/<Module>.Model --startup-project Main --context <Context> --no-build` reports no changes for every module. The database should have the schemas `cmn, acc, demo, ins, ivm, mrk, par, pcm, wh`.
 6. Fill the sidebar menus. Migrations create the menu tables empty, so after sign-in the sidebar is blank until `cmn.MenuCategories` and `cmn.Menus` have rows:
    ```bash
    bash .claude/skills/caspian-dev-setup/scripts/generate-menus-sql.sh    # only if pages were added or renamed; review the diff
@@ -108,6 +108,7 @@ SQL error 26 ("Error Locating Server/Instance Specified") at login means this st
 | Engine | `Engine/Engine.Model` | `Caspian.Engine.Model.Context` | cmn |
 | Accounting | `Accounting/Accounting.Model` | `Accounting.Model.Context` | acc |
 | Demo | `Demo/Demo.Model` | `Demo.Model.Context` | demo |
+| Institute | `Institute/Institute.Model` | `Institute.Model.Context` | ins |
 | Investment | `Investment/Investment.Model` | `Investment.Model.Context` | ivm |
 | Marketing | `Marketing/Marketing.Model` | `Marketing.Model.MarketingContext` | mrk |
 | PaymentAndReceipt | `PaymentAndReceipt/PaymentAndReceipt.Model` | `PaymentAndReceipt.Model.Context` | par |

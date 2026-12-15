@@ -49,7 +49,12 @@ INSERT @Categories (SubsystemKind, Title, IconFont, Ordering) VALUES
     -- PaymentAndReceipt (8)
     (8, N'تعاریف پایه', N'fa-database', 1),
     (8, N'مدیریت سیستم', N'fa-cogs', 2),
-    (8, N'کاربران و دسترسی ها', N'fa-users', 3);
+    (8, N'کاربران و دسترسی ها', N'fa-users', 3),
+    -- Institute (9)
+    (9, N'Definitions', N'fa-database', 1),
+    (9, N'Classes', N'fa-calendar', 2),
+    (9, N'System Management', N'fa-cogs', 3),
+    (9, N'Users and Access', N'fa-users', 4);
 
 INSERT cmn.MenuCategories (Title, SubsystemKind, IconFont, Ordering)
 SELECT c.Title, c.SubsystemKind, c.IconFont,
@@ -267,7 +272,24 @@ INSERT @Menus (SubsystemKind, SourceId, Title, URL, Category, Ordering) VALUES
     (8, 2, N'دستیابی نقش به منوها', NULL, NULL, 190),
     (8, 4, N'دستیابی کاربران به منوها', NULL, NULL, 191),
     (8, 5, N'عضویت کاربران در نقش ها', NULL, NULL, 192),
-    (8, 7, N'صفحه ی پیش فرض', NULL, NULL, 193);
+    (8, 7, N'صفحه ی پیش فرض', NULL, NULL, 193),
+    -- Institute (9): shown in the sidebar
+    (9, 10, N'Departments', N'/Institute/Department', N'Definitions', 194),
+    (9, 11, N'Instructors', N'/Institute/Instructor', N'Definitions', 195),
+    (9, 12, N'Courses', N'/Institute/Course', N'Definitions', 196),
+    (9, 14, N'Students', N'/Institute/Student', N'Definitions', 197),
+    (9, 15, N'Classes', N'/Institute/Class', N'Classes', 198),
+    (9, 17, N'Grades', N'/Institute/Grades', N'Classes', 199),
+    (9, 1, N'Menu Management', N'/Institute/SystemManagement/MenuManagement', N'System Management', 200),
+    (9, 3, N'Roles', N'/Institute/UserManagement/Role', N'Users and Access', 201),
+    (9, 6, N'Users', N'/Institute/UserManagement/User', N'Users and Access', 202),
+    -- Institute (9): not shown: home page, pages that need a route parameter, test pages
+    (9, 2, N'Role Menu Access', NULL, NULL, 203),
+    (9, 4, N'User Menu Access', NULL, NULL, 204),
+    (9, 5, N'Role Members', NULL, NULL, 205),
+    (9, 7, N'Institute Home', NULL, NULL, 206),
+    (9, 13, N'Course Instructors', NULL, NULL, 207),
+    (9, 16, N'Class Students', NULL, NULL, 208);
 
 DECLARE @MaxOrdering int = ISNULL((SELECT MAX(Ordering) FROM cmn.Menus), 0);
 INSERT cmn.Menus (SubsystemKind, Title, SourceId, URL, MenuCategoryId, Ordering, ShowOnMenu, IsDropped)

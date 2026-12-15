@@ -1,0 +1,47 @@
+@page "/Institute/Grades"
+@namespace Institute.Web.Pages
+@attribute [Source(17, "Grades")]
+@inherits BasePage
+@inject IUIService<Enrollment> Service
+@{
+    base.BuildRenderTree(__builder);
+}
+@*
+    Grades are the data on the many-to-many link between students and classes. Pick a class, then edit a student's
+    enrollment to enter the grade. EnrollmentService checks the range (0 to 100).
+*@
+<div class="p-4 pb-0">
+    <h2>Grades</h2>
+    <div class="row c-controls">
+        <ComboBox TEntity="CourseClass" TValue="int" @bind-Value="classId" Title="Class" ColSpan="4" TotalSpan="6"
+                  TextExpression='t => t.Code + " - " + t.Course.Title' OnChange="ReloadAsync" />
+    </div>
+</div>
+<div class="p-4 pt-2">
+    <DataGrid TEntity="Enrollment" Service="Service" ContentHeight="350" PageSize="20" ShowInsertIcon="false"
+              ConditionExpr="t => t.CourseClassId == classId">
+        <Columns>
+            <GridColumn Field="t => t.Student.StudentNumber" Title="Student number" style="width:140px" />
+            <GridColumn Field='t => t.Student.FirstName + " " + t.Student.LastName' Title="Name" />
+            <GridColumn Field="t => t.EnrollmentDate.ToShortDateString()" Title="Enrolled on" style="width:120px" />
+            <GridColumn Field="t => t.Grade" style="width:100px" />
+            <GridCommandColumns HideDelete />
+        </Columns>
+    </DataGrid>
+</div>
+<Window Service="Service" Title="Grade" Style="width:420px">
+    <CaspianForm Service="Service">
+        <NumericTextBox @bind-Value="context.Grade" ColSpan="8" />
+        <WindowCommandButtons ColSpan="8" />
+    </CaspianForm>
+</Window>
+
+@code
+{
+    int classId;
+
+    async Task ReloadAsync()
+    {
+        await Service.DataView.ReloadAsync();
+    }
+}

@@ -105,7 +105,10 @@ namespace Caspian.UI
             (DetailsService as IInternalSearchService<TEntity>)?.DataViewInitializer(this);
             (Service as IInternalSearchService<TEntity>)?.DataViewInitializer(this);
             BatchService?.DetailDataViewInitializer(this);
-            InternalConditionExpr = BatchService?.GetDetailsFilterExpression();
+            // Only a details grid takes its filter from the batch service. Other grids keep the filter their service set
+            // above, such as the membership service's "members of this master" and "not yet members" filters.
+            if (BatchService != null)
+                InternalConditionExpr = BatchService.GetDetailsFilterExpression();
             base.OnInitialized();
         }
 

@@ -111,6 +111,7 @@ namespace Main
             typeof(Accounting.Service.SimpleDataService).Assembly.InjectServices(builder.Services);
             typeof(Procurement.Service.PurchasingSpecialistService).Assembly.InjectServices(builder.Services);
             typeof(PaymentAndReceipt.Service.CurrencyService).Assembly.InjectServices(builder.Services);
+            typeof(Institute.Service.StudentService).Assembly.InjectServices(builder.Services);
 
             
             #endregion
@@ -124,6 +125,7 @@ namespace Main
             builder.Services.AddScoped<Warehouse.Model.Context>();
             builder.Services.AddScoped<Procurement.Model.Context>();
             builder.Services.AddScoped<PaymentAndReceipt.Model.Context>();
+            builder.Services.AddScoped<Institute.Model.Context>();
             #endregion
             builder.Services.AddScoped<BaseComponentService>();
             builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(CS.Con));
@@ -183,6 +185,8 @@ namespace Main
                 httpContext.Request.Path.StartsWithSegments("/Procurement"));
             app.MapCaspianProjectWhen<PaymentAndReceipt.Web.App>(httpContext =>
                 httpContext.Request.Path.StartsWithSegments("/PaymentAndReceipt"));
+            app.MapCaspianProjectWhen<Institute.Web.App>(httpContext =>
+                httpContext.Request.Path.StartsWithSegments("/Institute"));
             #endregion
             app.MapAdditionalIdentityEndpoints();
             app.MapControllers();

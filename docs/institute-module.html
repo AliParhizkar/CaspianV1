@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Institute Module — How It Works</title>
+<style>
+  :root { --ink:#1f2933; --muted:#5a6672; --line:#d7dde3; --accent:#0f5ea8; --soft:#eef4fa; }
+  * { box-sizing: border-box; }
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", "Calibri", Arial, sans-serif; font-size: 10pt; line-height: 1.45;
+         color: var(--ink); margin: 0; }
+  h1 { font-size: 23pt; margin: 0 0 4pt; color: var(--accent); letter-spacing: -0.2pt; }
+  .subtitle { font-size: 12pt; color: var(--muted); margin: 0 0 4pt; }
+  .meta { font-size: 9pt; color: var(--muted); border-bottom: 2px solid var(--accent); padding-bottom: 10pt; margin-bottom: 14pt; }
+  h2 { font-size: 14pt; color: var(--accent); margin: 18pt 0 6pt; padding-bottom: 2pt;
+       border-bottom: 1px solid var(--line); page-break-after: avoid; }
+  h3 { font-size: 11pt; margin: 12pt 0 4pt; page-break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+  li { margin-bottom: 3pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.6pt; margin: 6pt 0 10pt; page-break-inside: auto; }
+  th, td { border: 1px solid var(--line); padding: 3.5pt 5pt; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+  tr { page-break-inside: avoid; }
+  code, .mono { font-family: "Consolas", "Cascadia Mono", monospace; font-size: 8.6pt; background: #f3f5f7;
+                padding: 0 2pt; border-radius: 2px; }
+  .path { font-family: "Consolas", monospace; font-size: 8.6pt; color: #33475b; }
+  .callout { background: var(--soft); border-left: 3px solid var(--accent); padding: 7pt 9pt; margin: 8pt 0 10pt;
+             font-size: 9.4pt; }
+  .toc { background:#f7f9fb; border:1px solid var(--line); padding: 8pt 12pt; margin: 0 0 12pt; font-size: 9.4pt;
+         columns: 2; column-gap: 24pt; }
+  .toc div { margin: 1.5pt 0; }
+  .figure { text-align: center; margin: 6pt 0 10pt; page-break-inside: avoid; }
+  .figure svg { max-width: 100%; }
+  .cap { font-size: 8.4pt; color: var(--muted); margin-top: 2pt; }
+  .tag { display:inline-block; background:#e3edf7; color:#0f5ea8; border-radius:3px; padding:0 4pt; font-size:8pt; }
+  .keep { page-break-inside: avoid; }
+  .pagebreak { page-break-before: always; }
+  footer { margin-top: 16pt; border-top: 1px solid var(--line); padding-top: 6pt; font-size: 8pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<h1>Institute Module</h1>
+<p class="subtitle">How the Institute application works: its business model, its rules and its pages</p>
+<p class="meta">Caspian framework &nbsp;·&nbsp; .NET 10 &nbsp;·&nbsp; Blazor Server &nbsp;·&nbsp; SQL Server &nbsp;·&nbsp; schema <span class="mono">ins</span> &nbsp;·&nbsp; English, left to right</p>
+
+<div class="toc">
+  <div>1. What the module is</div>
+  <div>2. Who uses it</div>
+  <div>3. The business model</div>
+  <div>4. Business rules</div>
+  <div>5. Day-to-day workflows</div>
+  <div>6. Pages and menu</div>
+  <div>7. How it is built</div>
+  <div>8. Extending it</div>
+  <div>9. Limits and sensible next steps</div>
+  <div>10. Where the code lives</div>
+</div>
+
+<h2>1. What the module is</h2>
+<p><strong>Institute</strong> is a small, working school-management application built on the Caspian framework. It is the
+reference application in the repository: where the <em>Demo</em> module shows one feature per page, Institute shows the
+features working <em>together</em> as one coherent business, with the ordinary rules a registrar would expect.</p>
+<p>The business it models is simple to state:</p>
+<ul>
+  <li>An institute is organized into <strong>departments</strong>, and departments can contain sub-departments.</li>
+  <li>Each department has <strong>instructors</strong> and offers <strong>courses</strong>.</li>
+  <li>An instructor may teach only the courses they are <strong>qualified</strong> for.</li>
+  <li>A course is delivered as one or more <strong>classes</strong>. A class has one instructor, a room, a date range,
+      a capacity and a weekly timetable of <strong>sessions</strong>.</li>
+  <li><strong>Students</strong> enroll in classes. A class cannot be over-filled. Later, the instructor records a
+      grade for each enrolled student.</li>
+</ul>
+<p>Every one of those sentences is enforced by code, not just by the screen. If another page, an import or a future
+feature tries to break a rule, the service layer refuses the save and returns the same message the form shows.</p>
+
+<h3>What it demonstrates</h3>
+<table>
+  <tr><th style="width:30%">Relationship pattern</th><th>Where it appears</th></tr>
+  <tr><td>One-to-many lookups</td><td>Department → instructors, courses and students; course → classes; instructor → classes</td></tr>
+  <tr><td>Tree (self-reference)</td><td>Departments and sub-departments, shown in a TreeView and picked with a LookupTree</td></tr>
+  <tr><td>Master-details</td><td>A class and its weekly sessions are edited in one window and saved together</td></tr>
+  <tr><td>Many-to-many with data</td><td>Instructors qualified for courses; students enrolled in a class with an enrollment date and a grade</td></tr>
+</table>
+
+<h2>2. Who uses it</h2>
+<p>Institute is a reference application, so it does not ship separate job roles. The screens map onto the usual jobs of
+a small institute:</p>
+<table>
+  <tr><th style="width:26%">Job</th><th>What they do in the module</th></tr>
+  <tr><td>Academic coordinator</td><td>Maintains departments, instructors and the course catalogue, and decides who may teach what.</td></tr>
+  <tr><td>Registrar</td><td>Creates classes with their weekly timetable, and enrolls students in them.</td></tr>
+  <tr><td>Instructor</td><td>Sees a class roster and enters grades.</td></tr>
+  <tr><td>Administrator</td><td>Uses the built-in user, role and menu pages, which every Caspian module gets.</td></tr>
+</table>
+<p>Access control is the framework's: a user sees a page only if one of their roles, or the user directly, has access
+to that page's menu entry. The module also has its own copy of the administration pages, so it can be administered
+without opening another module.</p>
+
+<h2 class="pagebreak">3. The business model</h2>
+
+<div class="figure">
+<svg viewBox="0 0 700 400" role="img" aria-label="Entity relationship diagram">
+  <defs>
+    <marker id="arw" markerWidth="8" markerHeight="8" refX="6.4" refY="2.8" orient="auto">
+      <path d="M0,0 L6.4,2.8 L0,5.6 z" fill="#6b7a89"/>
+    </marker>
+  </defs>
+  <g font-family="Segoe UI, Arial" font-size="14">
+    <!-- Department -->
+    <rect x="16" y="40" width="170" height="58" rx="5" fill="#eef4fa" stroke="#0f5ea8"/>
+    <text x="101" y="66" text-anchor="middle" font-weight="600" fill="#0f5ea8">Department</text>
+    <text x="101" y="84" text-anchor="middle" font-size="10.5" fill="#5a6672">tree · code, title, parent</text>
+    <!-- Course -->
+    <rect x="340" y="36" width="160" height="58" rx="5" fill="#eef4fa" stroke="#0f5ea8"/>
+    <text x="420" y="62" text-anchor="middle" font-weight="600" fill="#0f5ea8">Course</text>
+    <text x="420" y="80" text-anchor="middle" font-size="10.5" fill="#5a6672">code, title, credits</text>
+    <!-- Instructor -->
+    <rect x="16" y="310" width="170" height="58" rx="5" fill="#eef4fa" stroke="#0f5ea8"/>
+    <text x="101" y="336" text-anchor="middle" font-weight="600" fill="#0f5ea8">Instructor</text>
+    <text x="101" y="354" text-anchor="middle" font-size="10.5" fill="#5a6672">names, email, rank</text>
+    <!-- InstructorCourse -->
+    <rect x="196" y="182" width="126" height="48" rx="5" fill="#fff7e8" stroke="#c98a12"/>
+    <text x="259" y="203" text-anchor="middle" font-weight="600" fill="#8a5c05" font-size="11.5">InstructorCourse</text>
+    <text x="259" y="219" text-anchor="middle" font-size="10" fill="#8a5c05">qualification</text>
+    <!-- CourseClass -->
+    <rect x="340" y="140" width="160" height="60" rx="5" fill="#eef4fa" stroke="#0f5ea8"/>
+    <text x="420" y="166" text-anchor="middle" font-weight="600" fill="#0f5ea8">CourseClass</text>
+    <text x="420" y="184" text-anchor="middle" font-size="10.5" fill="#5a6672">dates, room, capacity</text>
+    <!-- ClassSession -->
+    <rect x="526" y="146" width="160" height="54" rx="5" fill="#eef4fa" stroke="#0f5ea8"/>
+    <text x="606" y="170" text-anchor="middle" font-weight="600" fill="#0f5ea8">ClassSession</text>
+    <text x="606" y="187" text-anchor="middle" font-size="10.5" fill="#5a6672">day, times, room</text>
+    <!-- Enrollment -->
+    <rect x="350" y="250" width="140" height="46" rx="5" fill="#fff7e8" stroke="#c98a12"/>
+    <text x="420" y="271" text-anchor="middle" font-weight="600" fill="#8a5c05" font-size="11.5">Enrollment</text>
+    <text x="420" y="287" text-anchor="middle" font-size="10" fill="#8a5c05">date, grade</text>
+    <!-- Student -->
+    <rect x="340" y="324" width="170" height="58" rx="5" fill="#eef4fa" stroke="#0f5ea8"/>
+    <text x="425" y="350" text-anchor="middle" font-weight="600" fill="#0f5ea8">Student</text>
+    <text x="425" y="368" text-anchor="middle" font-size="10.5" fill="#5a6672">number, names, major, GPA</text>
+
+    <!-- connectors -->
+    <g stroke="#6b7a89" stroke-width="1.5" fill="none">
+      <line x1="186" y1="66" x2="338" y2="66" marker-end="url(#arw)"/>
+      <line x1="101" y1="98" x2="101" y2="308" marker-end="url(#arw)"/>
+      <path d="M 60,40 C 60,20 104,20 104,40" marker-end="url(#arw)"/>
+      <line x1="420" y1="94" x2="420" y2="138" marker-end="url(#arw)"/>
+      <line x1="500" y1="170" x2="524" y2="170" marker-end="url(#arw)"/>
+      <line x1="150" y1="310" x2="232" y2="232" marker-end="url(#arw)"/>
+      <line x1="300" y1="182" x2="350" y2="94" marker-end="url(#arw)"/>
+      <line x1="420" y1="200" x2="420" y2="248" marker-end="url(#arw)"/>
+      <line x1="420" y1="296" x2="420" y2="322" marker-end="url(#arw)"/>
+    </g>
+    <g font-size="10" fill="#6b7a89">
+      <text x="252" y="59" text-anchor="middle">1 .. *</text>
+      <text x="109" y="200">1 .. *</text>
+      <text x="82" y="16" text-anchor="middle">parent</text>
+      <text x="428" y="118">1 .. *</text>
+      <text x="510" y="163" text-anchor="middle">1 .. *</text>
+      <text x="238" y="279" text-anchor="end">can teach</text>
+      <text x="352" y="122">qualified</text>
+      <text x="428" y="226">1 .. *</text>
+      <text x="428" y="312">1 .. *</text>
+    </g>
+  </g>
+</svg>
+<div class="cap">Figure 1 — The eight tables of the Institute module, in schema <span class="mono">ins</span>.
+Yellow boxes are many-to-many link tables.</div>
+</div>
+
+<h3>Entities</h3>
+<table>
+  <tr><th style="width:17%">Entity</th><th style="width:19%">Table</th><th>What it represents</th><th style="width:30%">Key fields</th></tr>
+  <tr><td>Department</td><td class="mono">ins.Departments</td><td>An academic unit. Departments form a tree: a faculty contains departments, which can contain sub-departments.</td><td>Code, Title, ParentDepartmentId</td></tr>
+  <tr><td>Instructor</td><td class="mono">ins.Instructors</td><td>A teacher who belongs to one department.</td><td>First/Last name, Gender, Email, Phone, HireDate, Rank, DepartmentId</td></tr>
+  <tr><td>Course</td><td class="mono">ins.Courses</td><td>A catalogue entry, such as “CS101 Introduction to Programming”. A course is not a class: it can be offered many times.</td><td>Code, Title, Credits (1–6), DepartmentId, Description</td></tr>
+  <tr><td>InstructorCourse</td><td class="mono">ins.InstructorCourses</td><td>The qualification link: this instructor may teach this course.</td><td>InstructorId, CourseId</td></tr>
+  <tr><td>CourseClass</td><td class="mono">ins.Classes</td><td>One offering of a course: one instructor, one room, a date range, a capacity.</td><td>Code, CourseId, InstructorId, StartDate, EndDate, Room, Capacity</td></tr>
+  <tr><td>ClassSession</td><td class="mono">ins.ClassSessions</td><td>A weekly meeting of a class, such as “Monday 09:00 to 10:30”. A detail row of CourseClass.</td><td>CourseClassId, Day, StartTime, EndTime, Room</td></tr>
+  <tr><td>Student</td><td class="mono">ins.Students</td><td>A learner, optionally with a major department.</td><td>StudentNumber, names, BirthDate, Email, MajorDepartmentId?, Level, GPA, Activities, HasScholarship, Photo, Notes</td></tr>
+  <tr><td>Enrollment</td><td class="mono">ins.Enrollments</td><td>The link between a student and a class, carrying the enrollment date and, later, the grade.</td><td>CourseClassId, StudentId, EnrollmentDate, Grade?</td></tr>
+</table>
+
+<h3>Relationships and how each is enforced</h3>
+<table>
+  <tr><th style="width:40%">Relationship</th><th style="width:12%">Cardinality</th><th>How it is enforced</th></tr>
+  <tr><td>Department → Instructor</td><td>1 .. *</td><td>Required foreign key <span class="mono">DepartmentId</span>; the department cannot be deleted while it has instructors.</td></tr>
+  <tr><td>Department → Course</td><td>1 .. *</td><td>Required <span class="mono">DepartmentId</span>; deletion blocked while it has courses.</td></tr>
+  <tr><td>Department → Department</td><td>1 .. *</td><td>Optional <span class="mono">ParentDepartmentId</span>; deletion blocked while it has sub-departments.</td></tr>
+  <tr><td>Department → Student</td><td>1 .. *</td><td>Optional <span class="mono">MajorDepartmentId</span> (a student may not have chosen a major); deletion blocked while it is someone's major.</td></tr>
+  <tr><td>Instructor ↔ Course</td><td>* .. *</td><td>One <span class="mono">InstructorCourse</span> row per qualified pair; unique per pair; a class cannot be given to an unqualified instructor.</td></tr>
+  <tr><td>Course → CourseClass</td><td>1 .. *</td><td>Required <span class="mono">CourseId</span>; the course cannot be deleted while it has classes.</td></tr>
+  <tr><td>Instructor → CourseClass</td><td>1 .. *</td><td>Required <span class="mono">InstructorId</span>; the instructor cannot be deleted while they teach classes.</td></tr>
+  <tr><td>CourseClass → ClassSession</td><td>1 .. *</td><td>Master-details: the sessions are saved with the class, deleted with it, and a class must have at least one.</td></tr>
+  <tr><td>CourseClass ↔ Student</td><td>* .. *</td><td>One <span class="mono">Enrollment</span> row per student and class; a student cannot enroll twice, nor into a full or finished class.</td></tr>
+</table>
+
+<h2 class="pagebreak">4. Business rules</h2>
+<p>Rules live in one place per entity: the entity's service. They run on every save and delete, whichever page or
+piece of code performs it. Messages below are the exact texts the user sees.</p>
+
+<h3>Departments</h3>
+<table>
+  <tr><th style="width:42%">Rule</th><th>The message</th></tr>
+  <tr><td>Code is required and unique</td><td>“A department with this code already exists”</td></tr>
+  <tr><td>Title is required and unique</td><td>“A department with this title already exists”</td></tr>
+  <tr><td>The department cannot be deleted while it has sub-departments</td><td>“The department has sub-departments, so it cannot be deleted”</td></tr>
+  <tr><td>… while it has instructors</td><td>“The department has instructors, so it cannot be deleted”</td></tr>
+  <tr><td>… while it has courses</td><td>“The department has courses, so it cannot be deleted”</td></tr>
+  <tr><td>… while it is a student's major</td><td>“The department is the major of some students, so it cannot be deleted”</td></tr>
+</table>
+
+<h3>Instructors</h3>
+<table>
+  <tr><th style="width:42%">Rule</th><th>The message</th></tr>
+  <tr><td>First and last name are required</td><td>“Please specify the First name” / “Please specify the Last name”</td></tr>
+  <tr><td>Email is required, must be valid, and unique</td><td>“An instructor with this email address already exists”</td></tr>
+  <tr><td>Phone is optional but must be digits and spaces, with an optional leading +</td><td>“The phone number may only contain digits and spaces, with an optional + at the start”</td></tr>
+  <tr><td>The hire date cannot be in the future</td><td>“The hire date cannot be in the future”</td></tr>
+  <tr><td>Gender, rank and department are required automatically (non-nullable value types)</td><td>“Please specify the …”</td></tr>
+  <tr><td>Cannot be deleted while qualified for courses</td><td>“The instructor is qualified to teach some courses. Remove the qualifications first”</td></tr>
+  <tr><td>Cannot be deleted while teaching classes</td><td>“The instructor teaches classes, so it cannot be deleted”</td></tr>
+</table>
+
+<h3>Courses and qualifications</h3>
+<table>
+  <tr><th style="width:42%">Rule</th><th>The message</th></tr>
+  <tr><td>Code is required, follows the pattern 2–4 capital letters + 3 digits (e.g. CS101), and is unique</td><td>“The course code must be 2 to 4 capital letters followed by 3 digits, such as CS101” / “A course with this code already exists”</td></tr>
+  <tr><td>Title is required</td><td>“Please specify the Title”</td></tr>
+  <tr><td>Credits are between 1 and 6</td><td>Range message for Credits</td></tr>
+  <tr><td>Cannot be deleted while instructors are qualified</td><td>“Instructors are qualified to teach the course. Remove the qualifications first”</td></tr>
+  <tr><td>Cannot be deleted while it has classes</td><td>“The course has classes, so it cannot be deleted”</td></tr>
+  <tr><td>An instructor can be qualified for a course only once</td><td>“The instructor is already qualified to teach this course”</td></tr>
+  <tr><td>A qualification cannot be removed while the instructor teaches a class of that course</td><td>“The instructor teaches a class of this course, so the qualification cannot be removed”</td></tr>
+</table>
+
+<h3>Classes and sessions</h3>
+<table>
+  <tr><th style="width:42%">Rule</th><th>The message</th></tr>
+  <tr><td>Class code is required and unique</td><td>“A class with this code already exists”</td></tr>
+  <tr><td>Room is required</td><td>“Please specify the Room”</td></tr>
+  <tr><td>Capacity is between 1 and 500</td><td>Range message for Capacity</td></tr>
+  <tr><td>The end date must be on or after the start date</td><td>“The end date must be on or after the start date”</td></tr>
+  <tr><td>The instructor must be qualified to teach the course</td><td>“The instructor is not qualified to teach this course”</td></tr>
+  <tr><td>Capacity cannot be lowered below the number already enrolled</td><td>“More students are enrolled than the new capacity allows”</td></tr>
+  <tr><td>A class needs at least one weekly session</td><td>“A class needs at least one weekly session”</td></tr>
+  <tr><td>A session needs a start time</td><td>“Please specify the start time”</td></tr>
+  <tr><td>A session must end after it starts</td><td>“The end time must be after the start time”</td></tr>
+  <tr><td>Two sessions of the same class cannot overlap on the same day</td><td>“The session overlaps another session of the class on the same day”</td></tr>
+  <tr><td>Cannot be deleted while students are enrolled (its sessions go with it)</td><td>“Students are enrolled in the class, so it cannot be deleted”</td></tr>
+</table>
+
+<h3>Students, enrollment and grades</h3>
+<table>
+  <tr><th style="width:42%">Rule</th><th>The message</th></tr>
+  <tr><td>Student number is required, 6–10 digits, unique</td><td>“The student number must have 6 to 10 digits” / “A student with this number already exists”</td></tr>
+  <tr><td>First and last name are required</td><td>“Please specify the First name” / “Please specify the Last name”</td></tr>
+  <tr><td>Email is optional but must be valid and unique</td><td>“A student with this email address already exists”</td></tr>
+  <tr><td>A student must be at least 15 years old</td><td>“A student must be at least 15 years old”</td></tr>
+  <tr><td>GPA is between 0 and 4</td><td>Range message for GPA</td></tr>
+  <tr><td>A student with a scholarship cannot be deleted</td><td>“The student has a scholarship. Remove the scholarship before deleting the student”</td></tr>
+  <tr><td>Cannot be deleted while enrolled in classes</td><td>“The student is enrolled in classes, so it cannot be deleted”</td></tr>
+  <tr><td>A student can enroll in a class only once</td><td>“The student is already enrolled in this class”</td></tr>
+  <tr><td>A full class cannot take another student</td><td>“The class is full”</td></tr>
+  <tr><td>Enrollment cannot happen after the class ends</td><td>“The class has already ended on the enrollment date”</td></tr>
+  <tr><td>Grade is between 0 and 100 (empty until graded)</td><td>“The grade must be between 0 and 100”</td></tr>
+  <tr><td>An enrollment with a grade cannot be removed</td><td>“The student has a grade in this class, so the enrollment cannot be removed”</td></tr>
+</table>
+
+<div class="callout">
+<strong>Why so many rules block deletion.</strong> Deleting a row that other rows still point at would either fail in
+the database or silently orphan data. Caspian's <span class="mono">[CheckOnDelete]</span> attribute makes the rule
+visible and gives the user a message that says what to remove first. The class is the one deliberate exception to
+“delete nothing that has children”: its sessions are details of the class, so they are deleted with it.
+</div>
+
+<h2 class="pagebreak">5. Day-to-day workflows</h2>
+
+<h3>Set up the institute</h3>
+<ol>
+  <li><strong>Create departments</strong> — <span class="path">/Institute/Department</span>. The tree shows faculties
+      and their departments. Use the <span class="tag">+</span> next to a node to add a sub-department, the pencil to
+      edit it and the trash to delete it. Selecting a node shows that department's instructors and courses on the
+      right, with the counts you need before deleting.</li>
+  <li><strong>Add instructors</strong> — <span class="path">/Institute/Instructor</span>. The department is chosen
+      from a tree lookup, so the hierarchy is visible while you pick. Email and phone are checked; the hire date
+      cannot be in the future.</li>
+  <li><strong>Add courses</strong> — <span class="path">/Institute/Course</span>. The code must read like
+      <span class="mono">CS101</span>; credits are 1 to 6. The grid shows how many instructors are qualified for each
+      course.</li>
+  <li><strong>Qualify instructors</strong> — press the <em>Qualify</em> icon on the course row (or open
+      <span class="path">/Institute/CourseInstructors/{courseId}</span>). The left grid lists instructors who are not
+      qualified yet, the right grid those who are. Select on the left, press the right arrow to qualify; select on the
+      right, press the left arrow to remove.</li>
+</ol>
+
+<h3>Run a term</h3>
+<ol start="5">
+  <li><strong>Create a class</strong> — <span class="path">/Institute/Class</span>. The window has the class on the
+      left and its weekly sessions on the right. A new class starts with today's date, an end date three months
+      later and a capacity of 30. Choose the course first: the instructor list then shows only the instructors
+      qualified for that course. Add sessions in the batch grid (day, start, end, room); the check icon saves a row,
+      the ban icon cancels it. Nothing is written until you save the class, and everything is written in one
+      transaction.</li>
+  <li><strong>Enroll students</strong> — press the <em>Students</em> icon on a class row, or open
+      <span class="path">/Institute/ClassStudents/{classId}</span>. Set the enrollment date in the middle (today for
+      a new enrollment), select students on the left and press the right arrow. The right grid shows who is enrolled.
+      The class's capacity and dates are enforced as you add.</li>
+  <li><strong>Record grades</strong> — <span class="path">/Institute/Grades</span>. Pick a class; the grid lists its
+      enrolled students. Edit a row and type a grade from 0 to 100. Once a grade is saved, the enrollment can no
+      longer be removed.</li>
+  <li><strong>Check the totals</strong> — <span class="path">/Institute/</span> shows the number of departments,
+      instructors, courses, classes, students and enrollments.</li>
+</ol>
+
+<h2>6. Pages and menu</h2>
+<p>Institute is registered as its own subsystem, so it appears in the module switcher as <strong>Institute</strong>.
+Its pages are grouped in the sidebar into four sections — <em>Definitions</em>, <em>Classes</em>,
+<em>System Management</em> and <em>Users and Access</em> — in this order:</p>
+<table>
+  <tr><th style="width:18%">Menu</th><th style="width:34%">Route</th><th>What the page does</th></tr>
+  <tr><td>Departments</td><td class="mono">/Institute/Department</td><td>Department tree; selected department's instructors and courses; add/edit/delete departments.</td></tr>
+  <tr><td>Instructors</td><td class="mono">/Institute/Instructor</td><td>Searchable list; add and edit with a department tree lookup.</td></tr>
+  <tr><td>Courses</td><td class="mono">/Institute/Course</td><td>Course catalogue; qualification count; link to the qualification page.</td></tr>
+  <tr><td>Students</td><td class="mono">/Institute/Student</td><td>Searchable list; add and edit, with an optional major department.</td></tr>
+  <tr><td>Classes</td><td class="mono">/Institute/Class</td><td>Classes grid; the class-and-sessions window; link to the roster.</td></tr>
+  <tr><td>Grades</td><td class="mono">/Institute/Grades</td><td>Class picker and grade entry for enrolled students.</td></tr>
+  <tr><td>Menu Management</td><td class="mono">/Institute/SystemManagement/MenuManagement</td><td>The framework's menu editor for this module.</td></tr>
+  <tr><td>Roles, Users</td><td class="mono">/Institute/UserManagement/…</td><td>The framework's user and role administration, including menu access and role members.</td></tr>
+</table>
+<p>Two pages are reached from a row rather than from the menu: the qualification page
+(<span class="mono">/Institute/CourseInstructors/{courseId}</span>) and the class roster
+(<span class="mono">/Institute/ClassStudents/{classId}</span>).</p>
+
+<h2 class="pagebreak">7. How it is built</h2>
+
+<h3>The module is three projects</h3>
+<table>
+  <tr><th style="width:30%">Project</th><th>Contents</th></tr>
+  <tr><td class="mono">Institute/Institute.Model</td><td>Entities, enums and <span class="mono">Context : CaspianContext</span>, in schema <span class="mono">ins</span>, with its own migrations.</td></tr>
+  <tr><td class="mono">Institute/Institute.Service</td><td>One service per entity, holding the rules in section 4.</td></tr>
+  <tr><td class="mono">Institute/Institute.Web</td><td>Pages, <span class="mono">App.razor</span>, layout and CSS. English, left to right.</td></tr>
+</table>
+<p>Everything is registered in <span class="path">Main/Program.cs</span>: the services are found by scanning the
+Institute service assembly (<span class="mono">InjectServices</span>), the DbContext is added explicitly, and
+<span class="mono">MapCaspianProjectWhen</span> sends <span class="mono">/Institute</span> URLs to
+<span class="mono">Institute.Web.App</span>. The subsystem is declared in
+<span class="path">Caspian.common/SubSystemKind.cs</span> as
+<span class="mono">[SubsystemMetaData("Institute", Schema = "ins")]</span>.</p>
+
+<h3>Model conventions</h3>
+<ul>
+  <li><span class="mono">[Table("…", Schema = "ins")]</span> puts the class in the module's schema and its DbContext
+      finds it without a <span class="mono">DbSet</span>.</li>
+  <li><span class="mono">BaseEntity</span> adds <span class="mono">Id</span>, <span class="mono">UpsertDate</span>
+      and <span class="mono">UpsertUserId</span>. Caspian fills the audit columns when a page saves through its
+      entity search or window; a page with a hand-written form must set them itself (the department page does).</li>
+  <li><span class="mono">[DisplayName]</span> and <span class="mono">[MaxLength]</span> drive labels, grid headers,
+      validation messages and column sizes. A string without <span class="mono">[MaxLength]</span> becomes
+      <span class="mono">nvarchar(50)</span>.</li>
+  <li>Every collection needs <span class="mono">[CheckOnDelete]</span>. The message is what the user sees.</li>
+  <li>Enums start at 1, so 0 means “not chosen” and is rejected on save without a rule. Bitwise enums such as
+      <span class="mono">StudentActivity</span> allow combinations and empty values.</li>
+  <li>Dates are <span class="mono">DateOnly</span>; times are <span class="mono">TimeSpan</span>, which is what
+      Caspian's Timepicker works with.</li>
+</ul>
+
+<h3>Services: the rules run everywhere</h3>
+<p><span class="mono">BaseService&lt;T&gt;</span> holds the data access and the rules. Validation runs on every save
+and delete, whatever the caller is — a form, a grid, a future background job — so a rule can never be bypassed by
+adding a second screen. Non-nullable enums, dates and foreign keys are checked automatically; services only add the
+rest.</p>
+
+<h3>Master-details: class and sessions</h3>
+<p><span class="mono">CourseClassService : MasterDetailsService&lt;CourseClass, ClassSession&gt;</span> validates the
+class and each session through <span class="mono">ClassSessionService</span>, then saves the class and all session
+changes in one transaction. The session rules that need to see the class's other sessions read
+<span class="mono">DetailService.Source</span>, which holds the sessions as they will be after saving — including
+loaded, added and edited rows. That is how the overlap rule works before anything is written. The sessions grid
+sits outside the class's form, in batch mode; its temporary new rows have negative ids so the overlap rule can tell
+them apart.</p>
+
+<h3>Membership pages: qualifications and enrollment</h3>
+<p>Both many-to-many pages use
+<span class="mono">UIServiceFactory.CreateAccessService&lt;TMaster, TLink, TOther&gt;</span> with a
+<span class="mono">MasterId</span>. The left grid lists the “other” rows that are not linked yet, the right grid lists
+the links; the middle form submits the link and the service validates and saves it. Removal is done by the page's own
+handler so that a rule's message can be shown, because the framework's silent remove would swallow it.</p>
+
+<h3>Menus</h3>
+<p>Each page declares its menu id with <span class="mono">[Source(10, "Departments")]</span> and the like. The module's
+menu rows (ids 1–7 and 10–17) are generated into
+<span class="path">.claude/skills/caspian-dev-setup/scripts/seed-menus.sql</span> by
+<span class="path">generate-menus-sql.sh</span>, which also derives the menu groups
+(<em>Definitions</em>, <em>Classes</em>, <em>System Management</em>, <em>Users and Access</em>) from the page folders.</p>
+
+<h3>Database</h3>
+<p>The module has one migration so far, <span class="mono">V1</span>, which creates the eight tables and their indexes
+in schema <span class="mono">ins</span>. <span class="path">migrate.sh</span> applies it after the modules the database
+already has, so a new developer gets Institute with one command.</p>
+
+<h2>8. Extending it</h2>
+<p>The three-file pattern is the whole story. For a new entity — say <em>Semester</em> — you add:</p>
+<ol>
+  <li>a class in <span class="path">Institute.Model</span> with <span class="mono">[Table(..., Schema = "ins")]</span>,
+      its fields with <span class="mono">[DisplayName]</span>, and <span class="mono">[CheckOnDelete]</span> on any
+      collection;</li>
+  <li>a migration (<span class="mono">dotnet ef migrations add V2 --project Institute/Institute.Model …</span>, then
+      run <span class="path">migrate.sh</span>);</li>
+  <li>a service in <span class="path">Institute.Service</span> with the rules, and a page in
+      <span class="path">Institute.Web</span> with an <span class="mono">EntitySearch</span>, a
+      <span class="mono">DataGrid</span> and a <span class="mono">Window</span>.</li>
+</ol>
+<p>Practical notes learned while building this module:</p>
+<ul>
+  <li>Add the collection to the other side of every relationship, or the delete check cannot see it.</li>
+  <li><span class="mono">Required()</span> only checks for null; non-nullable values are already checked.</li>
+  <li><span class="mono">Range</span> needs a non-nullable type; a nullable column needs
+      <span class="mono">Custom</span>, as the grade does.</li>
+  <li>A rule that needs other rows of the same save uses <span class="mono">DetailService.Source</span> (details) or
+      a query through <span class="mono">Context</span> (the rest).</li>
+  <li>When a form's field depends on another field (instructor on course), narrow its list with the control's
+      <span class="mono">ConditionExpression</span> and refresh it when the other field changes; keep the service
+      rule as the guard.</li>
+</ul>
+
+<h2>9. Limits and sensible next steps</h2>
+<p>Institute is a reference application, not a finished product. It deliberately leaves out:</p>
+<ul>
+  <li><strong>Fees and payments</strong> — the repository has a separate PaymentAndReceipt module to build on;</li>
+  <li><strong>Attendance</strong> — sessions exist, but attendance per student per session does not;</li>
+  <li><strong>Conflicts outside a class</strong> — two classes may share a room or an instructor at the same time;
+      only sessions inside one class are checked for overlap;</li>
+  <li><strong>Waitlists, prerequisites, transcripts and GPA calculation</strong> — the GPA is stored, not computed
+      from grades;</li>
+  <li><strong>Semesters and terms</strong> — classes carry dates, not a term.</li>
+</ul>
+<p>Each of these fits the existing patterns: a new table, a service with the rules, and a page. The module is also a
+good template for a customer pilot: it already shows a real business, real rules and the framework's administration
+pages in English.</p>
+
+<h2>10. Where the code lives</h2>
+<table>
+  <tr><th style="width:52%">Path</th><th>What it is</th></tr>
+  <tr><td class="mono">Institute/Institute.Model/*.cs</td><td>The eight entities, the enums and <span class="mono">Context</span></td></tr>
+  <tr><td class="mono">Institute/Institute.Model/Migrations/</td><td>Migration <span class="mono">V1</span> and the model snapshot</td></tr>
+  <tr><td class="mono">Institute/Institute.Service/*Service.cs</td><td>The rules of section 4</td></tr>
+  <tr><td class="mono">Institute/Institute.Web/Pages/BaseDefinitions/</td><td>Departments, instructors, courses, students, qualifications</td></tr>
+  <tr><td class="mono">Institute/Institute.Web/Pages/Classes/</td><td>Classes, roster, grades</td></tr>
+  <tr><td class="mono">Institute/Institute.Web/Pages/Index.razor</td><td>The counts on the home page</td></tr>
+  <tr><td class="mono">Institute/Institute.Web/App.razor</td><td>Module layout, English left-to-right</td></tr>
+  <tr><td class="mono">Main/Program.cs</td><td>Service and DbContext registration, URL mapping</td></tr>
+  <tr><td class="mono">Caspian.common/SubSystemKind.cs</td><td>The module's name and schema</td></tr>
+  <tr><td class="mono">.claude/skills/caspian-dev-setup/scripts/</td><td><span class="mono">migrate.sh</span>, menu generation and <span class="mono">seed-menus.sql</span></td></tr>
+</table>
+
+<footer>Institute module — Caspian. This document describes the code in the repository; when the model changes, update
+sections 3 and 4 with it.</footer>
+
+</body>
+</html>

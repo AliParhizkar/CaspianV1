@@ -1,0 +1,20 @@
+@using System.Linq.Expressions
+@using Caspian.UI
+@using Caspian.Common
+@using Institute.Web
+@using Institute.Model
+@using Institute.Service
+@using Institute.Web.Pages
+@using Caspian.Common.Extension
+@using Microsoft.EntityFrameworkCore
+@using Caspian.Engine.UserManagement
+@using Caspian.Engine.SystemManagement
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components.Authorization
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+
+@* Every page needs a signed-in user. *@
+@attribute [Authorize]

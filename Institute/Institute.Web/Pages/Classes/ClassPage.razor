@@ -1,0 +1,144 @@
+@page "/Institute/Class"
+@namespace Institute.Web.Pages
+@attribute [Source(15, "Classes")]
+@inherits BasePage
+@inject IUIService<CourseClass, ClassSession> Service
+@{
+    base.BuildRenderTree(__builder);
+}
+@*
+    Master-details: a class (master) and its weekly sessions (details) are edited in one window and saved together.
+    The sessions grid is in batch mode: adding, editing and deleting rows only changes the grid. Saving the form sends
+    the class and every session change to CourseClassService, which validates them all and saves them in one transaction.
+*@
+<div class="p-4 pb-0">
+    <h2>Classes</h2>
+    <EntitySearch Service="Service" ColumnsCount="2">
+        <StringTextBox @bind-Value="context.Code" ColSpan="4" SearchType="SearchType.StartWith" />
+        <ComboBox TEntity="Course" TValue="int" @bind-Value="context.CourseId" TextExpression='t => t.Code + " " + t.Title' ColSpan="4" />
+        <ComboBox TEntity="Instructor" TValue="int" @bind-Value="context.InstructorId"
+                  TextExpression='t => t.FirstName + " " + t.LastName' ColSpan="4" />
+    </EntitySearch>
+</div>
+<div class="p-4 pt-1">
+    <DataGrid TEntity="CourseClass" Service="Service" ContentHeight="300" PageSize="10">
+        <Columns>
+            <GridColumn Field="t => t.Code" style="width:100px" />
+            <GridColumn Field='t => t.Course.Code + " " + t.Course.Title' Title="Course" />
+            <GridColumn Field='t => t.Instructor.FirstName + " " + t.Instructor.LastName' Title="Instructor" />
+            <GridColumn Field="t => t.StartDate.ToShortDateString()" Title="Start date" style="width:100px" />
+            <GridColumn Field="t => t.EndDate.ToShortDateString()" Title="End date" style="width:100px" />
+            <GridColumn Field="t => t.Room" style="width:80px" />
+            <GridColumn Field="t => t.Sessions.Count()" Title="Sessions" style="width:80px" />
+            <GridColumn Field="t => t.Enrollments.Count()" Title="Enrolled" style="width:80px" />
+            <GridColumn Field="t => t.Capacity" style="width:80px" />
+            <GridColumn Title="Students" style="width:80px">
+                <Template>
+                    <IconButton Href='@($"/Institute/ClassStudents/{context.Data.Id}")' IconType="IconType.WpfForms" />
+                </Template>
+            </GridColumn>
+            <GridCommandColumns />
+        </Columns>
+    </DataGrid>
+</div>
+<Window Service="Service" Title="Class" Style="width:1100px">
+    <div class="row">
+        <div class="col-md-5">
+            <CaspianForm @ref="classForm" Service="Service">
+                <StringTextBox @bind-Value="context.Code" Style="direction:ltr" ColSpan="8" />
+                <ComboBox TEntity="Course" TValue="int" @bind-Value="context.CourseId" OnChange="OnCourseChanged"
+                          TextExpression='t => t.Code + " " + t.Title' ColSpan="8" />
+                <ComboBox @ref="instructorCombo" TEntity="Instructor" TValue="int" @bind-Value="context.InstructorId"
+                          TextExpression='t => t.FirstName + " " + t.LastName'
+                          ConditionExpression="@InstructorFilter(context.CourseId)" ColSpan="8" />
+                @* The list is narrowed to qualified instructors, so say where a missing instructor is added. *@
+                <div class="col-12 i-hint">Only instructors qualified to teach the selected course are listed. Qualify more on the Courses page.</div>
+                <DatePicker @bind-Value="context.StartDate" PersianCalendar="false" ColSpan="8" />
+                <DatePicker @bind-Value="context.EndDate" PersianCalendar="false" ColSpan="8" />
+                <StringTextBox @bind-Value="context.Room" ColSpan="8" />
+                <NumericTextBox @bind-Value="context.Capacity" ColSpan="8" />
+                <WindowCommandButtons ColSpan="8" />
+            </CaspianForm>
+        </div>
+        @* The details grid stays outside the master's form, as in the Demo and Warehouse pages. *@
+        <div class="col-md-7">
+            <div class="i-section">Weekly sessions</div>
+            <DataGrid TEntity="ClassSession" DetailsService="Service.DetailService" Batch Inline PageSize="7" ContentHeight="250">
+                <Columns Context="row">
+                    <GridColumn Field="t => t.Day.EnumText()" Title="Day">
+                        <EditTemplate>
+                            <DropdownList @bind-Value="row.Data.Day" />
+                        </EditTemplate>
+                    </GridColumn>
+                    @* ShortString shows hh:mm, as the Timepicker does, instead of TimeSpan's hh:mm:ss. *@
+                    <GridColumn Field="t => t.StartTime.ShortString()" Title="Start time" style="width:120px">
+                        <EditTemplate>
+                            <Timepicker @bind-Value="row.Data.StartTime" />
+                        </EditTemplate>
+                    </GridColumn>
+                    <GridColumn Field="t => t.EndTime.ShortString()" Title="End time" style="width:120px">
+                        <EditTemplate>
+                            <Timepicker @bind-Value="row.Data.EndTime" />
+                        </EditTemplate>
+                    </GridColumn>
+                    <GridColumn Field="t => t.Room" Title="Room" style="width:110px">
+                        <EditTemplate>
+                            <StringTextBox @bind-Value="row.Data.Room" />
+                        </EditTemplate>
+                    </GridColumn>
+                    <GridCommandColumns />
+                </Columns>
+            </DataGrid>
+        </div>
+    </div>
+</Window>
+
+@code
+{
+    CaspianForm<CourseClass> classForm;
+    ComboBox<Instructor, int> instructorCombo;
+
+    /// <summary>
+    /// Limits the instructor list to the instructors with a qualification row for the chosen course. Until a course is
+    /// chosen, every instructor is offered. The same rule is in CourseClassService, which still refuses a class saved
+    /// with an unqualified instructor by any other page or code.
+    /// </summary>
+    static Expression<Func<Instructor, bool>> InstructorFilter(int courseId)
+    {
+        return t => courseId == 0 || t.Qualifications.Any(u => u.CourseId == courseId);
+    }
+
+    /// <summary>
+    /// Runs when the course changes. The chosen instructor may not be qualified for the new course, so that pair is
+    /// cleared here with an explanation instead of being refused at save time. The instructor list is refreshed for
+    /// the new course; the ComboBox caches its items, so it has to be told to load them again.
+    /// </summary>
+    async Task OnCourseChanged()
+    {
+        var model = classForm?.Model;
+        if (model != null && model.InstructorId > 0 && model.CourseId > 0)
+        {
+            using var scope = CreateScope();
+            var service = scope.GetService<InstructorCourseService>();
+            if (!await service.GetAll().AnyAsync(t => t.InstructorId == model.InstructorId && t.CourseId == model.CourseId))
+            {
+                model.InstructorId = 0;
+                ShowMessage("The instructor is not qualified to teach the new course, so the instructor was cleared.");
+            }
+        }
+        instructorCombo?.EnableLoading();
+    }
+
+    protected override void OnInitialized()
+    {
+        // Defaults for a new class.
+        Service.OnCreate = t =>
+        {
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            t.StartDate = today;
+            t.EndDate = today.AddMonths(3);
+            t.Capacity = 30;
+        };
+        base.OnInitialized();
+    }
+}

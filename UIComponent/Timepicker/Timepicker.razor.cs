@@ -15,6 +15,8 @@ namespace Caspian.UI
             {
                 var value = (TValue)Convert.ChangeType(time, typeof(TimeSpan));
                 Value = value;
+                // Tell the form, so it validates the field again, as the other inputs do.
+                BindEditContext();
                 if (ValueChanged.HasDelegate)
                     await ValueChanged.InvokeAsync(value);
             }
@@ -66,6 +68,7 @@ namespace Caspian.UI
             if (isValid)
             {
                 Value = value;
+                BindEditContext();
                 if (ValueChanged.HasDelegate)
                     await ValueChanged.InvokeAsync(value);
             }

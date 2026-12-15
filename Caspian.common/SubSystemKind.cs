@@ -36,7 +36,10 @@ namespace Caspian.Common
         Procurement,
 
         [SubsystemMetaData("دریافت و پرداخت", Schema = "par")]
-        PaymentAndReceipt
+        PaymentAndReceipt,
+
+        [SubsystemMetaData("Institute", Schema = "ins")]
+        Institute
     }
 
     public static class SubsystemExtension

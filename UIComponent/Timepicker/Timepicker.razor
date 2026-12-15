@@ -46,7 +46,8 @@ else
                 if (ErrorMessage != null)
                     className += " t-state-error";
             }
-            <div @ref="InputElement" class="t-widget t-timepicker" style="@(Style)">
+            @* error-message holds the text of the red-border error, as in the other inputs. *@
+            <div @ref="InputElement" class="t-widget t-timepicker" style="@(Style)" error-message="@ErrorMessage">
                 <div @attributes="attrs" class="@className">
                     @if (DefaultMode)
                     {

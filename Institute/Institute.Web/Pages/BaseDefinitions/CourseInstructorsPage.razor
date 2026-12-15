@@ -1,0 +1,106 @@
+@page "/Institute/CourseInstructors/{CourseId:int}"
+@namespace Institute.Web.Pages
+@attribute [Source(13, "Course Instructors")]
+@inherits BasePage
+@{
+    base.BuildRenderTree(__builder);
+}
+@*
+    Many-to-many: which instructors are qualified to teach this course. The membership service links three types:
+    the master (Course), the link rows (InstructorCourse) and the members (Instructor). The left grid lists the
+    instructors who are not linked yet; the right grid lists the links.
+*@
+<div class="p-4">
+    <div class="d-flex align-items-center">
+        <a href="/Institute/Course" title="Back to courses"><span class="fa fa-arrow-left i-back"></span></a>
+        <h2 class="m-0 ps-3">Instructors qualified to teach @course?.Code @course?.Title</h2>
+    </div>
+    <div class="i-subtitle ps-5">Select an instructor on the left and press the right arrow to qualify them for the course.</div>
+    <div class="row">
+        <div class="col-md-5">
+            <EntitySearch TEntity="Instructor" Service="Service.OtherService">
+                <StringTextBox @bind-Value="context.LastName" ColSpan="8" />
+            </EntitySearch>
+            <div class="i-section">Other instructors</div>
+            <DataGrid TEntity="Instructor" Service="Service.OtherService" ContentHeight="300">
+                <Columns>
+                    <GridColumn Field='t => t.FirstName + " " + t.LastName' Title="Name" />
+                    <GridColumn Field="t => t.Department.Title" Title="Department" />
+                </Columns>
+            </DataGrid>
+        </div>
+        <div class="col-md-1">
+            @* The form's model is a new InstructorCourse. Submitting it (right arrow) makes the membership service fill
+               in the course and the instructor selected on the left, validate with InstructorCourseService and save. *@
+            <CaspianForm TEntity="InstructorCourse" Service="Service">
+                <div class="i-arrows">
+                    @* IconButton's Title parameter is shown as button text, so these buttons have none. *@
+                    <IconButton IconType="IconType.AngleRight" />
+                    <IconButton type="button" @onclick="RemoveSelectedAsync" IconType="IconType.AngleLeft" />
+                </div>
+            </CaspianForm>
+        </div>
+        <div class="col-md-6">
+            <EntitySearch TEntity="InstructorCourse" Service="Service">
+                <StringTextBox @bind-Value="context.Instructor.LastName" ColSpan="8" />
+            </EntitySearch>
+            <div class="i-section">Qualified instructors</div>
+            <DataGrid TEntity="InstructorCourse" Service="Service" ContentHeight="300">
+                <Columns>
+                    <GridColumn Field='t => t.Instructor.FirstName + " " + t.Instructor.LastName' Title="Name" />
+                    <GridColumn Field="t => t.Instructor.Rank.EnumText()" Title="Rank" />
+                    <GridCommandColumns HideEdit />
+                </Columns>
+            </DataGrid>
+        </div>
+    </div>
+</div>
+
+@code
+{
+    Course course;
+    IMembershipService<Course, InstructorCourse, Instructor> Service;
+
+    [Parameter]
+    public int CourseId { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Service = UIServiceFactory.CreateAccessService<Course, InstructorCourse, Instructor>(ServiceProvider);
+        Service.MasterId = CourseId;
+        base.OnInitialized();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var service = CreateScope().GetService<CourseService>();
+        course = await service.GetAll().SingleOrDefaultAsync(t => t.Id == CourseId);
+        await base.OnInitializedAsync();
+    }
+
+    /// <summary>
+    /// Removes the selected qualification. InstructorCourseService refuses while the instructor teaches a class of the
+    /// course; the message is shown here.
+    /// </summary>
+    async Task RemoveSelectedAsync()
+    {
+        var selected = Service.DataView.GetSelectedData();
+        if (selected == null)
+        {
+            ShowMessage("Please select a qualified instructor.");
+            return;
+        }
+        using var service = CreateScope().GetService<InstructorCourseService>();
+        var old = await service.SingleAsync(selected.Id);
+        var result = await service.ValidateRemoveAsync(old);
+        if (!result.IsValid)
+        {
+            ShowMessage(result.Errors.First().ErrorMessage);
+            return;
+        }
+        service.Remove(old);
+        await service.SaveChangesAsync();
+        await Service.DataView.ReloadAsync();
+        await Service.OtherDataView.ReloadAsync();
+    }
+}

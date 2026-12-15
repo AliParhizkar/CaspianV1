@@ -1,0 +1,51 @@
+@page "/Institute/Instructor"
+@namespace Institute.Web.Pages
+@attribute [Source(11, "Instructors")]
+@inherits BasePage
+@inject IUIService<Instructor> Service
+@{
+    base.BuildRenderTree(__builder);
+}
+@*
+    CRUD page for instructors. One-to-many: each instructor belongs to one department, picked from the department tree
+    with LookupTree.
+*@
+<div class="p-4 pb-0">
+    <h2>Instructors</h2>
+    <EntitySearch Service="Service" ColumnsCount="2">
+        <StringTextBox @bind-Value="context.LastName" ColSpan="4" />
+        <DropdownList @bind-Value="context.Rank" ColSpan="4" />
+        <ComboBox TEntity="Department" TValue="int" @bind-Value="context.DepartmentId" TextExpression="t => t.Title" ColSpan="4" />
+    </EntitySearch>
+</div>
+<div class="p-4 pt-1">
+    <DataGrid TEntity="Instructor" Service="Service" ContentHeight="300" PageSize="10">
+        <Columns>
+            <GridColumn Field='t => t.FirstName + " " + t.LastName' Title="Name" />
+            <GridColumn Field="t => t.Rank.EnumText()" Title="Rank" style="width:150px" />
+            <GridColumn Field="t => t.Department.Title" Title="Department" />
+            <GridColumn Field="t => t.Email" />
+            <GridColumn Field="t => t.HireDate.ToShortDateString()" Title="Hire date" style="width:110px" />
+            <GridColumn Field="t => t.Qualifications.Count()" Title="Courses" style="width:80px" />
+            <GridCommandColumns />
+        </Columns>
+    </DataGrid>
+</div>
+<Window Service="Service" Title="Instructor" Style="width:700px">
+    <CaspianForm Service="Service" ColumnsCount="2">
+        <StringTextBox @bind-Value="context.FirstName" ColSpan="4" TotalSpan="6" />
+        <StringTextBox @bind-Value="context.LastName" ColSpan="4" TotalSpan="6" />
+        <RadioList @bind-Value="context.Gender" ColSpan="4" TotalSpan="6" />
+        <DropdownList @bind-Value="context.Rank" ColSpan="4" TotalSpan="6" />
+        <StringTextBox @bind-Value="context.Email" Style="direction:ltr" ColSpan="4" TotalSpan="6" />
+        <StringTextBox @bind-Value="context.Phone" Style="direction:ltr" ColSpan="4" TotalSpan="6" />
+        <DatePicker @bind-Value="context.HireDate" PersianCalendar="false" ColSpan="4" TotalSpan="6" />
+        <LookupTree @bind-Value="context.DepartmentId" ColSpan="4" TotalSpan="6">
+            <ChildContent Context="search">
+                <TreeView TEntity="Department" TextFunc="t => t.Title" Selectable
+                          FilterFunc="t => !search.HasValue() || t.Title.Contains(search, StringComparison.OrdinalIgnoreCase)" />
+            </ChildContent>
+        </LookupTree>
+        <WindowCommandButtons ColSpan="10" />
+    </CaspianForm>
+</Window>

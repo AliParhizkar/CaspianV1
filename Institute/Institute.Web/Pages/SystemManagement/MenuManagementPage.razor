@@ -1,0 +1,10 @@
+@page "/Institute/SystemManagement/MenuManagement"
+@namespace Institute.Web.Pages
+@attribute [Source(1, "Menu Management")]
+@inherits BasePage
+@{
+    base.BuildRenderTree(__builder);
+}
+<div class="p-3">
+    <MenuManagementComponent Subsystem="SubsystemKind.Institute" />
+</div>

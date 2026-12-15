@@ -1,0 +1,115 @@
+@page "/Institute/ClassStudents/{ClassId:int}"
+@namespace Institute.Web.Pages
+@attribute [Source(16, "Class Students")]
+@inherits BasePage
+@{
+    base.BuildRenderTree(__builder);
+}
+@*
+    Many-to-many with data: students enrolled in this class. Each link row (Enrollment) also holds the enrollment
+    date, picked before pressing the arrow, and the grade, entered later on the Grades page.
+*@
+<div class="p-4">
+    <div class="d-flex align-items-center">
+        <a href="/Institute/Class" title="Back to classes"><span class="fa fa-arrow-left i-back"></span></a>
+        <h2 class="m-0 ps-3">Students of class @courseClass?.Code</h2>
+    </div>
+    @if (courseClass != null)
+    {
+        <div class="i-subtitle ps-5">
+            @courseClass.Course.Code @courseClass.Course.Title, taught by @courseClass.Instructor.FirstName @courseClass.Instructor.LastName,
+            @courseClass.StartDate.ToShortDateString() to @courseClass.EndDate.ToShortDateString(). Capacity: @courseClass.Capacity students.
+        </div>
+    }
+    <div class="row">
+        <div class="col-md-5">
+            <EntitySearch TEntity="Student" Service="Service.OtherService">
+                <StringTextBox @bind-Value="context.LastName" ColSpan="8" />
+                <StringTextBox @bind-Value="context.StudentNumber" ColSpan="8" SearchType="SearchType.StartWith" />
+            </EntitySearch>
+            <div class="i-section">Other students</div>
+            <DataGrid TEntity="Student" Service="Service.OtherService" ContentHeight="300">
+                <Columns>
+                    <GridColumn Field="t => t.StudentNumber" style="width:120px" />
+                    <GridColumn Field='t => t.FirstName + " " + t.LastName' Title="Name" />
+                </Columns>
+            </DataGrid>
+        </div>
+        <div class="col-md-2">
+            <CaspianForm TEntity="Enrollment" Service="Service">
+                <div class="i-arrows">
+                    <div class="w-100">
+                        <label>Enrollment date</label>
+                        <DatePicker @bind-Value="context.EnrollmentDate" PersianCalendar="false" />
+                    </div>
+                    <IconButton IconType="IconType.AngleRight" />
+                    <IconButton type="button" @onclick="RemoveSelectedAsync" IconType="IconType.AngleLeft" />
+                </div>
+            </CaspianForm>
+        </div>
+        <div class="col-md-5">
+            <EntitySearch TEntity="Enrollment" Service="Service">
+                <StringTextBox @bind-Value="context.Student.LastName" ColSpan="8" />
+            </EntitySearch>
+            <div class="i-section">Enrolled students</div>
+            <DataGrid TEntity="Enrollment" Service="Service" ContentHeight="300">
+                <Columns>
+                    <GridColumn Field="t => t.Student.StudentNumber" Title="Student number" style="width:120px" />
+                    <GridColumn Field='t => t.Student.FirstName + " " + t.Student.LastName' Title="Name" />
+                    <GridColumn Field="t => t.EnrollmentDate.ToShortDateString()" Title="Enrolled on" style="width:100px" />
+                    <GridColumn Field="t => t.Grade" style="width:70px" />
+                    <GridCommandColumns HideEdit />
+                </Columns>
+            </DataGrid>
+        </div>
+    </div>
+</div>
+
+@code
+{
+    CourseClass courseClass;
+    IMembershipService<CourseClass, Enrollment, Student> Service;
+
+    [Parameter]
+    public int ClassId { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Service = UIServiceFactory.CreateAccessService<CourseClass, Enrollment, Student>(ServiceProvider);
+        Service.MasterId = ClassId;
+        // The enrollment date starts as today; the user can change it before enrolling.
+        Service.OnCreate = t => t.EnrollmentDate = DateOnly.FromDateTime(DateTime.Today);
+        base.OnInitialized();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var service = CreateScope().GetService<CourseClassService>();
+        courseClass = await service.GetAll().Include(t => t.Course).Include(t => t.Instructor)
+            .SingleOrDefaultAsync(t => t.Id == ClassId);
+        await base.OnInitializedAsync();
+    }
+
+    /// <summary>Removes the selected enrollment. EnrollmentService refuses once the student has a grade.</summary>
+    async Task RemoveSelectedAsync()
+    {
+        var selected = Service.DataView.GetSelectedData();
+        if (selected == null)
+        {
+            ShowMessage("Please select an enrolled student.");
+            return;
+        }
+        using var service = CreateScope().GetService<EnrollmentService>();
+        var old = await service.SingleAsync(selected.Id);
+        var result = await service.ValidateRemoveAsync(old);
+        if (!result.IsValid)
+        {
+            ShowMessage(result.Errors.First().ErrorMessage);
+            return;
+        }
+        service.Remove(old);
+        await service.SaveChangesAsync();
+        await Service.DataView.ReloadAsync();
+        await Service.OtherDataView.ReloadAsync();
+    }
+}

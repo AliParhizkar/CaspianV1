@@ -1,0 +1,21 @@
+@namespace Institute.Web
+@inherits LayoutComponentBase
+@using Caspian.Engine.Shared
+@using System.Reflection
+@* No RightToLeft parameter: the layout is left-to-right and the page language is English. *@
+<MainLayoutComponent PageId="pageId">
+    @Body
+</MainLayoutComponent>
+@code
+{
+    int? pageId;
+
+    protected override void OnParametersSet()
+    {
+        var pageType = (Body.Target as RouteView)?.RouteData.PageType;
+        if (pageType != null && pageType.GetCustomAttribute<SourceAttribute>() == null)
+            throw new CaspianException($"Page '{pageType}' has no [Source] attribute. Every page needs one.");
+        pageId = pageType?.GetCustomAttribute<SourceAttribute>()?.Id;
+        base.OnParametersSet();
+    }
+}

@@ -48,6 +48,7 @@ step Demo/Demo.Model Demo.Model.Context
 step Investment/Investment.Model Investment.Model.Context
 step Marketing/Marketing.Model Marketing.Model.MarketingContext
 step PaymentAndReceipt/PaymentAndReceipt.Model PaymentAndReceipt.Model.Context
+step Institute/Institute.Model Institute.Model.Context
 
 # Procurement (pcm) and Warehouse (wh) reference each other. Procurement 'First' creates pcm.Suppliers,
 # which Warehouse 'First' needs; Procurement 'Second' adds foreign keys to wh.* tables.

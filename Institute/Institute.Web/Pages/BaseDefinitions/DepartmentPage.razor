@@ -1,0 +1,164 @@
+@page "/Institute/Department"
+@namespace Institute.Web.Pages
+@attribute [Source(10, "Departments")]
+@inherits BasePage
+@inject IUIService<Instructor> InstructorService
+@inject IUIService<Course> CourseService
+@{
+    base.BuildRenderTree(__builder);
+}
+@*
+    Tree (self-reference): TreeView reads the departments itself. It finds each node's parent through the foreign key
+    Department.ParentDepartmentId and the children through Department.SubDepartments.
+    One-to-many: clicking a department lists its instructors and courses on the right.
+*@
+<div class="p-4">
+    <h2>Departments</h2>
+    <div class="row">
+        <div class="col-md-5">
+            <div class="row align-items-center pb-2">
+                <div class="col-1 text-center">
+                    <span class="i-tree-icon" title="Add a top-level department" @onclick="async () => await OpenForm(null, false)">
+                        <span class="fa fa-plus"></span>
+                    </span>
+                </div>
+                <div class="col-11">
+                    <StringTextBox @bind-Value="search" BindingType="BindingType.OnInput" placeholder="Search ..."
+                                   OnChange="async () => await tree.ReloadAsync()" />
+                </div>
+            </div>
+            <TreeView @ref="tree" TEntity="Department" style="height:500px" TextFunc='t => t.Code + " - " + t.Title'
+                      FilterFunc="t => !search.HasValue() || t.Title.Contains(search, StringComparison.OrdinalIgnoreCase)"
+                      OnClick="async e => await SelectAsync(e.NodeView)">
+                <AfterNodeTemplate>
+                    <span class="i-tree-icon" title="Add a sub-department" @onclick="async () => await OpenForm(context, false)">
+                        <span class="fa fa-plus"></span>
+                    </span>
+                    <span class="i-tree-icon" title="Edit" @onclick="async () => await OpenForm(context, true)">
+                        <span class="fa fa-pencil"></span>
+                    </span>
+                    <span class="i-tree-icon" title="Delete" @onclick="async () => await DeleteAsync(context)">
+                        <span class="fa fa-trash"></span>
+                    </span>
+                </AfterNodeTemplate>
+            </TreeView>
+        </div>
+        <div class="col-md-7 ps-4">
+            @if (selected == null)
+            {
+                <div class="i-subtitle pt-2">Click a department to see its instructors and courses.</div>
+            }
+            else
+            {
+                <h4>@selected.Title</h4>
+            }
+            <div class="@(selected == null ? "d-none" : "")">
+                <div class="i-section">Instructors</div>
+                <DataGrid TEntity="Instructor" Service="InstructorService" ContentHeight="170" ShowInsertIcon="false"
+                          ConditionExpr="t => t.DepartmentId == selectedId">
+                    <Columns>
+                        <GridColumn Field='t => t.FirstName + " " + t.LastName' Title="Name" />
+                        <GridColumn Field="t => t.Rank.EnumText()" Title="Rank" />
+                        <GridColumn Field="t => t.Email" />
+                    </Columns>
+                </DataGrid>
+                <div class="i-section pt-3">Courses</div>
+                <DataGrid TEntity="Course" Service="CourseService" ContentHeight="170" ShowInsertIcon="false"
+                          ConditionExpr="t => t.DepartmentId == selectedId">
+                    <Columns>
+                        <GridColumn Field="t => t.Code" style="width:90px" />
+                        <GridColumn Field="t => t.Title" />
+                        <GridColumn Field="t => t.Credits" style="width:80px" />
+                    </Columns>
+                </DataGrid>
+            </div>
+        </div>
+    </div>
+</div>
+
+<Window @bind-Status="status" Title="Department" Style="width:450px;">
+    <CaspianForm Model="department" TEntity="Department" OnValidSubmit="SaveAsync">
+        <StringTextBox @bind-Value="context.Code" ColSpan="9" />
+        <StringTextBox @bind-Value="context.Title" ColSpan="9" />
+        <StringTextBox Value="@parentTitle" Title="Parent department" Disabled ColSpan="9" />
+        <WindowCommandButtons ColSpan="9" />
+    </CaspianForm>
+</Window>
+
+@code
+{
+    string search;
+    WindowStatus status;
+    Department department;
+    Department selected;
+    int selectedId;
+    string parentTitle;
+    TreeView<Department> tree;
+
+    async Task SelectAsync(NodeView node)
+    {
+        selectedId = Convert.ToInt32(node.Value);
+        using var service = CreateScope().GetService<DepartmentService>();
+        selected = await service.SingleAsync(selectedId);
+        await InstructorService.DataView.ReloadAsync();
+        await CourseService.DataView.ReloadAsync();
+    }
+
+    /// <summary>Opens the form: to edit the clicked department, or to add a child of it (a top-level one when node is null).</summary>
+    async Task OpenForm(NodeView node, bool edit)
+    {
+        using var service = CreateScope().GetService<DepartmentService>();
+        if (edit)
+        {
+            department = await service.SingleAsync(Convert.ToInt32(node.Value));
+            parentTitle = department.ParentDepartmentId.HasValue
+                ? (await service.SingleAsync(department.ParentDepartmentId.Value)).Title : "(none)";
+        }
+        else
+        {
+            department = new Department { ParentDepartmentId = node == null ? null : Convert.ToInt32(node.Value) };
+            parentTitle = node == null ? "(none)" : (await service.SingleAsync(department.ParentDepartmentId.Value)).Title;
+        }
+        // This page saves through its own form, not through IUIService, so it fills BaseEntity's audit columns itself
+        // (IUIService does that for the other pages). The form validates them: both are required.
+        department.UpsertDate = DateTime.Now;
+        department.UpsertUserId = UserId;
+        status = WindowStatus.Open;
+    }
+
+    /// <summary>Called after the form passed DepartmentService's rules.</summary>
+    async Task<bool> SaveAsync()
+    {
+        using var service = CreateScope().GetService<DepartmentService>();
+        if (department.Id == 0)
+            await service.AddAsync(department);
+        else
+            await service.UpdateAsync(department);
+        await service.SaveChangesAsync();
+        tree.UpsertInTree(department);
+        status = WindowStatus.Close;
+        StateHasChanged();
+        return true;
+    }
+
+    async Task DeleteAsync(NodeView node)
+    {
+        using var service = CreateScope().GetService<DepartmentService>();
+        var old = await service.SingleAsync(Convert.ToInt32(node.Value));
+        // Runs the [CheckOnDelete] checks: sub-departments, instructors, courses and students.
+        var result = await service.ValidateRemoveAsync(old);
+        if (!result.IsValid)
+        {
+            ShowMessage(result.Errors.First().ErrorMessage);
+            return;
+        }
+        if (await Confirm($"Delete the department \"{old.Title}\"?"))
+        {
+            service.Remove(old);
+            await service.SaveChangesAsync();
+            tree.RemoveFromTree(old);
+            if (selected?.Id == old.Id)
+                selected = null;
+        }
+    }
+}

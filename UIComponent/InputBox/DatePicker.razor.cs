@@ -33,6 +33,8 @@ namespace Caspian.UI
                     Value = (TValue)Convert.ChangeType(dateOnly, type);
                 }
                 SetDateString(date);
+                // Tell the form, so it validates the field again, as the other inputs do.
+                BindEditContext();
                 if (ValueChanged.HasDelegate)
                     await ValueChanged.InvokeAsync(Value);
                 Status = WindowStatus.Close;
@@ -59,6 +61,7 @@ namespace Caspian.UI
                 }
                 if (DefaultMode)
                     text = strValue;
+                BindEditContext();
                 await ValueChanged.InvokeAsync(Value);
             }
         }

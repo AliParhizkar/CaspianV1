@@ -75,7 +75,8 @@ bash .claude/skills/caspian-dev-setup/scripts/migrate.sh
 
 The script uses `dotnet ef ... --no-build`, so build first (step 2). It's safe to re-run.
 
-The database ends up with one schema per module: `cmn` (Engine), `acc`, `demo`, `ivm`, `mrk`, `par`, `pcm` and `wh`.
+The database ends up with one schema per module: `cmn` (Engine), `acc`, `demo`, `ins` (Institute), `ivm`, `mrk`,
+`par`, `pcm` and `wh`.
 
 ## 4. Menus and sample data
 
@@ -112,6 +113,18 @@ only (see `Demo:GuestUser` in `Main/appsettings.Development.json`). Applications
 
 The grid icon at the top of the sidebar switches between modules. Start with **Demo**. Each Demo page shows one
 feature, and its tabs show the page's Razor code, service and model.
+
+Then look at **Institute** (under **Education**), a small application where the features work together:
+
+| Relationship | Where to see it |
+|---|---|
+| One-to-many lookups, with deletes blocked while children exist | Instructors and courses each belong to a department (`InstructorPage`, `CoursePage`) |
+| Tree (self-reference) | Departments and sub-departments in a `TreeView`, and a `LookupTree` on the instructor form (`DepartmentPage`) |
+| Master-details, saved together | A class and its weekly sessions in one window (`ClassPage`, `CourseClassService : MasterDetailsService`) |
+| Many-to-many with data | Students enrolled in a class with a date and grade (`ClassStudentsPage`, `GradesPage`); instructors qualified to teach courses (`CourseInstructorsPage`) |
+
+Its services also show rules that span entities, such as "the instructor must be qualified to teach the course" and
+"the class is full".
 
 ## 6. How a Caspian application is organized
 

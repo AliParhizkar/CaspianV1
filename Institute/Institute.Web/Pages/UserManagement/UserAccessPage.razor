@@ -1,0 +1,12 @@
+@page "/Institute/UserManagement/UserAccess/{UserId:int}"
+@namespace Institute.Web.Pages
+@attribute [Source(4, "User Menu Access")]
+<div class="p-3">
+    <UserAccessComponent SelectedUserId="UserId" SubSystem="SubsystemKind.Institute" />
+</div>
+
+@code
+{
+    [Parameter]
+    public int UserId { get; set; }
+}

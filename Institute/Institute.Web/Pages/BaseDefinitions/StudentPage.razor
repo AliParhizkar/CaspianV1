@@ -1,0 +1,73 @@
+@page "/Institute/Student"
+@namespace Institute.Web.Pages
+@attribute [Source(14, "Students")]
+@inherits BasePage
+@inject IUIService<Student> Service
+@{
+    base.BuildRenderTree(__builder);
+}
+@*
+    A complete CRUD page. IUIService<Student> connects the parts:
+    - EntitySearch filters the grid by the fields it contains (read);
+    - DataGrid pages through the students; its add icon and edit button open the Window (insert, update),
+      and its delete button asks for confirmation, then runs StudentService's delete rules (delete);
+    - CaspianForm validates with StudentService's rules and saves through it.
+    The major is an optional one-to-many link to a department.
+*@
+<div class="p-4 pb-0">
+    <h2>Students</h2>
+    <EntitySearch Service="Service" ColumnsCount="2">
+        <StringTextBox @bind-Value="context.StudentNumber" ColSpan="4" />
+        <StringTextBox @bind-Value="context.LastName" ColSpan="4" />
+        <DropdownList @bind-Value="context.Level" ColSpan="4" />
+        <ComboBox TEntity="Department" TValue="int?" @bind-Value="context.MajorDepartmentId" TextExpression="t => t.Title" ColSpan="4" />
+    </EntitySearch>
+</div>
+<div class="p-4 pt-1">
+    <DataGrid TEntity="Student" Service="Service" ContentHeight="300" PageSize="10">
+        <Columns>
+            <GridColumn Field="t => t.StudentNumber" style="width:120px" />
+            <GridColumn Field="@(t => t.FirstName + " " + t.LastName)" Title="Name" />
+            <GridColumn Field="t => t.Level.EnumText()" Title="Level" style="width:100px" />
+            <GridColumn Field="t => t.MajorDepartment.Title" Title="Major" />
+            <GridColumn Field="t => t.BirthDate.ToShortDateString()" Title="Birth date" style="width:110px" />
+            <GridColumn Field="t => t.Gpa" style="width:70px" />
+            <GridColumn Field="t => t.Enrollments.Count()" Title="Classes" style="width:80px" />
+            <GridColumn Field="t => t.HasScholarship" style="width:120px" />
+            <GridCommandColumns />
+        </Columns>
+    </DataGrid>
+</div>
+<Window Service="Service" Title="Student" Style="width:780px">
+    <CaspianForm Service="Service" ColumnsCount="2">
+        <div class="col-md-8 row pb-3">
+            <StringTextBox @bind-Value="context.StudentNumber" Style="direction:ltr" ColSpan="8" />
+            <StringTextBox @bind-Value="context.FirstName" ColSpan="8" />
+            <StringTextBox @bind-Value="context.LastName" ColSpan="8" />
+            <RadioList @bind-Value="context.Gender" ColSpan="8" />
+            <DatePicker @bind-Value="context.BirthDate" PersianCalendar="false" ColSpan="8" />
+            <StringTextBox @bind-Value="context.Email" Style="direction:ltr" ColSpan="8" />
+        </div>
+        <div class="col-md-4 row pb-3 justify-content-center">
+            <Fileupload OnChange="e => SetPhoto(e, context)" MaxAllowedSize="200_000" Accept="image/*">
+                <PictureBox Data="context.Photo" style="width:170px;height:200px" />
+            </Fileupload>
+        </div>
+        <ComboBox TEntity="Department" TValue="int?" @bind-Value="context.MajorDepartmentId" TextExpression="t => t.Title"
+                  ColSpan="4" TotalSpan="6" />
+        <DropdownList @bind-Value="context.Level" ColSpan="4" TotalSpan="6" />
+        <NumericTextBox @bind-Value="context.Gpa" ColSpan="4" TotalSpan="6" />
+        <CheckBox @bind-Value="context.HasScholarship" ColSpan="4" TotalSpan="6" />
+        <MultiSelectBox @bind-Value="context.Activities" ColSpan="10" />
+        <StringTextBox @bind-Value="context.Notes" MultiLine Rows="3" ColSpan="10" />
+        <WindowCommandButtons ColSpan="10" />
+    </CaspianForm>
+</Window>
+
+@code
+{
+    async Task SetPhoto(InputFileChangeEventArgs e, Student student)
+    {
+        student.Photo = await e.File.GetByteArrayAsync();
+    }
+}

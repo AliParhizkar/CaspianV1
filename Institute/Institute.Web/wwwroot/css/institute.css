@@ -1,0 +1,70 @@
+/* Styles for the Institute module's pages. */
+
+.i-tree-icon {
+    cursor: pointer;
+    vertical-align: middle;
+    padding: 0 3px;
+}
+
+    .i-tree-icon .fa {
+        font-size: 16px !important;
+    }
+
+    .i-tree-icon .fa-plus {
+        color: #0dcaf0 !important;
+    }
+
+    .i-tree-icon .fa-trash {
+        color: #dc3545 !important;
+    }
+
+.i-back {
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.i-subtitle {
+    color: #6c757d;
+    padding-bottom: 12px;
+}
+
+.i-section {
+    font-weight: bold;
+    text-align: center;
+    padding: 6px 0;
+    border-bottom: 1px solid #dee2e6;
+    margin-bottom: 8px;
+}
+
+/* Small grey note under a field, such as the instructor hint in the class form. */
+.i-hint {
+    color: #6c757d;
+    font-size: 12px;
+    margin: -4px 0 8px 0;
+}
+
+.i-arrows {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: 12px;
+}
+
+.i-card {
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 16px;
+}
+
+    .i-card .i-count {
+        font-size: 28px;
+        font-weight: bold;
+    }
+
+    .i-card a {
+        text-decoration: none;
+    }

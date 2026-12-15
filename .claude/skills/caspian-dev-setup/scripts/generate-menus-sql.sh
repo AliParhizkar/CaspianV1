@@ -14,7 +14,7 @@ trap 'rm -rf "$tmp"' EXIT
 # Web project : SubsystemKind name : SubsystemKind value (see Caspian.common/SubSystemKind.cs)
 projects="Demo/Demo.Web:Demo:2 Marketing/Marketing.Web:Marketing:3 warehouse/Warehouse.Web:Warehouse:4
 Accounting/Accounting.Web:Accounting:5 Investment/Investment.Web:Investment:6 Procurement/Procurement.Web:Procurement:7
-PaymentAndReceipt/PaymentAndReceipt.Web:PaymentAndReceipt:8"
+PaymentAndReceipt/PaymentAndReceipt.Web:PaymentAndReceipt:8 Institute/Institute.Web:Institute:9"
 
 # Menu groups (cmn.MenuCategories). Columns, separated by ";": SubsystemKind values; folder regex; page class regex; group title;
 # Font Awesome 4.7 icon (title and icon must be unique per subsystem); group order. The first matching line wins.
@@ -40,6 +40,10 @@ cat > "$tmp/rules" <<'EOF'
 3,4,5,6,7,8;/(WarehouseFlows|DocumentsFlows)$;.;عملیات;fa-exchange;2
 3,4,5,6,7,8;/SystemManagement$;.;مدیریت سیستم;fa-cogs;3
 3,4,5,6,7,8;/UserManagement$;.;کاربران و دسترسی ها;fa-users;4
+9;/BaseDefinitions$;.;Definitions;fa-database;1
+9;/Classes$;.;Classes;fa-calendar;2
+9;/SystemManagement$;.;System Management;fa-cogs;3
+9;/UserManagement$;.;Users and Access;fa-users;4
 EOF
 
 # 1. One line per page: subsystem, kind, source id, title, master page, routes (|-separated), folder, class.

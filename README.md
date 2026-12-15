@@ -15,6 +15,7 @@ The repository also contains business modules built with the framework, so you c
 | `UIComponent` | Blazor components: `DataGrid`, `EntitySearch`, `Window`, `CaspianForm`, `ComboBox`, `Lookup`, `TreeView`, `DatePicker`, `Fileupload`, ... |
 | `Engine` | Shared services and admin pages: users, roles, menus, error log, plus a report designer, a rule engine, a workflow engine and dynamic forms |
 | `Demo` | English sample module. Each page demonstrates one feature and shows its own Razor, service and model code in tabs |
+| `Institute` | English sample application: departments, instructors, courses, classes, students and enrollments, showing lookups, a tree, master-details and many-to-many pages working together |
 | `Accounting`, `Marketing`, `Warehouse`, `Procurement`, `Investment`, `PaymentAndReceipt` | Business modules (Persian, right-to-left) |
 | `Report` | Blazor WebAssembly client of the report designer |
 | `Main` | The web app that hosts every module |

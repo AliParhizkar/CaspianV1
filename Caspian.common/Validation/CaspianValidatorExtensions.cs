@@ -207,24 +207,31 @@ namespace Caspian.Common
                     value = default(TProperty);
                 if ((value == null) && func?.Invoke((TModel)context.InstanceToValidate) != false)
                 {
-                    DisplayNameAttribute attr = null;
-                    var path = context.PropertyPath;
-                    if (context.IsChildContext)
-                    {
-                        /// For 1 to 1 relationship we should remove master path from property path
-                        var parentPropertyName = context.PropertyChain.BuildPropertyPath("") + '.';
-                        if (path.StartsWith(parentPropertyName)) 
-                            path = path.Substring(parentPropertyName.Length);
-                    }
-                    var index = path.IndexOf(']');
-                    if (index >= 0)
-                        path = path.Substring(index + 2);
-                    attr = typeof(TModel).GetMyProperty(path).GetCustomAttribute<DisplayNameAttribute>();
-                    var name = context.Localize(attr == null ? context.DisplayName : attr.DisplayName);
                     // Don't assign to message: every validation run shares it, so the first run's text and language would stick.
-                    context.AddFailure(message == null ? context.Localize("Please specify the {0}", name) : context.Localize(message));
+                    context.AddFailure(message == null ? context.Localize("Please specify the {0}", context.GetDisplayName())
+                        : context.Localize(message));
                 }
             });
+        }
+
+        /// <summary>
+        /// The translated label of the property being validated: its [DisplayName], or FluentValidation's name for it.
+        /// </summary>
+        static string GetDisplayName<TModel>(this ValidationContext<TModel> context)
+        {
+            var path = context.PropertyPath;
+            if (context.IsChildContext)
+            {
+                /// For 1 to 1 relationship we should remove master path from property path
+                var parentPropertyName = context.PropertyChain.BuildPropertyPath("") + '.';
+                if (path.StartsWith(parentPropertyName))
+                    path = path.Substring(parentPropertyName.Length);
+            }
+            var index = path.IndexOf(']');
+            if (index >= 0)
+                path = path.Substring(index + 2);
+            var attr = typeof(TModel).GetMyProperty(path)?.GetCustomAttribute<DisplayNameAttribute>();
+            return context.Localize(attr == null ? context.DisplayName : attr.DisplayName);
         }
 
         public static IRuleBuilderOptionsConditions<TModel, TProperty> Range<TModel, TProperty>(this IRuleBuilder<TModel, TProperty> ruleBuilder, TProperty min, TProperty max, string message = null) where TProperty : IComparable
@@ -235,7 +242,7 @@ namespace Caspian.Common
                 {
                     // A caller's message uses {0} for min and {1} for max.
                     if (message == null)
-                        context.AddFailure(context.Localize("The value of {0} should be between {1} and {2}", context.Localize(context.DisplayName), min, max));
+                        context.AddFailure(context.Localize("The value of {0} should be between {1} and {2}", context.GetDisplayName(), min, max));
                     else
                         context.AddFailure(context.Localize(message, min, max));
                 }

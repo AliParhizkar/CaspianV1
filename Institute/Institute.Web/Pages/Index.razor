@@ -1,0 +1,46 @@
+@page "/Institute/"
+@namespace Institute.Web.Pages
+@attribute [Source(7, "Institute Home")]
+@inherits BasePage
+@{
+    base.BuildRenderTree(__builder);
+}
+<div class="p-4">
+    <h2>Institute</h2>
+    <div class="i-subtitle">Departments, instructors, courses, classes and the students enrolled in them.</div>
+    <div class="row">
+        @foreach (var card in cards)
+        {
+            <div class="col-md-2">
+                <div class="i-card">
+                    <a href="@card.Url">
+                        <div class="i-count">@card.Count</div>
+                        <div>@card.Title</div>
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code
+{
+    record Card(string Title, int Count, string Url);
+
+    IList<Card> cards = new List<Card>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var scope = CreateScope();
+        cards = new List<Card>
+        {
+            new("Departments", await scope.GetService<DepartmentService>().GetAll().CountAsync(), "/Institute/Department"),
+            new("Instructors", await scope.GetService<InstructorService>().GetAll().CountAsync(), "/Institute/Instructor"),
+            new("Courses", await scope.GetService<CourseService>().GetAll().CountAsync(), "/Institute/Course"),
+            new("Classes", await scope.GetService<CourseClassService>().GetAll().CountAsync(), "/Institute/Class"),
+            new("Students", await scope.GetService<StudentService>().GetAll().CountAsync(), "/Institute/Student"),
+            new("Enrollments", await scope.GetService<EnrollmentService>().GetAll().CountAsync(), "/Institute/Grades")
+        };
+        await base.OnInitializedAsync();
+    }
+}

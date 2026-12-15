@@ -231,6 +231,12 @@
   <data name="Payment and receipt" xml:space="preserve">
     <value>دریافت و پرداخت</value>
   </data>
+  <data name="Education" xml:space="preserve">
+    <value>آموزش</value>
+  </data>
+  <data name="Institute" xml:space="preserve">
+    <value>موسسه آموزشی</value>
+  </data>
   <data name="Title" xml:space="preserve">
     <value>عنوان</value>
   </data>
