@@ -26,6 +26,8 @@ namespace Caspian.Engine.Service
         {
             if (userId == 1)
             {
+                var qqq = new MenuService(ServiceProvider).GetAll().ToList();
+
                 return await new MenuService(ServiceProvider).GetAll().Where(t => t.ShowOnMenu)
                     .Select(t => t.Id).ToListAsync();
             }
