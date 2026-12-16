@@ -28,6 +28,12 @@ namespace Caspian.UI
         [Parameter]
         public bool ShowTitle { get; set; }
 
+        [Parameter]
+        public Func<TValue, bool> FilterFunc { get; set; }
+
+        [Parameter]
+        public Func<TValue, bool> DisableFunc { get; set; }
+
         public object GetValue()
         {
             return Value;
@@ -52,11 +58,15 @@ namespace Caspian.UI
                     dic = new Dictionary<TValue, string>();
                     foreach (FieldInfo fi in type.GetFields().Where(t => !t.IsSpecialName).OrderBy(t => t.GetValue(null)))
                     {
-                        var da = fi.GetCustomAttribute<DisplayAttribute>();
-                        if (da != null)
-                            dic.Add((TValue)fi.GetValue(null), da.Name);
-                        else
-                            dic.Add((TValue)fi.GetValue(null), fi.Name);
+                        var value = (TValue)fi.GetValue(null);
+                        if (FilterFunc == null || FilterFunc(value))
+                        {
+                            var da = fi.GetCustomAttribute<DisplayAttribute>();
+                            if (da != null)
+                                dic.Add(value, da.Name);
+                            else
+                                dic.Add(value, fi.Name);
+                        }
                     }
                 }
             }

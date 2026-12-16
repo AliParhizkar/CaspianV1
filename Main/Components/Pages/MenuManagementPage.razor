@@ -1,0 +1,29 @@
+﻿@page "/MenuManagement"
+@using Caspian.Engine.SystemManagement
+@inherits BasePage
+@{
+    base.BuildRenderTree(__builder);
+}
+<div class="row p-3">
+    <div class="col-md-1 c-controls">
+        <label>Subsysntem</label>
+    </div>
+    <div class="col-md-11">
+        <RadioList @bind-Value="subsystemKind" FilterFunc="t => t > SubsystemKind.Engine" />
+    </div>
+</div>
+
+@if (subsystemKind.HasValue && subsystemKind != SubsystemKind.Main)
+{
+    <MenuManagementComponent @key="subsystemKind" Subsystem="subsystemKind.Value" />
+}
+else
+{
+<div class="text-center pt-5">
+    <h3>Please select a subsystem to menu management</h3>
+</div>
+}
+@code
+{
+    SubsystemKind? subsystemKind;
+}

@@ -98,6 +98,11 @@
 		<!-- Third-party typings (e.g. monaco-editor) must not be compiled as part of this project's TypeScript -->
 		<TypeScriptCompile Remove="wwwroot\node_modules\**" />
 		<Content Remove="wwwroot\Report\ReportGenerator.ts" />
+		<None Remove="Main.csproj.Backup %281%29.tmp" />
+		<None Remove="Main.csproj.Backup %282%29.tmp" />
+		<None Remove="Main.csproj.Backup %283%29.tmp" />
+		<None Remove="Main.csproj.Backup %284%29.tmp" />
+		<None Remove="Main.csproj.Backup.tmp" />
 		<DotNetPublishFiles Include="@(_CustomFiles)">
 			<DestinationRelativePath>Help/%(RecursiveDir)%(Filename)%(Extension)</DestinationRelativePath>
 		</DotNetPublishFiles>

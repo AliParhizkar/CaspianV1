@@ -942,6 +942,7 @@ input[type=time]{
 }
 .c-time-minutes svg{
     position:absolute;
+    left:0;
 }
 .c-tick-inner {
     font-size: 17px;

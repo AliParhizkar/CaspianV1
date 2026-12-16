@@ -44,13 +44,16 @@
 <Window Service="Service" Title="Class" Style="width:1100px">
     <div class="row">
         <div class="col-md-5">
-            <CaspianForm @ref="classForm" Service="Service">
+            <CaspianForm Service="Service">
+                @{ 
+                    var courseId = context.Id;
+                }
                 <StringTextBox @bind-Value="context.Code" Style="direction:ltr" ColSpan="8" />
                 <ComboBox TEntity="Course" TValue="int" @bind-Value="context.CourseId" OnChange="OnCourseChanged"
                           TextExpression='t => t.Code + " " + t.Title' ColSpan="8" />
                 <ComboBox @ref="instructorCombo" TEntity="Instructor" TValue="int" @bind-Value="context.InstructorId"
                           TextExpression='t => t.FirstName + " " + t.LastName'
-                          ConditionExpression="@InstructorFilter(context.CourseId)" ColSpan="8" />
+                          ConditionExpression="t => courseId == 0 || t.Qualifications.Any(u => u.CourseId == courseId)" ColSpan="8" />
                 @* The list is narrowed to qualified instructors, so say where a missing instructor is added. *@
                 <div class="col-12 i-hint">Only instructors qualified to teach the selected course are listed. Qualify more on the Courses page.</div>
                 <DatePicker @bind-Value="context.StartDate" PersianCalendar="false" ColSpan="8" />
@@ -95,18 +98,7 @@
 
 @code
 {
-    CaspianForm<CourseClass> classForm;
     ComboBox<Instructor, int> instructorCombo;
-
-    /// <summary>
-    /// Limits the instructor list to the instructors with a qualification row for the chosen course. Until a course is
-    /// chosen, every instructor is offered. The same rule is in CourseClassService, which still refuses a class saved
-    /// with an unqualified instructor by any other page or code.
-    /// </summary>
-    static Expression<Func<Instructor, bool>> InstructorFilter(int courseId)
-    {
-        return t => courseId == 0 || t.Qualifications.Any(u => u.CourseId == courseId);
-    }
 
     /// <summary>
     /// Runs when the course changes. The chosen instructor may not be qualified for the new course, so that pair is
@@ -115,7 +107,7 @@
     /// </summary>
     async Task OnCourseChanged()
     {
-        var model = classForm?.Model;
+        var model = Service.UpsertData;
         if (model != null && model.InstructorId > 0 && model.CourseId > 0)
         {
             using var scope = CreateScope();
