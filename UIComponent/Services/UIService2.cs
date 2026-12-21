@@ -30,7 +30,7 @@ namespace Caspian.UI
             typeof(TMaster).GetPrimaryKey().SetValue(UpsertData, masterId);
             await BatchService.ReloadForUpdate(masterId);
             await Batch2Service.ReloadForUpdate(masterId);
-            await (this as IInternalUIService<TMaster>).FetchAsync();
+            await (this as IInternalUIService<TMaster>).FetchAsync(masterId);
         }
 
         protected override IBaseService<TMaster> CreateService(IServiceScope scope)

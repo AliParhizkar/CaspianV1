@@ -284,7 +284,7 @@ namespace Investment.Model.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("PasswordHash")
-                        .HasMaxLength(50)
+                        .HasMaxLength(250)
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("PhoneNumber")

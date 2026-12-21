@@ -32,7 +32,7 @@ namespace Caspian.Engine.Model
         [DisplayName("Email")]
         public override string Email { get; set; }
 
-        [DisplayName("شماره همراه")]
+        [DisplayName("Mobile")]
         public string MobileNumber { get; set; }
 
         [CheckOnDelete("The user is member of role and can not be removed")]

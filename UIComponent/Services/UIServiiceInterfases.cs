@@ -70,7 +70,7 @@ namespace Caspian.UI
         /// Its fetch UpsertData from database by using MasterId as primary key
         /// </summary>
         /// <returns></returns>
-        Task FetchAsync();
+        Task<TEntity> FetchAsync(int? id);
         void StateHasChanged();
 
         void CaspianValidationValidatorInitializer(CaspianValidationValidator<TEntity> validator);
@@ -90,6 +90,8 @@ namespace Caspian.UI
 
         IServiceProvider ServiceProvider { get; }
 
-        Task<bool> UpdateAsync(TEntity entity);
+        Task<TEntity> ReloadForUpdate(int id);
+
+        Task<bool> UpdateAsync();
     }
 }

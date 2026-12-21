@@ -149,7 +149,7 @@ namespace Caspian.UI
         {
             if (Service != null)
             {
-                await (Service as IInternalUIService<TEntity>).FetchAsync();
+                await (Service as IInternalUIService<TEntity>).FetchAsync(null);
                 EditContext = new EditContext(Service.UpsertData);
             }
             await base.OnInitializedAsync();

@@ -52,7 +52,7 @@ namespace Caspian.UI
         where TMaster : class
         where TDetail : class
     {
-        Task ReloadForUpdate(int masterId);
+        
 
         IBatchService<TDetail> DetailService { get; }
     }

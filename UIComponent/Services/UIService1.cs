@@ -25,11 +25,11 @@ namespace Caspian.UI
         /// This method reload data for update
         /// </summary>
         /// <param name="masterId">The id of "TMaster"</param>
-        public async Task ReloadForUpdate(int masterId)
+        public new async Task ReloadForUpdate(int masterId)
         {
             typeof(TMaster).GetPrimaryKey().SetValue(UpsertData, masterId);
             await BatchService.ReloadForUpdate(masterId);
-            await (this as IInternalUIService<TMaster>).FetchAsync();
+            await base.ReloadForUpdate(masterId);
         }
 
         protected override IBaseService<TMaster> CreateService(IServiceScope scope)

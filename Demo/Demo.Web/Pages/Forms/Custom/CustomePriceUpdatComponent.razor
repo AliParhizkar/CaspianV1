@@ -98,11 +98,10 @@
     {
         if (e.Code == "Enter" || e.Code == "NumpadEnter")
         {
-            using var service = CreateScope().GetService<ProductService>();
-            var old = await service.SingleAsync(productId);
+            var old = await Service.ReloadForUpdate(productId);
             old.Price = price ?? old.Price;
             old.TakeoutPrice = takeoutPrice ?? old.TakeoutPrice;
-            if (await Service.UpdateAsync(old))
+            if (await Service.UpdateAsync())
             {
                 if (price.HasValue)
                     await takeoutPriceControls[Service.DataView.SelectedRowIndex.Value].FocusAsync();

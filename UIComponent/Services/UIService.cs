@@ -98,6 +98,8 @@ namespace Caspian.UI
                 await Window.Close();
         }
 
+        public async Task<TEntity> ReloadForUpdate(int id) => await FetchAsync(id);
+
         #region Methods for override on subclass 
 
         /// <summary>
@@ -475,17 +477,16 @@ namespace Caspian.UI
             }
         }
 
-        public async Task<bool> UpdateAsync(TEntity entity)
+        public async Task<bool> UpdateAsync()
         {
             var pKey = typeof(TEntity).GetPrimaryKey();
-            var id = Convert.ToInt32(pKey.GetValue(entity));
             using var service = CreateScope().GetService<IBaseService<TEntity>>();
-            var old = await service.SingleOrDefaultAsync(id);
+            var old = await service.SingleOrDefaultAsync(CrudId.Value);
             if (old == null)
-                await jSRuntime.InvokeVoidAsync("caspian.common.showMessage", $"Item with id {id} has removed");
+                await jSRuntime.InvokeVoidAsync("caspian.common.showMessage", $"Item with id {CrudId.Value} has removed");
             else
             {
-                old.CopySimpleProperty(entity);
+                old.CopySimpleProperty(UpsertData);
                 var result = await service.ValidateAsync(old);
                 if (result.IsValid)
                 {
@@ -495,29 +496,31 @@ namespace Caspian.UI
                     return true;
                 }
                 else
-                    await jSRuntime.InvokeVoidAsync("caspian.common.showMessage", result.Errors.First());
+                    await jSRuntime.InvokeVoidAsync("caspian.common.showMessage", result.Errors.First().ErrorMessage);
             }
             return false;
         }
 
-        public async Task FetchAsync()
+        public async Task<TEntity> FetchAsync(int? id)
         {
-            if (CrudId > 0)
+            var tempId = id ?? CrudId ?? 0;
+            if (tempId > 0)
             {
                 using var service = CreateScope().GetService<IBaseService<TEntity>>();
                 if (service == null)
                     throw new CaspianException($"Service of type IBaseService<{typeof(TEntity)} not 'Implemented' and 'Injected'");
-                var old = await service.SingleOrDefaultAsync(CrudId.Value);
+                var old = await service.SingleOrDefaultAsync(tempId);
                 var pKey = typeof(TEntity).GetPrimaryKey();
                 if (old != null)
                 {
                     UpsertData.CopyEntity(old);
                     if (pKey.PropertyType == typeof(int))
-                        pKey.SetValue(UpsertData, CrudId);
+                        pKey.SetValue(UpsertData, tempId);
                     else
-                        pKey.SetValue(UpsertData, Convert.ChangeType(CrudId.Value, pKey.PropertyType));
+                        pKey.SetValue(UpsertData, Convert.ChangeType(tempId, pKey.PropertyType));
                 }
             }
+            return UpsertData;
         }
 
         public void StateHasChanged()
