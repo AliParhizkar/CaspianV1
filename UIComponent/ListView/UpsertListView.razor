@@ -1,0 +1,76 @@
+﻿@namespace Caspian.UI
+@typeparam TEntity where TEntity : class
+@inherits UpsertDataView<TEntity>
+
+@if (insertedEntity?.UpsertMode != null && Inline && UpsertType == UpsertType.Inline)
+{
+    <div class="c-listview-insert">
+        @if (selectedEntity == null)
+        {
+            <CaspianContainer ColumnsCount="0" @ref="insertContainer">
+                <CascadingValue Value="InsertContext">
+                    <CaspianValidationValidator TModel="TEntity" ValidatorType="serviceType" DetailsService="DetailsService" />
+                    <CascadingValue Value="insertedEntity" Name="RowData">
+                        @Fields(insertedEntity)
+                    </CascadingValue>
+                </CascadingValue>
+            </CaspianContainer>
+        }
+        else
+        {
+            <CaspianContainer ColumnsCount="0" Disabled>
+                <CascadingValue Value="insertedEntity" Name="RowData">
+                    @ChildContent(insertedEntity)
+                </CascadingValue>
+            </CaspianContainer>
+        }
+    </div>
+}
+
+@if (RowData != null)
+{
+    var isUpdateing = false;
+    if (selectedEntity != null)
+    {
+        var pKey = typeof(TEntity).GetPrimaryKey();
+        if (pKey.GetValue(selectedEntity).Equals(pKey.GetValue(RowData.Data)))
+            isUpdateing = true;
+    }
+    <CascadingValue Value="RowData" Name="RowData">
+        @if (isUpdateing)
+        {
+            <CascadingValue Value="EditContext">
+                <CaspianValidationValidator TModel="TEntity" @ref="validator" ValidatorType="serviceType" />
+                <CaspianContainer ColumnsCount="0" @ref="updateContainer">
+                    @ChildContent(RowData)
+                </CaspianContainer>
+            </CascadingValue>
+        }
+        else
+        {
+            @ChildContent(RowData)
+        }
+    </CascadingValue>
+}
+
+
+@code
+{
+    [Parameter]
+    public RowData<TEntity> RowData { get; set; }
+
+    [Parameter]
+    public RenderFragment<RowData<TEntity>> ChildContent { get; set; }
+
+    [Parameter]
+    public bool Inline { get; set; }
+
+    [Parameter]
+    public UpsertType UpsertType { get; set; }
+
+    [Parameter]
+    public IBatchService<TEntity> DetailsService { get; set; }
+
+    [Parameter]
+    public RenderFragment<RowData<TEntity>> Fields { get; set; }
+}

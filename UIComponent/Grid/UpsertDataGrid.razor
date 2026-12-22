@@ -1,0 +1,73 @@
+﻿@namespace Caspian.UI
+@typeparam TEntity where TEntity : class
+@inherits UpsertDataView<TEntity>
+@if (Inline && !AutoHide)
+{
+    <table @attributes="tableAttrs" class="c-grid-insert">
+        <tbody>
+            <tr>
+                @if (selectedEntity == null)
+                {
+                    <CaspianContainer ColumnsCount="0" @ref="insertContainer">
+                        <CascadingValue Value="InsertContext">
+                            <CaspianValidationValidator TModel="TEntity" ValidatorType="serviceType" DetailsService="DetailsService" />
+                            <CascadingValue Value="insertedEntity" Name="RowData">
+                                @Columns(insertedEntity)
+                            </CascadingValue>
+                        </CascadingValue>
+                    </CaspianContainer>
+                }
+                else
+                {
+
+                    <CaspianContainer ColumnsCount="0" Disabled>
+                        <CascadingValue Value="insertedEntity" Name="RowData">
+                            @Columns(insertedEntity)
+                        </CascadingValue>
+                    </CaspianContainer>
+                }
+            </tr>
+        </tbody>
+    </table>
+}
+@if (RowData != null && selectedEntity != null)
+{
+    var pKey = typeof(TEntity).GetPrimaryKey();
+    var isUpdateing = pKey.GetValue(selectedEntity).Equals(pKey.GetValue(RowData));
+    <CascadingValue Name="RowData" Value="RowData">
+        @if (isUpdateing)
+        {
+            <CascadingValue Value="EditContext">
+                <CaspianValidationValidator TModel="TEntity" @ref="validator" DetailsService="DetailsService" ValidatorType="serviceType" />
+                <CaspianContainer ColumnsCount="0" @ref="updateContainer">
+                    @Columns(RowData)
+                </CaspianContainer>
+            </CascadingValue>
+        }
+        else
+        {
+            @Columns(RowData)
+        }
+    </CascadingValue>
+}
+
+
+@code
+{
+    IDictionary<string, object> tableAttrs;
+
+    [Parameter]
+    public IBatchService<TEntity> DetailsService { get; set; }
+
+    [Parameter]
+    public RenderFragment<RowData<TEntity>> Columns { get; set; }
+
+    [Parameter]
+    public bool Inline { get; set; }
+
+    [Parameter]
+    public bool AutoHide { get; set; }
+
+    [Parameter]
+    public RowData<TEntity> RowData { get; set; }
+}
