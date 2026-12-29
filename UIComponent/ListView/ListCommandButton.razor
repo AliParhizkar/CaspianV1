@@ -11,10 +11,10 @@
             var className = disabled ? "c-icon-disabled" : "";
             <span class="c-dataview-button">
                 <span class="c-check @(className)">
-                    <span @onclick="@(async () => await DataView.ValidateAndUpsert(RowData.UpsertMode.Value))" class="t-icon fa fa fa-check"></span>
+                    <span @onclick="@(async () => await Editor.ValidateAndUpsert(RowData.UpsertMode.Value))" class="t-icon fa fa fa-check"></span>
                 </span>
                 <span class="c-bar @(className)">
-                    <span @onclick="@(async () => await DataView.CancelUpsert(RowData.UpsertMode.Value))" class="t-icon fa fa fa-ban"></span>
+                    <span @onclick="@(async () => await Editor.CancelUpsert(RowData.UpsertMode.Value))" class="t-icon fa fa fa-ban"></span>
                 </span>
             </span>
         }

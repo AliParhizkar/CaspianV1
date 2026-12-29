@@ -21,14 +21,18 @@ namespace Caspian.UI
             if (!DisableInsertIcon)
             {
                 var entity = Activator.CreateInstance<TEntity>();
-                if (DataView.OnOpen.HasDelegate)
-                    await DataView.OnOpen.InvokeAsync(entity);
-                if (DataView.Inline && OnInsertButtonClicked.HasDelegate)
-                    await OnInsertButtonClicked.InvokeAsync(entity);
+                if(DataView.Editor != null)
+                {
+                    if (DataView.Editor.OnOpen.HasDelegate)
+                        await DataView.Editor.OnOpen.InvokeAsync(entity);
+                    if (DataView.Inline && OnInsertButtonClicked.HasDelegate)
+                        await OnInsertButtonClicked.InvokeAsync(entity);
+                }
                 if (DataView is ListView<TEntity> listView && listView.UpsertType != UpsertType.Inline)
                     await listView.OpenPopupWindow();
-                if (DataView.OnInternalUpsert.HasDelegate)
-                    await DataView.OnInternalUpsert.InvokeAsync(entity);
+                if (DataView.Editor != null && DataView.Editor.OnInternalUpsert.HasDelegate)
+                    await DataView.Editor.OnInternalUpsert.InvokeAsync(entity);
+                await DataView.OnInternalUpsert.InvokeAsync(entity);
             }
         }
     }

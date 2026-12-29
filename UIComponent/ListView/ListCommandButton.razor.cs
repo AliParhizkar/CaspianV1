@@ -20,14 +20,6 @@ namespace Caspian.UI
         [CascadingParameter]
         public CaspianContainer Container { get; set; }
 
-        protected override async Task OpenForm()
-        {
-            if (DataView != null)
-            {
-                await base.OpenForm();
-            }
-        }
-
         protected override void OnParametersSet()
         {
             disabled = Container?.Disabled == true;

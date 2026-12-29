@@ -26,7 +26,7 @@ namespace Marketing.Web.OrderComponents
 
         async Task CallbackForChange()
         {
-            var data = OrderService.DetailService.DataView.GetBatchEntities().ToList();
+            var data = OrderService.DetailService.DataView.Editor.GetBatchEntities().ToList();
             await OnChange.InvokeAsync(data);
         }
 

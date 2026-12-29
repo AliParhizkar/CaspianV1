@@ -1,6 +1,6 @@
 ﻿@namespace Caspian.UI
 @typeparam TEntity where TEntity : class
-@inherits UpsertDataView<TEntity>
+@inherits DataEditor<TEntity>
 
 @if (insertedEntity?.UpsertMode != null && Inline && UpsertType == UpsertType.Inline)
 {

@@ -264,6 +264,7 @@ namespace caspian {
             caspian.common.setListHeaderPadding(list);
             const mutationObserver = new MutationObserver(t => {
                 if (t.length > 0) {
+                    debugger;
                     let ctr = (t[t.length - 1].target as HTMLElement).closest('.c-widget.c-data-view') as HTMLElement;
                     caspian.common.setListHeaderPadding(ctr);
                 }

@@ -132,7 +132,7 @@ namespace Caspian.UI
             typeof(TMaster).GetDetailsProperty(typeof(TDetail)).SetValue(Master, null);
             if (DataView != null)
             {
-                DataView.CancelInternalUpdate();
+                DataView.Editor.CancelInternalUpdate();
                 DataView.ClearDataView();
             }
         }
@@ -171,7 +171,7 @@ namespace Caspian.UI
         {
             TypeWindow = window;
             DataView.Batch = true;
-            DataView.OnInternalUpsert = EventCallback.Factory.Create<TDetail>(this, async detail =>
+            DataView.Editor.OnInternalUpsert = EventCallback.Factory.Create<TDetail>(this, async detail =>
             {
                 if (MasterId > 0)
                 {
@@ -200,9 +200,9 @@ namespace Caspian.UI
                 {
                     var id = Convert.ToInt32(typeof(TDetail).GetPrimaryKey().GetValue(detail));
                     if (id == 0)
-                        await DataView.InsertAsync(detail);
+                        await DataView.Editor.InsertAsync(detail);
                     else
-                        await DataView.UpdateAsync(detail);
+                        await DataView.Editor.UpdateAsync(detail);
                     DataView.ChangeState();
                     TypeWindow.Close();
                     TypeWindow.ChangeState();

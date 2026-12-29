@@ -87,7 +87,7 @@
         var grid = Service.DetailService.DataView;
         if (old == null)
         {
-            await grid.InsertAsync(new OrderDetail()
+            await grid.Editor.InsertAsync(new OrderDetail()
             {
                 Quantity = 1,
                 Price = product.Price,
@@ -98,7 +98,7 @@
         else
         {
             old.Quantity = old.Quantity + 1;
-            await grid.UpdateAsync(old);
+            await grid.Editor.UpdateAsync(old);
         }
         await grid.ScrollIntoViewSelectedRow();
         CalculateOrderParameters();
@@ -111,11 +111,11 @@
         if (newValue < 0)
             ShowMessage("The quantity cannot be negative.");
         else if (newValue == 0)
-            await Service.DetailService.DataView.RemoveAsync(orderDetail);
+            await Service.DetailService.DataView.Editor.RemoveAsync(orderDetail);
         else
         {
             orderDetail.Quantity = newValue;
-            await Service.DetailService.DataView.UpdateAsync(orderDetail);
+            await Service.DetailService.DataView.Editor.UpdateAsync(orderDetail);
         }
         CalculateOrderParameters();
     }
@@ -139,7 +139,7 @@
     void CalculateOrderParameters()
     {
         var order = Service.UpsertData;
-        order.TotalAmount = Service.DetailService.DataView.GetBatchEntities().Sum(t => t.Quantity * t.Price);
+        order.TotalAmount = Service.DetailService.DataView.Editor.GetBatchEntities().Sum(t => t.Quantity * t.Price);
     }
 
 
@@ -147,7 +147,7 @@
     async Task IncQuantity(OrderDetail detail)
     {
         detail.Quantity++;
-        await Service.DetailService.DataView.UpdateAsync(detail);
+        await Service.DetailService.DataView.Editor.UpdateAsync(detail);
         CalculateOrderParameters();
     }
 
@@ -155,9 +155,9 @@
     {
         detail.Quantity--;
         if (detail.Quantity == 0)
-            await Service.DetailService.DataView.RemoveAsync(detail);
+            await Service.DetailService.DataView.Editor.RemoveAsync(detail);
         else
-            await Service.DetailService.DataView.UpdateAsync(detail);
+            await Service.DetailService.DataView.Editor.UpdateAsync(detail);
         CalculateOrderParameters();
     }
 }

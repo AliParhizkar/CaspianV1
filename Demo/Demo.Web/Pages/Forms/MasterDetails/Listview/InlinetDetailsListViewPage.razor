@@ -176,7 +176,7 @@
     void CalCulateOrderParameters()
     {
         var order = Service.UpsertData;
-        order.TotalAmount = Service.DetailService.DataView.GetBatchEntities().Sum(t => t.Quantity * t.Price);
+        order.TotalAmount = Service.DetailService.DataView.Editor.GetBatchEntities().Sum(t => t.Quantity * t.Price);
     }
 
     void HideDescription()
@@ -224,7 +224,7 @@
     async Task UpsertOnEnter(KeyboardEventArgs e, UpsertMode mode)
     {
         if (e.Code == "Enter" || e.Code == "NumpadEnter")
-            await Service.DetailService.DataView.ValidateAndUpsert(mode);
+            await Service.DetailService.DataView.Editor.ValidateAndUpsert(mode);
     }
 
     [CascadingParameter]

@@ -314,7 +314,6 @@ namespace Caspian.UI
                     DataView.InternalConditionExpr = Expression.Equal(expr, Expression.Constant(masterId));
                 }
             }
-
             DataView.OnInternalUpsert = EventCallback.Factory.Create<TEntity>(this, InitializeOnUpsert);
 
             DataView.OnInternalDelete = EventCallback.Factory.Create<TEntity>(this, async entity =>
@@ -338,6 +337,7 @@ namespace Caspian.UI
                 else
                     await jSRuntime.InvokeVoidAsync("caspian.common.showMessage", result.Errors[0].ErrorMessage);
             });
+
             if (OnDataViewInitialize != null)
                 OnDataViewInitialize.Invoke();
         }

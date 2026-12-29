@@ -89,30 +89,30 @@
     {
         if (address.Id == 0)
         {
-            address.IsDefault = !Service.DataView.GetBatchEntities().Any();
+            address.IsDefault = !Service.DataView.Editor.GetBatchEntities().Any();
         }
     }
 
     async Task<bool> OnAddressInserted(CustomerAddress address)
     {
-        if (!address.IsDefault || !Service.Detail2Service.DataView.GetBatchEntities().Any(t => t.IsDefault))
+        if (!address.IsDefault || !Service.Detail2Service.DataView.Editor.GetBatchEntities().Any(t => t.IsDefault))
             return true;
         switch (ConfigService.Config.DefaultAddressManagement)
         {
             case DefaultAddressManagement.User:
                 return true;
             case DefaultAddressManagement.System:
-                var defaultAddress = Service.Detail2Service.DataView.GetBatchEntities().Single(t => t.IsDefault);
+                var defaultAddress = Service.Detail2Service.DataView.Editor.GetBatchEntities().Single(t => t.IsDefault);
                 defaultAddress.IsDefault = false;
-                await Service.Detail2Service.DataView.UpdateAsync(defaultAddress);
+                await Service.Detail2Service.DataView.Editor.UpdateAsync(defaultAddress);
                 Page.ShowMessage("آدرس جاری بعنوان آدرس پیشفرض انتخاب شد.");
                 return true;
             case DefaultAddressManagement.Confirm:
                 if (await Page.Confirm("آیا می خواهید آدرس جاری بعنوان آدرس پیشفرض انتخاب شود"))
                 {
-                    defaultAddress = Service.Detail2Service.DataView.GetBatchEntities().Single(t => t.IsDefault);
+                    defaultAddress = Service.Detail2Service.DataView.Editor.GetBatchEntities().Single(t => t.IsDefault);
                     defaultAddress.IsDefault = false;
-                    await Service.Detail2Service.DataView.UpdateAsync(defaultAddress);
+                    await Service.Detail2Service.DataView.Editor.UpdateAsync(defaultAddress);
                     return true;
                 }
                 break;

@@ -281,14 +281,14 @@
             if (detail?.Material.SubunitId != null)
                 await txtSubunit.FocusAsync();
             else
-                await Service.DetailService.DataView.ValidateAndUpsert(mode);
+                await Service.DetailService.DataView.Editor.ValidateAndUpsert(mode);
         }
     }
 
     async Task SubUnitChanged(KeyboardEventArgs e, ReceiptDetail detail, UpsertMode mode)
     {
         if (e.Key == "Enter" || e.Key == "NumpadEnter")
-            await Service.DetailService.DataView.ValidateAndUpsert(mode);
+            await Service.DetailService.DataView.Editor.ValidateAndUpsert(mode);
     }
 
     async Task UpdateMaterialReceipt(ReceiptDetail detail)

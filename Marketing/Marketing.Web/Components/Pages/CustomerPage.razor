@@ -51,9 +51,9 @@
     async Task<bool> ConfirmForAddress(IServiceProvider provider, Customer customer)
     {
         var dataView = CustomerAddressGroupsService.Detail2Service.DataView ?? CustomerAddressService.DetailService.DataView;
-        if (!dataView.GetBatchEntities().Any())
+        if (!dataView.Editor.GetBatchEntities().Any())
             return await Confirm("برای مشتری آدرس تعریف نشده است آیا با ثبت موافقید؟");
-        if (!dataView.GetBatchEntities().Any(t => t.IsDefault))
+        if (!dataView.Editor.GetBatchEntities().Any(t => t.IsDefault))
             return await Confirm("هیچکدام از آدرس ها بعنوان آدرس پیش فرض تعیین نشده اند آیا با ثبت موافقید؟");
         return true;
     }

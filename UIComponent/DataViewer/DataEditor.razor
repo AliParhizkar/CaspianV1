@@ -1,0 +1,62 @@
+﻿@namespace Caspian.UI
+@typeparam TEntity where TEntity : class
+<CascadingValue Value="this" Name="Editor">
+    @if (DataView is DataGrid<TEntity> grid && grid.ColumnsData == null)
+    {
+        grid.InitializeColumnsData();
+        @Columns(null)
+    }
+    else
+    {
+        if (RowData == null)
+        {
+            if (Inline && !AutoHide)
+            {
+                <table @attributes="tableAttrs" class="c-grid-insert">
+                    <tbody>
+                        <tr>
+                            @if (selectedEntity == null)
+                            {
+                                <CaspianContainer ColumnsCount="0" @ref="insertContainer">
+                                    <CascadingValue Value="InsertContext">
+                                        <CaspianValidationValidator @ref="validator" TModel="TEntity" ValidatorType="serviceType" DetailsService="DetailsService" />
+                                        <CascadingValue Value="insertedEntity" Name="RowData">
+                                            @Columns(insertedEntity)
+                                        </CascadingValue>
+                                    </CascadingValue>
+                                </CaspianContainer>
+                            }
+                            else
+                            {
+                                <CaspianContainer ColumnsCount="0" Disabled>
+                                    <CascadingValue Value="insertedEntity" Name="RowData">
+                                        @Columns(insertedEntity)
+                                    </CascadingValue>
+                                </CaspianContainer>
+                            }
+                            <td>
+                                <span @onclick="Test">@(validator?.EditContext == InsertContext)</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            }
+        }
+        else
+        {
+            @Columns(RowData)
+        }
+    }
+</CascadingValue>
+
+@code
+{
+    async Task Test()
+    {
+        var qqq = validator.EditContext == InsertContext;
+        await ValidateAndUpsert(UpsertMode.Insert);
+    }
+
+    [Parameter]
+    public IBatchService<TEntity> DetailsService { get; set; }
+}

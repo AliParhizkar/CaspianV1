@@ -19,20 +19,20 @@ namespace Marketing.Web.OrderComponents
 
         async Task ChangeDescription(WindowStatus status)
         {
-            await OrderService.DetailService.DataView.UpdateAsync(selectedOrderDetail);
+            await OrderService.DetailService.DataView.Editor.UpdateAsync(selectedOrderDetail);
             descriptStatus = status; 
             selectedOrderDetail = null;
         }
 
         async Task ToppingChanged(decimal sum)
         {
-            var toppings = OrderService.DetailService.DataView.GetBatchEntities();
+            var toppings = OrderService.DetailService.DataView.Editor.GetBatchEntities();
             var old = toppings.Single(t => t.Id == selectedDetailId.Value);
             old.ToppingAmount = sum;
             /// Initialize Topping To Validate
-            old.OrderDetailToppings = toppingService.DetailService.DataView.GetBatchEntities().ToList();
-            await OrderService.DetailService.DataView.UpdateAsync(old);
-            var data = OrderService.DetailService.DataView.GetBatchEntities();
+            old.OrderDetailToppings = toppingService.DetailService.DataView.Editor.GetBatchEntities().ToList();
+            await OrderService.DetailService.DataView.Editor.UpdateAsync(old);
+            var data = OrderService.DetailService.DataView.Editor.GetBatchEntities();
             await OnChange.InvokeAsync(data);
         }
 
@@ -46,7 +46,7 @@ namespace Marketing.Web.OrderComponents
             if (value >= 0)
             {
                 var grid = OrderService.DetailService.DataView;
-                var old = grid.GetBatchEntities().SingleOrDefault(t => t.Id == orderDetail.Id);
+                var old = grid.Editor.GetBatchEntities().SingleOrDefault(t => t.Id == orderDetail.Id);
                 if (value == 0)
                 {
                     /// Count of toppings that inserted for order-detail
@@ -67,12 +67,12 @@ namespace Marketing.Web.OrderComponents
                     if (toppingsCount > 0)
                         Page.ShowMessage("محصول دارای تاپینگ می باشد لطفا ابتدا تاپینگ های محصول را حذف کنید.");
                     else
-                        await grid.RemoveAsync(old);
+                        await grid.Editor.RemoveAsync(old);
                 }
                 else
                 {
                     old.Quantity = value;
-                    await grid.UpdateAsync(old);
+                    await grid.Editor.UpdateAsync(old);
                 }
                 await OnChange.InvokeAsync();
             }
@@ -125,7 +125,7 @@ namespace Marketing.Web.OrderComponents
         public async Task AddToOrder(Product product)
         {
             var grid = OrderService.DetailService.DataView;
-            var old = grid.GetBatchEntities().SingleOrDefault(t => t.ProductId == product.Id && (t.OrderDetailToppings?.Count ?? 0) == 0);
+            var old = grid.Editor.GetBatchEntities().SingleOrDefault(t => t.ProductId == product.Id && (t.OrderDetailToppings?.Count ?? 0) == 0);
            
             if (old == null)
             {
@@ -136,12 +136,12 @@ namespace Marketing.Web.OrderComponents
                     Quantity = 1,
                 };
                 UpdatePriceAndDiscount(detail);
-                await grid.InsertAsync(detail);
+                await grid.Editor.InsertAsync(detail);
             }
             else
             {
                 old.Quantity++;
-                await grid.UpdateAsync(old);
+                await grid.Editor.UpdateAsync(old);
             }
             await OnChange.InvokeAsync();
             await grid.ScrollIntoViewSelectedRow();
@@ -151,7 +151,7 @@ namespace Marketing.Web.OrderComponents
         {
             if (OrderService.DetailService.DataView != null)
             {
-                foreach (var detail in OrderService.DetailService.DataView.GetBatchEntities())
+                foreach (var detail in OrderService.DetailService.DataView.Editor.GetBatchEntities())
                     UpdatePriceAndDiscount(detail);
             }
             base.OnParametersSet();

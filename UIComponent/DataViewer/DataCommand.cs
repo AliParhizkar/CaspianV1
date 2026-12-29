@@ -30,8 +30,11 @@ namespace Caspian.UI
         [Parameter]
         public string Style { get; set; }
 
+        [CascadingParameter(Name = "Editor")]
+        public DataEditor<TEntity> Editor { get; set; }
+
         [CascadingParameter(Name = "DataView")]
-        public DataView<TEntity> DataView { get; set; }
+        internal DataView<TEntity> DataView { get; set; } 
 
         protected override void OnParametersSet()
         {
@@ -61,12 +64,18 @@ namespace Caspian.UI
         {
             if (!DisableEditButton)
             {
-                if (DataView.OnInternalUpsert.HasDelegate)
-                    await DataView.OnInternalUpsert.InvokeAsync(RowData.Data);
-                if (DataView.OnOpen.HasDelegate)
-                    await DataView.OnOpen.InvokeAsync(RowData.Data);
-                if (DataView.Inline)
-                    DataView.SetSelectedEntity(RowData.Data);
+                if (Editor != null && Editor.OnInternalUpsert.HasDelegate)
+                    await Editor.OnInternalUpsert.InvokeAsync(RowData.Data);
+                if (Editor != null && Editor.OnOpen.HasDelegate)
+                    await Editor.OnOpen.InvokeAsync(RowData.Data);
+                if (Editor  == null)
+                    await DataView.OnInternalUpsert.InvokeAsync(RowData.Data); 
+                //if (DataView.OnCancel)
+                if (Editor?.Inline == true)
+                {
+                    throw new NotImplementedException();
+                    //DataView.SetSelectedEntity(RowData.Data);
+                }
             }
         }
 
@@ -75,12 +84,18 @@ namespace Caspian.UI
             if (!DisableDeleteButton)
             {
                 var shouldDeleted = true;
-                if (DataView.OnDelete != null)
-                    shouldDeleted = await DataView.OnDelete(RowData.Data);
-                if (shouldDeleted && DataView.OnInternalDelete.HasDelegate)
+                if (Editor != null)
+                {
+                    if (Editor?.OnDelete != null)
+                        shouldDeleted = await Editor.OnDelete(RowData.Data);
+                    if (shouldDeleted && Editor.OnInternalDelete.HasDelegate)
+                        await Editor.OnInternalDelete.InvokeAsync(RowData.Data);
+                    if (shouldDeleted && Editor.Batch)
+                        await Editor.RemoveAsync(RowData.Data);
+                }
+
+                if (DataView.OnInternalDelete.HasDelegate)
                     await DataView.OnInternalDelete.InvokeAsync(RowData.Data);
-                if (shouldDeleted && DataView.Batch)
-                    await DataView.RemoveAsync(RowData.Data);
             }
         }
     }

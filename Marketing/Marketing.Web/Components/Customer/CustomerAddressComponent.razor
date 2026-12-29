@@ -72,7 +72,7 @@
     void SetDefaultAddress(CustomerAddress address)
     {
         if (address.Id == 0)
-            address.IsDefault = !Service.DetailService.DataView.GetBatchEntities().Any(t => t.IsDefault);
+            address.IsDefault = !Service.DetailService.DataView.Editor.GetBatchEntities().Any(t => t.IsDefault);
     }
 
     async Task FormSubmit(CancelableEvent<CustomerAddress> e)
@@ -81,13 +81,13 @@
         DefaultAddressManagement addressManagement = ConfigService.Config.DefaultAddressManagement;
         if (address.IsDefault && addressManagement > DefaultAddressManagement.User)
         {
-            var old = Service.DetailService.DataView.GetBatchEntities().SingleOrDefault(t => t.IsDefault);
+            var old = Service.DetailService.DataView.Editor.GetBatchEntities().SingleOrDefault(t => t.IsDefault);
             if (old != null)
             {
                 if (addressManagement == DefaultAddressManagement.System)
                 {
                     old.IsDefault = false;
-                    await Service.DetailService.DataView.UpdateAsync(old);
+                    await Service.DetailService.DataView.Editor.UpdateAsync(old);
                     if (addressManagement == DefaultAddressManagement.System)
                         Page.ShowMessage("آدرس جاری بعنوان آدرس پیشفرض انتخاب شد.");
                 }
@@ -96,7 +96,7 @@
                     if (await Page.Confirm("آیا می خواهید این آدرس بعنوان آدرس پیشفرض انتخاب شود؟"))
                     {
                         old.IsDefault = false;
-                        await Service.DetailService.DataView.UpdateAsync(old);
+                        await Service.DetailService.DataView.Editor.UpdateAsync(old);
                     }
                     else
                         e.Cancel = true;

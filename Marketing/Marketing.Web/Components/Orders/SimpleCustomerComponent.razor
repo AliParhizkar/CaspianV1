@@ -30,10 +30,10 @@ else
         ///base on config DataView of a service is null
         var dataView = CustomerAddressService.DetailService.DataView ?? CustomerAddressGroupsService.Detail2Service.DataView;
         /// If Customer has address
-        if (dataView.GetBatchEntities().Any())
+        if (dataView.Editor.GetBatchEntities().Any())
         {
             /// If customer has default address
-            if (dataView.GetBatchEntities().Any(t => t.IsDefault))
+            if (dataView.Editor.GetBatchEntities().Any(t => t.IsDefault))
                 return true;
             /// If customer hasnt any default address confirm from user
             return await Page.Confirm("هیچ آدرسی بعنوان آدرس پیشفرض انتخاب نشده است آیا با ثبت موافقید؟");

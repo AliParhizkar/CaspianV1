@@ -124,66 +124,69 @@
                             <CheckBox @bind-Value="editablePrice" Title="Editable Price" />
                         </div>
                         <DataGrid DetailsService="Service.DetailService" TEntity="OrderDetail" ContentHeight="250" Inline OnChanged="CalCulateOrderParameters" Batch>
-                            <Columns Context="con">
-                                <GridColumn Field="t => t.Product.Discount" DataField />
-                                <GridColumn Field="t => t.Product.Title + '(' + t.Product.Code + ')'" Title="Product">
-                                    <EditTemplate>
-                                        <Lookup TEntity="Product" TValue="int" @bind-Value="con.Data.ProductId" HideIcon OpenOnFocus
-                                                HideHeader AutoHide TextExpression="t => t.Title" OnChange="async () => await SetPrice(con.Data)">
-                                            <ProductLookupWindow />
-                                        </Lookup>
-                                    </EditTemplate>
-                                </GridColumn>
-                                <GridColumn Field="t => t.Price + t.Discount" style="width:100px" Title="Price">
-                                    <Template>
-                                        @if (editablePrice)
-                                        {
-                                            if (con.UpsertMode == null)
+                            <DataEditor TEntity="OrderDetail" Inline OnChanged="CalCulateOrderParameters" Batch DetailsService="Service.DetailService">
+                                <Columns Context="con">
+                                    <GridColumn Field="t => t.Product.Discount" DataField />
+                                    <GridColumn Field="t => t.Product.Title + '(' + t.Product.Code + ')'" Title="Product">
+                                        <EditTemplate>
+                                            <Lookup TEntity="Product" TValue="int" @bind-Value="con.Data.ProductId" HideIcon OpenOnFocus
+                                                    HideHeader AutoHide TextExpression="t => t.Title" OnChange="async () => await SetPrice(con.Data)">
+                                                <ProductLookupWindow />
+                                            </Lookup>
+                                        </EditTemplate>
+                                    </GridColumn>
+                                    <GridColumn Field="t => t.Price + t.Discount" style="width:100px" Title="Price">
+                                        <Template>
+                                            @if (editablePrice)
                                             {
+                                                if (con.UpsertMode == null)
+                                                {
+                                                    <div class="d-price">@(con.Data.Price.DigitGrouping())</div>
+                                                }
+                                                else
+                                                {
+                                                    <NumericTextBox @bind-Value="con.Data.Price" />
+                                                }
+                                            }
+                                            else
+                                            {
+                                                if (con.Data.Discount > 0)
+                                                {
+                                                    <div class="d-price d-discount">@(con.Data.Discount + con.Data.Price)</div>
+                                                }
                                                 <div class="d-price">@(con.Data.Price.DigitGrouping())</div>
                                             }
-                                            else
+                                        </Template>
+                                    </GridColumn>
+                                    <GridColumn Field="t => t.Quantity" style="width:100px">
+                                        <EditTemplate>
+                                            <NumericTextBox @ref="txtQuantity" @bind-Value="con.Data.Quantity"
+                                                            @onkeyup="@(async e => await UpsertOnEnter(e, con.UpsertMode.Value))" />
+                                        </EditTemplate>
+                                    </GridColumn>
+                                    <GridColumn Field="t => t.Descript" Title="Comment" style="width:60px">
+                                        <Template>
+                                            @if (con.UpsertMode == null)
                                             {
-                                                <NumericTextBox @bind-Value="con.Data.Price" />
-                                            }
-                                        }
-                                        else
-                                        {
-                                            if (con.Data.Discount > 0)
-                                            {
-                                                <div class="d-price d-discount">@(con.Data.Discount + con.Data.Price)</div>
-                                            }
-                                            <div class="d-price">@(con.Data.Price.DigitGrouping())</div>
-                                        }
-                                    </Template>
-                                </GridColumn>
-                                <GridColumn Field="t => t.Quantity" style="width:100px">
-                                    <EditTemplate>
-                                        <NumericTextBox @ref="txtQuantity" @bind-Value="con.Data.Quantity"
-                                                        @onkeyup="@(async e => await UpsertOnEnter(e, con.UpsertMode.Value))" />
-                                    </EditTemplate>
-                                </GridColumn>
-                                <GridColumn Field="t => t.Descript" Title="Comment" style="width:60px">
-                                    <Template>
-                                        @if (con.UpsertMode == null)
-                                        {
-                                            <button class="c-btn c-primary" disabled="disabled">...</button>
-                                        }
-                                        else
-                                        {
-                                            if (con.UpsertMode == UpsertMode.Insert)
-                                            {
-                                                <button @ref="btnDescripOninsert" @onclick="async () => await ShowDesccription(con.Data, UpsertMode.Insert)" class="c-btn c-primary">...</button>
+                                                <button class="c-btn c-primary" disabled="disabled">...</button>
                                             }
                                             else
                                             {
-                                                <button @ref="btnDescripOnEdit" @onclick="async () => await ShowDesccription(con.Data, UpsertMode.Edit)" class="c-btn c-primary">...</button>
+                                                if (con.UpsertMode == UpsertMode.Insert)
+                                                {
+                                                    <button @ref="btnDescripOninsert" @onclick="async () => await ShowDesccription(con.Data, UpsertMode.Insert)" class="c-btn c-primary">...</button>
+                                                }
+                                                else
+                                                {
+                                                    <button @ref="btnDescripOnEdit" @onclick="async () => await ShowDesccription(con.Data, UpsertMode.Edit)" class="c-btn c-primary">...</button>
+                                                }
                                             }
-                                        }
-                                    </Template>
-                                </GridColumn>
-                                <GridCommandColumns />
-                            </Columns>
+                                        </Template>
+                                    </GridColumn>
+                                    <GridCommandColumns />
+                                </Columns>
+                            </DataEditor>
+
                         </DataGrid>
                     </div>
                 </div>
@@ -272,7 +275,7 @@
     void CalCulateOrderParameters()
     {
         var order = Service.UpsertData;
-        order.TotalAmount = Service.DetailService.DataView.GetBatchEntities().Sum(t => t.Quantity * t.Price);
+        order.TotalAmount = Service.DetailService.DataView.Editor.GetBatchEntities().Sum(t => t.Quantity * t.Price);
     }
 
     async Task AddText(string text)
@@ -330,7 +333,7 @@
     async Task UpsertOnEnter(KeyboardEventArgs e, UpsertMode mode)
     {
         if (e.Code == "Enter" || e.Code == "NumpadEnter")
-            await Service.DetailService.DataView.ValidateAndUpsert(mode);
+            await Service.DetailService.DataView.Editor.ValidateAndUpsert(mode);
     }
 
 

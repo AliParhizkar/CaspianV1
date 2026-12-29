@@ -37,14 +37,15 @@
 {
     async Task Check()
     {
+        var guId = Editor.GuId;
         if (CaspianContainer?.Disabled != true)
-            await DataView.ValidateAndUpsert(RowData.UpsertMode.Value);
+            await Editor.ValidateAndUpsert(RowData.UpsertMode.Value);
     }
 
     async Task Cancel()
     {
         if (CaspianContainer?.Disabled != true)
-            await DataView.CancelUpsert(RowData.UpsertMode.Value);
+            await Editor.CancelUpsert(RowData.UpsertMode.Value);
     }
 
     [Parameter]

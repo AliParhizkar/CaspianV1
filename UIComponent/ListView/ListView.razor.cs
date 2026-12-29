@@ -20,7 +20,8 @@ namespace Caspian.UI
         internal async Task OpenPopupWindow()
         {
             status = WindowStatus.Open;
-            await CreateInsert();
+            throw new NotImplementedException();
+            //await CreateInsert();
         }
 
         public override async Task<TEntity> SelectRowById(int id)
@@ -107,7 +108,7 @@ namespace Caspian.UI
                         var skip = (pageNumber - 1) * PageSize;
                         items = source.Skip(skip).Take(PageSize).ToList();
                     }
-                    ManageExpressionForUpsert(exprList);
+                    Editor.ManageExpressionForUpsert(exprList);
                 }
                 else
                 {
@@ -151,11 +152,11 @@ namespace Caspian.UI
                 StateHasChanged();
                 await jsRuntime.InvokeVoidAsync("caspian.common.bindListView", mainDiv);
             }
-            if (insertContainerHoldHasFocus)
-            {
-                insertContainerHoldHasFocus = false;
-                await insertContainer.FocusAsync();
-            }
+            //if (insertContainerHoldHasFocus)
+            //{
+            //    insertContainerHoldHasFocus = false;
+            //    await insertContainer.FocusAsync();
+            //}
             if (shouldSetFocus && updateContainer != null)
             {
                 shouldSetFocus = false;

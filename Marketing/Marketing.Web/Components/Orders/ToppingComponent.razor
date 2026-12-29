@@ -57,10 +57,10 @@
     {
         var grid = Service.DetailService.DataView;
 
-        var old = grid.GetBatchEntities().SingleOrDefault(t => t.ToppingId == topping.Id);
+        var old = grid.Editor.GetBatchEntities().SingleOrDefault(t => t.ToppingId == topping.Id);
         if (old == null)
         {
-            await grid.InsertAsync(new OrderDetailTopping()
+            await grid.Editor.InsertAsync(new OrderDetailTopping()
             {
                 OrderDetailId = Service.DetailService.MasterId,
                 Price = topping.Price,
@@ -71,7 +71,7 @@
         else
         {
             old.Quantity++;
-            await grid.UpdateAsync(old);
+            await grid.Editor.UpdateAsync(old);
         }
         await grid.ScrollIntoViewSelectedRow();
         await CallBackForChange();
@@ -82,12 +82,12 @@
         if (value >= 0)
         {
             var grid = Service.DetailService.DataView;
-            var old = grid.GetBatchEntities().SingleOrDefault(t => t.ToppingId == toppingId);
+            var old = grid.Editor.GetBatchEntities().SingleOrDefault(t => t.ToppingId == toppingId);
             old.Quantity = value;
             if (old.Quantity == 0)
-                await grid.RemoveAsync(old);
+                await grid.Editor.RemoveAsync(old);
             else
-                await grid.UpdateAsync(old);
+                await grid.Editor.UpdateAsync(old);
             await CallBackForChange();
         }
         else
@@ -99,7 +99,7 @@
 
     async Task CallBackForChange()
     {
-        var sum = Service.DetailService.DataView.GetBatchEntities().Sum(t => t.Price * t.Quantity);
+        var sum = Service.DetailService.DataView.Editor.GetBatchEntities().Sum(t => t.Price * t.Quantity);
         await OnChange.InvokeAsync(sum);
     }
 }

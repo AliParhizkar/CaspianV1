@@ -31,7 +31,7 @@ namespace Caspian.UI
         public CaspianDataService CaspianDataService { get; set; }
 
         [CascadingParameter]
-        private EditContext EditContext { get; set; }
+        internal EditContext EditContext { get; set; }
 
         [CascadingParameter(Name = "ParentForm")]
         private CaspianForm<TModel> CaspianForm { get; set; }
@@ -60,6 +60,7 @@ namespace Caspian.UI
             EditContext.OnValidationRequested += ValidationRequested;
             EditContext.OnFieldChanged -= FieldChanged;
             EditContext.OnFieldChanged += FieldChanged;
+            EditContext.Properties["EventIsSet"] = true;
         }
 
         protected override void OnInitialized()

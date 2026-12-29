@@ -19,13 +19,8 @@ namespace Caspian.UI
 {
     public abstract partial class DataView<TEntity>
     {
-        protected RowData<TEntity> insertedEntity;
-        protected EditContext InsertContext;
-        protected bool insertContainerHoldHasFocus;
+        DataEditor<TEntity> dataEditor;
         protected TEntity selectedEntity;
-        protected TEntity shadowEntity;
-        //protected IList<TEntity> source;
-        protected EditContext EditContext;
         protected bool shouldSetFocus;
         protected IList<TEntity> deletedEntities;
         protected bool shouldFetchData = true;
@@ -33,8 +28,6 @@ namespace Caspian.UI
         protected CaspianContainer updateContainer;
         protected IDictionary<string, LambdaExpression> expressionList;
         protected int pageNumber = 1;
-        protected Type serviceType;
-        protected CaspianValidationValidator<TEntity> validator;
         protected IList<TEntity> items;
         protected bool disableInsertIcon;
         protected bool? showInsertIcon;
@@ -44,6 +37,7 @@ namespace Caspian.UI
 
         internal EventCallback<TEntity> OnInternalUpsert { get; set; }
 
+        internal EventCallback<TEntity> OnInternalDelete { get; set; }
         internal Expression InternalConditionExpr { get; set; }
 
         /// <summary>
@@ -66,10 +60,16 @@ namespace Caspian.UI
         [Inject]
         internal IServiceScopeFactory ServiceScopeFactory { get; set; }
 
-        internal EventCallback<TEntity> OnInternalDelete { get; set; }
+        //internal EventCallback<TEntity> OnInternalDelete { get; set; }
+
+        [Parameter]
+        public RenderFragment<RowData<TEntity>> ChildContent { get; set; }
 
         [CascadingParameter]
         internal PageData PageData { get; set; }
+
+        [Parameter]
+        public string DeleteMessage { get; set; }
 
         internal bool EntityIsSelected(TEntity entity)
         {
@@ -94,12 +94,12 @@ namespace Caspian.UI
 
         protected override void OnInitialized()
         {
-            var type = typeof(IBaseService<TEntity>);
-            using var scope = ServiceScopeFactory.CreateScope();
-            scope.SetUserId(PageData);
-            serviceType = scope.ServiceProvider.GetService(type)?.GetType();
-            if (serviceType == null)
-                throw new CaspianException($"Service of type {type} not implemented");
+            //var type = typeof(IBaseService<TEntity>);
+            //using var scope = ServiceScopeFactory.CreateScope();
+            //scope.SetUserId(PageData);
+            //serviceType = scope.ServiceProvider.GetService(type)?.GetType();
+            //if (serviceType == null)
+            //    throw new CaspianException($"Service of type {type} not implemented");
             
             (DetailsService as IInternalSearchService<TEntity>)?.DataViewInitializer(this);
             (Service as IInternalSearchService<TEntity>)?.DataViewInitializer(this);
@@ -109,12 +109,13 @@ namespace Caspian.UI
             base.OnInitialized();
         }
 
-        protected override async Task OnInitializedAsync()
-        {
-            if (!AutoHide && Inline)
-                await CreateInsert();
-            await base.OnInitializedAsync();
-        }
+        //protected override async Task OnInitializedAsync()
+        //{
+        //    if (!AutoHide && Inline)
+        //        throw new NotImplementedException();
+        //        //await CreateInsert();
+        //    await base.OnInitializedAsync();
+        //}
 
         internal void ChangeState() => StateHasChanged();
 
@@ -127,12 +128,7 @@ namespace Caspian.UI
         protected override void OnParametersSet()
         {
             if (DeleteMessage == null)
-            {
-                if (PageData?.Language != Language.En)
-                    DeleteMessage = "آیا با حذف موافقید؟";
-                else
-                    DeleteMessage = "Do you agree to delete?";
-            }
+                DeleteMessage = "Do you agree to delete?";
             base.OnParametersSet();
         }
 
@@ -140,137 +136,137 @@ namespace Caspian.UI
         /// این متد در حالت ثبت براساس Expression های ستونهای گرید مقادیر کلاسهای مرتبط با کلاس اصلی را پیدا می کند
         /// </summary>
         /// <param name="list"></param>
-        protected void ManageExpressionForUpsert(IList<MemberExpression> list)
-        {
-            deletedEntities = new List<TEntity>();
-            expressionList = new Dictionary<string, LambdaExpression>();
-            var dic = new Dictionary<string, IList<MemberExpression>>();
-            foreach (var expression in list)
-            {
-                var str = expression.ToString();
-                var index = str.IndexOf('.');
-                str = str.Substring(index + 1);
-                var type = typeof(TEntity);
-                var array = str.Split('.');
-                if (array.Length > 1)
-                {
-                    var info = type.GetProperty(array[0]);
-                    var attr = info.GetCustomAttributes<ForeignKeyAttribute>();
-                    if (attr != null)
-                    {
-                        var item = dic.SingleOrDefault(t => t.Key == array[0]);
-                        if (item.Key == null)
-                        {
-                            var tempList = new List<MemberExpression>
-                            {
-                                expression
-                            };
-                            dic.Add(array[0], tempList.ToList());
-                        }
-                        else
-                            item.Value.Add(expression);
-                    }
-                }
-            }
-            foreach (var item in dic)
-            {
-                var type = typeof(TEntity).GetProperty(item.Key).PropertyType;
-                var param = Expression.Parameter(type, "t");
-                var exprList = new List<MemberExpression>();
-                foreach (var expr in item.Value)
-                {
-                    var str = expr.ToString();
-                    str = str.Substring(str.IndexOf('.') + 1);
-                    str = str.Substring(str.IndexOf('.') + 1);
-                    var newExpr = param.CreateMemberExpresion(str);
-                    exprList.Add(newExpr);
-                }
-                var lambda = param.CreateLambdaExtension(exprList, false);
-                expressionList.Add(item.Key, lambda);
-            }
-        }
+        //protected void ManageExpressionForUpsert(IList<MemberExpression> list)
+        //{
+        //    deletedEntities = new List<TEntity>();
+        //    expressionList = new Dictionary<string, LambdaExpression>();
+        //    var dic = new Dictionary<string, IList<MemberExpression>>();
+        //    foreach (var expression in list)
+        //    {
+        //        var str = expression.ToString();
+        //        var index = str.IndexOf('.');
+        //        str = str.Substring(index + 1);
+        //        var type = typeof(TEntity);
+        //        var array = str.Split('.');
+        //        if (array.Length > 1)
+        //        {
+        //            var info = type.GetProperty(array[0]);
+        //            var attr = info.GetCustomAttributes<ForeignKeyAttribute>();
+        //            if (attr != null)
+        //            {
+        //                var item = dic.SingleOrDefault(t => t.Key == array[0]);
+        //                if (item.Key == null)
+        //                {
+        //                    var tempList = new List<MemberExpression>
+        //                    {
+        //                        expression
+        //                    };
+        //                    dic.Add(array[0], tempList.ToList());
+        //                }
+        //                else
+        //                    item.Value.Add(expression);
+        //            }
+        //        }
+        //    }
+        //    foreach (var item in dic)
+        //    {
+        //        var type = typeof(TEntity).GetProperty(item.Key).PropertyType;
+        //        var param = Expression.Parameter(type, "t");
+        //        var exprList = new List<MemberExpression>();
+        //        foreach (var expr in item.Value)
+        //        {
+        //            var str = expr.ToString();
+        //            str = str.Substring(str.IndexOf('.') + 1);
+        //            str = str.Substring(str.IndexOf('.') + 1);
+        //            var newExpr = param.CreateMemberExpresion(str);
+        //            exprList.Add(newExpr);
+        //        }
+        //        var lambda = param.CreateLambdaExtension(exprList, false);
+        //        expressionList.Add(item.Key, lambda);
+        //    }
+        //}
 
         internal IEnumerable<TEntity> GetSource() => BatchService?.Details;
 
-        internal async Task ReadyToInsert()
-        {
-            if (Inline)
-            {
-                if (AutoHide)
-                {
-                    insertedEntity = null;
-                    InsertContext = null;
-                }
-                else
-                {
-                    await insertContainer.ResetAsync();
-                    if (insertedEntity == null)
-                    {
-                        insertedEntity = new RowData<TEntity>();
-                        insertedEntity.UpsertMode = UpsertMode.Insert;
-                    }
-                    insertedEntity.Data = Activator.CreateInstance<TEntity>();
-                    if (DetailsService.MasterId > 0)
-                        typeof(TEntity).GetForeignKey(BatchService.MasterType).SetValue(insertedEntity.Data, DetailsService.MasterId);
-                    InsertContext = new EditContext(insertedEntity.Data);
-                }
-            }
-        }
+        //internal async Task ReadyToInsert()
+        //{
+        //    if (Inline)
+        //    {
+        //        if (AutoHide)
+        //        {
+        //            insertedEntity = null;
+        //            InsertContext = null;
+        //        }
+        //        else
+        //        {
+        //            await insertContainer.ResetAsync();
+        //            if (insertedEntity == null)
+        //            {
+        //                insertedEntity = new RowData<TEntity>();
+        //                insertedEntity.UpsertMode = UpsertMode.Insert;
+        //            }
+        //            insertedEntity.Data = Activator.CreateInstance<TEntity>();
+        //            if (DetailsService.MasterId > 0)
+        //                typeof(TEntity).GetForeignKey(BatchService.MasterType).SetValue(insertedEntity.Data, DetailsService.MasterId);
+        //            InsertContext = new EditContext(insertedEntity.Data);
+        //        }
+        //    }
+        //}
 
         internal void ClearDataView()
         {
             items.Clear();
         }
 
-        internal void CancelInternalUpdate()
-        {
-            InsertContext = null;
-            disableInsertIcon = false;
-            RollBackEntity();
-            selectedEntity = null;
-            EditContext = null;
-            if (Batch)
-            {
-                if (AutoHide)
-                    insertedEntity = null;
-                else if (insertedEntity != null)
-                    InsertContext = new EditContext(insertedEntity.Data);
-            }
-        }
+        //internal void CancelInternalUpdate()
+        //{
+        //    InsertContext = null;
+        //    disableInsertIcon = false;
+        //    RollBackEntity();
+        //    selectedEntity = null;
+        //    EditContext = null;
+        //    if (Batch)
+        //    {
+        //        if (AutoHide)
+        //            insertedEntity = null;
+        //        else if (insertedEntity != null)
+        //            InsertContext = new EditContext(insertedEntity.Data);
+        //    }
+        //}
 
         /// <summary>
         /// بعد از ثبت Detail در Master-Details فرمها براساس Expression ستونهای گرید اگر داده هایی از جداول دیگر در گرید استفاده شده باشند این داده ها باید واکشی شوند
         /// </summary>
         /// <param name="entity"></param>
         /// <returns></returns>
-        async Task UpdateEntityForForeignKey(TEntity entity)
-        {
-            var type = typeof(TEntity);
-            foreach (var info in type.GetProperties())
-            {
-                var attr = info.GetCustomAttribute<ForeignKeyAttribute>();
-                if (attr != null)
-                {
-                    var foreignKeyInfo = type.GetProperty(attr.Name);
-                    var value = foreignKeyInfo.GetValue(entity);
-                    if (value?.Equals(0) == false)
-                    {
-                        if (expressionList?.ContainsKey(info.Name) == true)
-                        {
-                            var selectExpr = expressionList[info.Name];
-                            var query = GetQueryForType(info.PropertyType, value);
-                            var list = await query.Select(selectExpr).ToDynamicListAsync();
-                            var result = list.SingleOrDefault();
-                            var foreignKeyValue = Activator.CreateInstance(info.PropertyType);
-                            foreach (PropertyInfo info1 in result.GetType().GetProperties())
-                                if (info1.IsCollectible)
-                                    IQueryableExtension.UpdateEntity(foreignKeyValue, info1.Name, info1.GetValue(result));
-                            info.SetValue(entity, foreignKeyValue);
-                        }
-                    }
-                }
-            }
-        }
+        //async Task UpdateEntityForForeignKey(TEntity entity)
+        //{
+        //    var type = typeof(TEntity);
+        //    foreach (var info in type.GetProperties())
+        //    {
+        //        var attr = info.GetCustomAttribute<ForeignKeyAttribute>();
+        //        if (attr != null)
+        //        {
+        //            var foreignKeyInfo = type.GetProperty(attr.Name);
+        //            var value = foreignKeyInfo.GetValue(entity);
+        //            if (value?.Equals(0) == false)
+        //            {
+        //                if (expressionList?.ContainsKey(info.Name) == true)
+        //                {
+        //                    var selectExpr = expressionList[info.Name];
+        //                    var query = GetQueryForType(info.PropertyType, value);
+        //                    var list = await query.Select(selectExpr).ToDynamicListAsync();
+        //                    var result = list.SingleOrDefault();
+        //                    var foreignKeyValue = Activator.CreateInstance(info.PropertyType);
+        //                    foreach (PropertyInfo info1 in result.GetType().GetProperties())
+        //                        if (info1.IsCollectible)
+        //                            IQueryableExtension.UpdateEntity(foreignKeyValue, info1.Name, info1.GetValue(result));
+        //                    info.SetValue(entity, foreignKeyValue);
+        //                }
+        //            }
+        //        }
+        //    }
+        //}
 
         protected IQueryable GetQueryForType(Type type, object value)
         {
@@ -321,30 +317,30 @@ namespace Caspian.UI
                 items = BatchService.Details.Take(PageSize).ToList();
         }
 
-        protected void RollBackEntity()
-        {
-            if (shadowEntity != null && selectedEntity != null)
-            {
-                selectedEntity.FullCopy(shadowEntity);
-                shadowEntity = null;
-            }
-        }
+        //protected void RollBackEntity()
+        //{
+        //    if (shadowEntity != null && selectedEntity != null)
+        //    {
+        //        selectedEntity.FullCopy(shadowEntity);
+        //        shadowEntity = null;
+        //    }
+        //}
 
-        internal async Task CreateInsert(TEntity entity = default)
-        {
-            if (!disableInsertIcon)
-            {
-                insertedEntity = new RowData<TEntity>();
-                insertedEntity.UpsertMode = UpsertMode.Insert;
-                insertedEntity.Data = entity ?? Activator.CreateInstance<TEntity>();
-                if (DetailsService.MasterId > 0)
-                    typeof(TEntity).GetForeignKey(BatchService.MasterType).SetValue(insertedEntity.Data, DetailsService.MasterId);
-                if (OnOpen.HasDelegate)
-                    await OnOpen.InvokeAsync(insertedEntity.Data);
-                InsertContext = new EditContext(insertedEntity.Data);
-                insertContainerHoldHasFocus = AutoHide;
-                StateHasChanged();
-            }
-        }
+        //internal async Task CreateInsert(TEntity entity = default)
+        //{
+        //    if (!disableInsertIcon)
+        //    {
+        //        insertedEntity = new RowData<TEntity>();
+        //        insertedEntity.UpsertMode = UpsertMode.Insert;
+        //        insertedEntity.Data = entity ?? Activator.CreateInstance<TEntity>();
+        //        if (DetailsService.MasterId > 0)
+        //            typeof(TEntity).GetForeignKey(BatchService.MasterType).SetValue(insertedEntity.Data, DetailsService.MasterId);
+        //        if (OnOpen.HasDelegate)
+        //            await OnOpen.InvokeAsync(insertedEntity.Data);
+        //        InsertContext = new EditContext(insertedEntity.Data);
+        //        insertContainerHoldHasFocus = AutoHide;
+        //        StateHasChanged();
+        //    }
+        //}
     }
 }

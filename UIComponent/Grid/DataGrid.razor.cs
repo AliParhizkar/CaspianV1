@@ -22,6 +22,10 @@ namespace Caspian.UI
         IList<ColumnData> columnsData;
         IDictionary<string, object> tableAttrs;
 
+        internal IList<ColumnData> ColumnsData { get {  return columnsData; } } 
+
+        internal void InitializeColumnsData() => columnsData = new List<ColumnData>();
+
         [Parameter]
         public bool HidePageSize { get; set; }
 
@@ -153,7 +157,7 @@ namespace Caspian.UI
                             var skip = (pageNumber - 1) * PageSize;
                             items = source.Skip(skip).Take(PageSize).ToList();
                         }
-                        ManageExpressionForUpsert(exprList);
+                        Editor.ManageExpressionForUpsert(exprList);
                     }
                     else
                         items = await query.Take(PageSize).GetValuesAsync<TEntity>(exprList);
@@ -173,11 +177,6 @@ namespace Caspian.UI
                 await jsRuntime.InvokeVoidAsync("caspian.common.bindDataGrid", mainDiv);
                 StateHasChanged();
             }
-            if (insertContainerHoldHasFocus && insertContainer != null)
-            {
-                insertContainerHoldHasFocus = false;
-                await insertContainer.FocusAsync();
-            }
             if (FormAppState.Control != null)
             {
                 if (FormAppState.Control.InputElement.HasValue && Inline)
@@ -187,10 +186,7 @@ namespace Caspian.UI
             await base.OnAfterRenderAsync(firstRender);
         }
 
-        internal int GetAggregateColumnIndex()
-        {
-            return aggregateColumnIndex++;
-        }
+        internal int GetAggregateColumnIndex() => aggregateColumnIndex++;
 
         internal void AddCommandColumn(string title, string width)
         {
@@ -207,7 +203,7 @@ namespace Caspian.UI
             }
         }
 
-        protected override bool ShouldRender()
+        protected override bool ShouldRender() 
         {
             return mustRender;
         }

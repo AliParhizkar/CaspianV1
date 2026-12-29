@@ -5,7 +5,8 @@
 
 <CascadingValue Value="this" Name="DataView">
     <div @ref="mainDiv" class="c-widget c-data-view">
-        <DataToolsBar TEntity="TEntity" ShowInsertIcon="ShowInsertIcon ?? showInsertIcon == true" OnInsertButtonClicked="CreateInsert" />
+        <DataToolsBar TEntity="TEntity" ShowInsertIcon="ShowInsertIcon ?? showInsertIcon == true" 
+                      />
         <div class="c-dataview-header">
             @HeaderTempalte
         </div>
@@ -18,7 +19,7 @@
         {
             var style = ContentHeight == null ? null : $"height:{ContentHeight}px;";
             <div class="c-dataview-content" style="@(style)">
-                @if (insertedEntity?.UpsertMode != null && Inline && UpsertType == UpsertType.Inline)
+                @*@if (insertedEntity?.UpsertMode != null && Inline && UpsertType == UpsertType.Inline)
                 {
                     <div class="c-listview-insert">
                         @if (selectedEntity == null)
@@ -41,7 +42,7 @@
                             </CaspianContainer>
                         }
                     </div>
-                }
+                }*@
                 @if (items != null)
                 {
                     var index = 0;
@@ -66,18 +67,18 @@
                         index++;
                         <div class="@className" @onclick="() => SelectedRowIndex = rowIndex">
                             <CascadingValue Value="rowData" Name="RowData">
-                                @if (isUpdateing)
+                                @if (ChildContent == null)
                                 {
-                                    <CascadingValue Value="EditContext">
+                                    @Fields(rowData)
+                                }
+                                else
+                                {
+                                    @*<CascadingValue Value="EditContext">
                                         <CaspianValidationValidator TModel="TEntity" @ref="validator" ValidatorType="serviceType" />
                                         <CaspianContainer ColumnsCount="0" @ref="updateContainer">
                                             @Fields(rowData)
                                         </CaspianContainer>
-                                    </CascadingValue>
-                                }
-                                else
-                                {
-                                    @Fields(rowData)
+                                    </CascadingValue>*@
                                 }
                             </CascadingValue>
                         </div>
@@ -91,7 +92,7 @@
         }
     </div>
 </CascadingValue>
-@if (UpsertType != UpsertType.Inline)
+@*@if (UpsertType != UpsertType.Inline)
 {
     <Window @bind-Status="status" Style="width:800px;">
         <Content>
@@ -108,4 +109,4 @@
             }
         </Content>
     </Window>
-}
+}*@

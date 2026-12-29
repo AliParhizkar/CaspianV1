@@ -235,7 +235,7 @@
     async Task Save(KeyboardEventArgs e, UpsertMode upsertMode)
     {
         if (e.Code == "Enter" || e.Code == "NumpadEnter")
-            await Service.DetailService.DataView.ValidateAndUpsert(upsertMode);
+            await Service.DetailService.DataView.Editor.ValidateAndUpsert(upsertMode);
     }
 
     async Task EvaluationIndicatorSelected(SupplierEvaluationDetail detail)

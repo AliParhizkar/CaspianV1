@@ -53,6 +53,6 @@
     async Task SubmitDataAsync(KeyboardEventArgs e, UpsertMode mode)
     {
         if (e.Key == "Enter" || e.Key == "NumpadEnter")
-            await Service.DetailService.DataView.ValidateAndUpsert(mode);
+            await Service.DetailService.DataView.Editor.ValidateAndUpsert(mode);
     }
 }
