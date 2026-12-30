@@ -111,6 +111,8 @@ namespace Caspian.UI
             return items.ElementAt(SelectedRowIndex.Value);
         }
 
+        internal void DisableInertICon(bool flag) => disableInsertIcon = flag;
+
         public async Task FocusInsertButtonAsync()
         {
             if (inertButton.HasValue)
@@ -237,6 +239,7 @@ namespace Caspian.UI
 
             StateHasChanged();
         }
+
 
         public async Task InsertAsync(TEntity entity)
         {
@@ -431,6 +434,10 @@ namespace Caspian.UI
             StateHasChanged();
         }
 
+        /// <summary>
+        /// Call This Method on row editing
+        /// </summary>
+        /// <param name="entity"></param>
         public void SetSelectedEntity(TEntity entity)
         {
             disableInsertIcon = true;

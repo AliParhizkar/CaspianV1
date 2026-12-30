@@ -330,6 +330,8 @@ namespace Caspian.UI
             }
         }
 
+        public bool InsertIconEnabled { get { return !disableInsertIcon; } }
+
         internal async Task CreateInsert(TEntity entity = default)
         {
             if (!disableInsertIcon)

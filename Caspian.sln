@@ -69,13 +69,13 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Procurement.Web", "Procurem
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "PaymentAndReceipt", "PaymentAndReceipt", "{D92D0267-645A-42E7-A95C-11E1430A0ACC}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Human Resources", "Human Resources", "{FC11EBEC-FC74-4B40-996C-A87626ED86E2}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PaymentAndReceipt.Model", "PaymentAndReceipt\PaymentAndReceipt.Model\PaymentAndReceipt.Model.csproj", "{4ADEC469-9A97-E78A-C98E-9DDE1753F58E}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PaymentAndReceipt.Service", "PaymentAndReceipt\PaymentAndReceipt.Service\PaymentAndReceipt.Service.csproj", "{46F2AFEC-3C1E-6A0D-31C9-6ABB71EE99E8}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PaymentAndReceipt.Web", "PaymentAndReceipt\PaymentAndReceipt.Web\PaymentAndReceipt.Web.csproj", "{D908C1C9-56A7-141A-F7BD-4318CF1B0A06}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Human Resources", "Human Resources", "{FC11EBEC-FC74-4B40-996C-A87626ED86E2}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Marketing.Model", "Marketing\Marketing.Model\Marketing.Model.csproj", "{3B03A51F-11F0-7B12-D12A-80F925588261}"
 EndProject
