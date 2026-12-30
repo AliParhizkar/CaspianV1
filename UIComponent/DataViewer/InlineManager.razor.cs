@@ -202,6 +202,16 @@ namespace Caspian.UI
                 }
             }
         }
-    }
 
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            if (FormAppState.Control != null)
+            {
+                if (FormAppState.Control.InputElement.HasValue && DataView.Inline)
+                    await FormAppState.Control.FocusAsync();
+                FormAppState.Control = null;
+            }
+            await base.OnAfterRenderAsync(firstRender);
+        }
+    }
 }

@@ -151,13 +151,15 @@ namespace Caspian.UI
 
         public async Task ValidateAndUpsert(UpsertMode upsertMode)
         {
+            await inlineInsert.ValidateAndUpsert(upsertMode);
+            return;
             if (upsertMode == UpsertMode.Edit)
             {
                 if (OnUpsertAsync != null && !await OnUpsertAsync(EditContext.Model as TEntity))
                     return;
                 disableInsertIcon = false;
                 FormAppState.AllControlsIsValid = true;
-                //FormAppState.Control = null;
+                FormAppState.Control = null;
                 FormAppState.ErrorMessage = null;
                 EditContext.Validate();
                 EditContext.Properties.TryGetValue("AsyncValidationTask", out var asyncValidationTask);

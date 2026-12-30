@@ -43,7 +43,8 @@
                 <div class="t-grid-content-wrap">
                     @if (Inline && !AutoHide)
                     {
-                        CreateInsertSection(__builder2);
+                        //CreateInsertSection(__builder2);
+                        <InlineManager @ref="inlineInsert" TEntity="TEntity" Columns="Columns" DataView="this" />
                     }
                     @if (items != null)
                     {
@@ -153,6 +154,7 @@
 
 @code 
 {
+    
     void CreateInsertSection(RenderTreeBuilder __builder)
     {
         <table @attributes="tableAttrs" class="c-grid-insert">

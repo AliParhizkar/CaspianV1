@@ -19,6 +19,7 @@ namespace Caspian.UI
 {
     public abstract partial class DataView<TEntity>
     {
+        protected InlineManager<TEntity> inlineInsert;
         protected RowData<TEntity> insertedEntity;
         protected EditContext InsertContext;
         protected bool insertContainerHoldHasFocus;
