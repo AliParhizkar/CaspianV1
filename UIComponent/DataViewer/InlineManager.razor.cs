@@ -1,12 +1,15 @@
 ﻿using Caspian.Common;
-using System.Threading.Tasks;
+using Caspian.Common.Extension;
 using Caspian.Common.Service;
 using FluentValidation.Results;
-using Caspian.Common.Extension;
-using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq.Dynamic.Core;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 
 namespace Caspian.UI
 {
@@ -14,17 +17,18 @@ namespace Caspian.UI
     {
         protected Type serviceType;
         protected TEntity shadowEntity;
-        protected TEntity selectedEntity;
         protected EditContext EditContext;
         protected EditContext InsertContext;
         protected RowData<TEntity> insertedEntity;
         protected CaspianContainer insertContainer;
+        protected CaspianContainer updateContainer;
+        protected CaspianValidationValidator<TEntity> validator;
 
         [CascadingParameter]
         internal PageData PageData { get; set; }
 
-        [Parameter]
-        public RowData<TEntity> RowData { get; set; }
+        //[Parameter]
+        //public RowData<TEntity> RowData { get; set; }
 
         [Parameter]
         public DataView<TEntity> DataView { get; set; }
@@ -34,6 +38,16 @@ namespace Caspian.UI
 
         [Parameter]
         public IDictionary<string, object> TableAttrs { get; set; }
+
+        [Parameter]
+        public UpsertMode UpsertMode { get; set; }
+
+        [Parameter]
+        public TEntity SelectedEntity { get; set; }
+
+        [Parameter]
+        public EventCallback<TEntity> SelectedEntityChanged { get; set; }
+
 
         public async Task ValidateAndUpsert(UpsertMode upsertMode)
         {
@@ -52,7 +66,7 @@ namespace Caspian.UI
                     if (DataView.OnChanged.HasDelegate)
                     {
                         var change = new ChangedEntity<TEntity>();
-                        change.Entity = selectedEntity;
+                        change.Entity = SelectedEntity;
                         change.ChangeType = ChangeType.Updated;
                         await DataView.OnChanged.InvokeAsync(change);
                     }
@@ -60,13 +74,13 @@ namespace Caspian.UI
                     {
                         using var scope = ServiceScopeFactory.CreateScope();
                         var service = scope.GetService<BaseService<TEntity>>();
-                        await service.UpdateAsync(selectedEntity);
+                        await service.UpdateAsync(SelectedEntity);
                         await service.SaveChangesAsync();
                         await DataView.ReloadAsync();
                     }
                     else
                         await DataView.UpdateAsync(EditContext.Model as TEntity);
-                    selectedEntity = null;
+                    await SelectedEntityChanged.InvokeAsync(null);
                     if (DataView.OnSave.HasDelegate)
                         await DataView.OnSave.InvokeAsync();
                 }
@@ -111,7 +125,7 @@ namespace Caspian.UI
             {
                 DataView.DisableInertICon(false);
                 RollBackEntity();
-                selectedEntity = null;
+                await SelectedEntityChanged.InvokeAsync(null);
                 EditContext = null;
                 if (DataView.Batch && !DataView.AutoHide)
                     InsertContext = new EditContext(insertedEntity.Data);
@@ -125,9 +139,9 @@ namespace Caspian.UI
 
         protected void RollBackEntity()
         {
-            if (shadowEntity != null && selectedEntity != null)
+            if (shadowEntity != null && SelectedEntity != null)
             {
-                selectedEntity.FullCopy(shadowEntity);
+                SelectedEntity.FullCopy(shadowEntity);
                 shadowEntity = null;
             }
         }
@@ -141,11 +155,51 @@ namespace Caspian.UI
         {
             DataView.DisableInertICon(true);
             RollBackEntity();
-            selectedEntity = entity;//.CreateNewEntity();
-            EditContext = new EditContext(selectedEntity);
+            EditContext = new EditContext(entity);
             shadowEntity = entity.CreateNewEntity();
             StateHasChanged();
             await DataView.FocusInsertButtonAsync();
+        }
+
+        /// <summary>
+        /// بعد از ثبت Detail در Master-Details فرمها براساس Expression ستونهای گرید اگر داده هایی از جداول دیگر در گرید استفاده شده باشند این داده ها باید واکشی شوند
+        /// </summary>
+        /// <param name="entity"></param>
+        /// <returns></returns>
+        async Task UpdateEntityForForeignKey(TEntity entity)
+        {
+            var type = typeof(TEntity);
+            foreach (var info in type.GetProperties())
+            {
+                var attr = info.GetCustomAttribute<ForeignKeyAttribute>();
+                if (attr != null)
+                {
+                    var foreignKeyInfo = type.GetProperty(attr.Name);
+                    var value = foreignKeyInfo.GetValue(entity);
+                    if (value?.Equals(0) == false)
+                    {
+                        var dic = DataView.ExpressionList;
+                        if (DataView.ExpressionList?.ContainsKey(info.Name) == true)
+                        {
+                            var selectExpr = dic[info.Name];
+                            var query = DataView.GetQueryForType(info.PropertyType, value);
+                            var list = await query.Select(selectExpr).ToDynamicListAsync();
+                            var result = list.SingleOrDefault();
+                            var foreignKeyValue = Activator.CreateInstance(info.PropertyType);
+                            foreach (PropertyInfo info1 in result.GetType().GetProperties())
+                                if (info1.IsCollectible)
+                                    IQueryableExtension.UpdateEntity(foreignKeyValue, info1.Name, info1.GetValue(result));
+                            info.SetValue(entity, foreignKeyValue);
+                        }
+                    }
+                }
+            }
+        }
+
+        internal async Task UpsertAsync(TEntity entity, ChangeType changeType)
+        {
+            DataView.BatchService.UpdateDetailsByChangedEntity(entity, changeType);
+            await UpdateEntityForForeignKey(entity);
         }
 
         internal async Task CreateInsert(TEntity entity = default)
@@ -175,6 +229,14 @@ namespace Caspian.UI
                 throw new CaspianException($"Service of type {type} not implemented");
             if (!DataView.AutoHide && DataView.Inline)
                 await CreateInsert();
+            if (UpsertMode == UpsertMode.Edit)
+            {
+                DataView.DisableInertICon(true);
+                RollBackEntity();
+                EditContext = new EditContext(SelectedEntity);
+                shadowEntity = SelectedEntity.CreateNewEntity();
+                //await DataView.FocusInsertButtonAsync();
+            }
             await base.OnInitializedAsync();
         }
 

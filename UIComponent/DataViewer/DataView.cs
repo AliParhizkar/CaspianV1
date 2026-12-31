@@ -1,15 +1,17 @@
 ﻿using Caspian.Common;
-using System.Reflection;
-using Microsoft.JSInterop;
-using Caspian.Common.Service;
-using System.Linq.Expressions;
 using Caspian.Common.Extension;
+using Caspian.Common.Service;
 using FluentValidation.Results;
-using System.Linq.Dynamic.Core;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Data;
+using System.Linq.Dynamic.Core;
+using System.Linq.Expressions;
+using System.Reflection;
+using System.Threading.Tasks;
 
 namespace Caspian.UI
 {
@@ -98,6 +100,8 @@ namespace Caspian.UI
         [Parameter]
         public EventCallback OnPageChanged { get; set; }
 
+        internal IDictionary<string, LambdaExpression> ExpressionList{get { return expressionList; }}
+
         public abstract Task<TEntity> SelectRowById(int id);
 
         /// <summary>
@@ -151,115 +155,110 @@ namespace Caspian.UI
 
         public async Task ValidateAndUpsert(UpsertMode upsertMode)
         {
-            await inlineInsert.ValidateAndUpsert(upsertMode);
-            return;
-            if (upsertMode == UpsertMode.Edit)
-            {
-                if (OnUpsertAsync != null && !await OnUpsertAsync(EditContext.Model as TEntity))
-                    return;
-                disableInsertIcon = false;
-                FormAppState.AllControlsIsValid = true;
-                FormAppState.Control = null;
-                FormAppState.ErrorMessage = null;
-                EditContext.Validate();
-                EditContext.Properties.TryGetValue("AsyncValidationTask", out var asyncValidationTask);
-                var result = await (Task<ValidationResult>)asyncValidationTask;
-                if (result.IsValid)
-                {
-                    if (OnChanged.HasDelegate)
-                    {
-                        var change = new ChangedEntity<TEntity>();
-                        change.Entity = selectedEntity;
-                        change.ChangeType = ChangeType.Updated;
-                        await OnChanged.InvokeAsync(change);
-                    }
-                    if (DetailsService.Details == null)
-                    {
-                        using var scope = ServiceScopeFactory.CreateScope();
-                        var service =  scope.GetService<BaseService<TEntity>>();
-                        await service.UpdateAsync(selectedEntity);
-                        await service.SaveChangesAsync();
-                        await ReloadAsync();
-                    }
-                    else
-                        await UpdateAsync(EditContext.Model as TEntity);
-                    selectedEntity = null;
-                    if (OnSave.HasDelegate)
-                        await OnSave.InvokeAsync();
-
-                }
-            }
+            if (upsertMode == UpsertMode.Insert)
+                await inlineInsert.ValidateAndUpsert(upsertMode);
             else
-            {
-                if (OnUpsertAsync != null && !await OnUpsertAsync(InsertContext.Model as TEntity))
-                    return;
-                FormAppState.AllControlsIsValid = true;
-                FormAppState.ErrorMessage = null;
-                //FormAppState.Control = null;
-                InsertContext.Validate();
-                InsertContext.Properties.TryGetValue("AsyncValidationTask", out var asyncValidationTask);
-                var result = await (Task<ValidationResult>)asyncValidationTask;
-                if (result.IsValid)
-                {
-                    var newEntity = Activator.CreateInstance<TEntity>();
-                    foreach (var info in typeof(TEntity).GetProperties())
-                    {
-                        var type = info.PropertyType;
-                        if (type.IsValueType || type.IsNullableType() || type == typeof(string))
-                            info.SetValue(newEntity, info.GetValue(insertedEntity.Data));
-                    }
-                    await InsertAsync(newEntity);
-                    await ReadyToInsert();
-                    if (OnSave.HasDelegate)
-                        await OnSave.InvokeAsync();
-                }
-                else
-                {
-                    if (FormAppState.AllControlsIsValid)
-                        FormAppState.ErrorMessage = result.Errors.First().ErrorMessage;
-                }
-            }
-            StateHasChanged();
-            await FocusInsertButtonAsync();
+                await inlineUpdate.ValidateAndUpsert(upsertMode);
+            //if (upsertMode == UpsertMode.Edit)
+            //{
+            //    if (OnUpsertAsync != null && !await OnUpsertAsync(EditContext.Model as TEntity))
+            //        return;
+            //    disableInsertIcon = false;
+            //    FormAppState.AllControlsIsValid = true;
+            //    FormAppState.Control = null;
+            //    FormAppState.ErrorMessage = null;
+            //    EditContext.Validate();
+            //    EditContext.Properties.TryGetValue("AsyncValidationTask", out var asyncValidationTask);
+            //    var result = await (Task<ValidationResult>)asyncValidationTask;
+            //    if (result.IsValid)
+            //    {
+            //        if (OnChanged.HasDelegate)
+            //        {
+            //            var change = new ChangedEntity<TEntity>();
+            //            change.Entity = selectedEntity;
+            //            change.ChangeType = ChangeType.Updated;
+            //            await OnChanged.InvokeAsync(change);
+            //        }
+            //        if (DetailsService.Details == null)
+            //        {
+            //            using var scope = ServiceScopeFactory.CreateScope();
+            //            var service =  scope.GetService<BaseService<TEntity>>();
+            //            await service.UpdateAsync(selectedEntity);
+            //            await service.SaveChangesAsync();
+            //            await ReloadAsync();
+            //        }
+            //        else
+            //            await UpdateAsync(EditContext.Model as TEntity);
+            //        selectedEntity = null;
+            //        if (OnSave.HasDelegate)
+            //            await OnSave.InvokeAsync();
+
+            //    }
+            //}
+            //else
+            //{
+            //    if (OnUpsertAsync != null && !await OnUpsertAsync(InsertContext.Model as TEntity))
+            //        return;
+            //    FormAppState.AllControlsIsValid = true;
+            //    FormAppState.ErrorMessage = null;
+            //    //FormAppState.Control = null;
+            //    InsertContext.Validate();
+            //    InsertContext.Properties.TryGetValue("AsyncValidationTask", out var asyncValidationTask);
+            //    var result = await (Task<ValidationResult>)asyncValidationTask;
+            //    if (result.IsValid)
+            //    {
+            //        var newEntity = Activator.CreateInstance<TEntity>();
+            //        foreach (var info in typeof(TEntity).GetProperties())
+            //        {
+            //            var type = info.PropertyType;
+            //            if (type.IsValueType || type.IsNullableType() || type == typeof(string))
+            //                info.SetValue(newEntity, info.GetValue(insertedEntity.Data));
+            //        }
+            //        await InsertAsync(newEntity);
+            //        await ReadyToInsert();
+            //        if (OnSave.HasDelegate)
+            //            await OnSave.InvokeAsync();
+            //    }
+            //    else
+            //    {
+            //        if (FormAppState.AllControlsIsValid)
+            //            FormAppState.ErrorMessage = result.Errors.First().ErrorMessage;
+            //    }
+            //}
+            //StateHasChanged();
+            //await FocusInsertButtonAsync();
         }
 
         public async Task CancelUpsert(UpsertMode upsertMode)
         {
-            if (upsertMode == UpsertMode.Edit)
-            {
-                disableInsertIcon = false;
-                RollBackEntity();
-                selectedEntity = null;
-                EditContext = null;
-                if (Batch && !AutoHide)
-                    InsertContext = new EditContext(insertedEntity.Data);
-            }
-            else
-                await ReadyToInsert();
-            if (OnCancel.HasDelegate)
-                await OnCancel.InvokeAsync(upsertMode);
-
+            selectedEntity = null;
+            await inlineInsert.CancelUpsert(upsertMode);
             StateHasChanged();
+            //if (upsertMode == UpsertMode.Edit)
+            //{
+            //    disableInsertIcon = false;
+            //    RollBackEntity();
+            //    selectedEntity = null;
+            //    EditContext = null;
+            //    if (Batch && !AutoHide)
+            //        InsertContext = new EditContext(insertedEntity.Data);
+            //}
+            //else
+            //    await ReadyToInsert();
+            //if (OnCancel.HasDelegate)
+            //    await OnCancel.InvokeAsync(upsertMode);
+            //StateHasChanged();
         }
 
 
         public async Task InsertAsync(TEntity entity)
         {
-            BatchService.UpdateDetailsByChangedEntity(entity, ChangeType.Added);
-            await UpdateEntityForForeignKey(entity);
+            await inlineInsert.UpsertAsync(entity, ChangeType.Added);
             Total = BatchService.Details.Count();
-            var index = 1;
-            foreach (var item in BatchService.Details)
-            {
-                if (item == entity)
-                {
-                    var pageNumber = (index - 1) / PageSize + 1;
-                    SelectedRowIndex = (index - 1) % PageSize;
-                    await ChangePageNumber(pageNumber);
-                    break;
-                }
-                index++;
-            }
+            var index = BatchService.Details.ToList().IndexOf(entity);
+            var pageNumber = (index - 1) / PageSize + 1;
+            SelectedRowIndex = (index - 1) % PageSize;
+            await ChangePageNumber(pageNumber);
             if (OnChanged.HasDelegate)
             {
                 var change = new ChangedEntity<TEntity>()
@@ -269,33 +268,71 @@ namespace Caspian.UI
                 };
                 await OnChanged.InvokeAsync(change);
             }
+            //BatchService.UpdateDetailsByChangedEntity(entity, ChangeType.Added);
+            //await UpdateEntityForForeignKey(entity);
+            //Total = BatchService.Details.Count();
+            //var index = 1;
+            //foreach (var item in BatchService.Details)
+            //{
+            //    if (item == entity)
+            //    {
+            //        var pageNumber = (index - 1) / PageSize + 1;
+            //        SelectedRowIndex = (index - 1) % PageSize;
+            //        await ChangePageNumber(pageNumber);
+            //        break;
+            //    }
+            //    index++;
+            //}
+            //if (OnChanged.HasDelegate)
+            //{
+            //    var change = new ChangedEntity<TEntity>()
+            //    {
+            //        ChangeType = ChangeType.Added,
+            //        Entity = entity
+            //    };
+            //    await OnChanged.InvokeAsync(change);
+            //}
         }
 
         public async Task UpdateAsync(TEntity entity)
         {
-            BatchService.UpdateDetailsByChangedEntity(entity, ChangeType.Updated);
-            await UpdateEntityForForeignKey(entity);
-            
-            foreach (var detail in BatchService.Details)
+            await inlineUpdate.UpsertAsync(entity, ChangeType.Updated);
+            var index = BatchService.Details.ToList().IndexOf(entity);
+            var pageNumber = index / PageSize + 1;
+            SelectedRowIndex = index % PageSize;
+            if (OnChanged.HasDelegate)
             {
-                if (detail == entity)
+                var change = new ChangedEntity<TEntity>()
                 {
-                    var index = BatchService.Details.ToList().IndexOf(detail);
-                    var pageNumber = index / PageSize + 1;
-                    SelectedRowIndex = index % PageSize;
-                    await ChangePageNumber(pageNumber);
-                    if (OnChanged.HasDelegate)
-                    {
-                        var change = new ChangedEntity<TEntity>()
-                        {
-                            Entity = entity,
-                            ChangeType = ChangeType.Updated,
-                        };
-                        await OnChanged.InvokeAsync();
-                    }
-                    break;
-                }
+                    Entity = entity,
+                    ChangeType = ChangeType.Updated,
+                };
+                await OnChanged.InvokeAsync();
             }
+
+            //BatchService.UpdateDetailsByChangedEntity(entity, ChangeType.Updated);
+            //await UpdateEntityForForeignKey(entity);
+
+            //foreach (var detail in BatchService.Details)
+            //{
+            //    if (detail == entity)
+            //    {
+            //        var index = BatchService.Details.ToList().IndexOf(detail);
+            //        var pageNumber = index / PageSize + 1;
+            //        SelectedRowIndex = index % PageSize;
+            //        await ChangePageNumber(pageNumber);
+            //        if (OnChanged.HasDelegate)
+            //        {
+            //            var change = new ChangedEntity<TEntity>()
+            //            {
+            //                Entity = entity,
+            //                ChangeType = ChangeType.Updated,
+            //            };
+            //            await OnChanged.InvokeAsync();
+            //        }
+            //        break;
+            //    }
+            //}
         }
 
         public async Task<bool> RemoveAsync(TEntity entity)
@@ -440,15 +477,19 @@ namespace Caspian.UI
         /// Call This Method on row editing
         /// </summary>
         /// <param name="entity"></param>
-        public void SetSelectedEntity(TEntity entity)
+        public async Task SetSelectedEntity(TEntity entity)
         {
-            disableInsertIcon = true;
-            RollBackEntity();
-            selectedEntity = entity;//.CreateNewEntity();
-            EditContext = new EditContext(selectedEntity);
-            shouldSetFocus = true;
-            shadowEntity = entity.CreateNewEntity();
+            selectedEntity = entity;
             StateHasChanged();
+            //await inlineInsert.SetSelectedEntity(entity);
+            return;
+            //disableInsertIcon = true;
+            //RollBackEntity();
+            //selectedEntity = entity;//.CreateNewEntity();
+            //EditContext = new EditContext(selectedEntity);
+            //shouldSetFocus = true;
+            //shadowEntity = entity.CreateNewEntity();
+            //StateHasChanged();
         }
 
         public async Task OpenForInsert(TEntity entity) => await CreateInsert(entity);

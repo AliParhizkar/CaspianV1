@@ -20,6 +20,7 @@ namespace Caspian.UI
     public abstract partial class DataView<TEntity>
     {
         protected InlineManager<TEntity> inlineInsert;
+        protected InlineManager<TEntity> inlineUpdate;
         protected RowData<TEntity> insertedEntity;
         protected EditContext InsertContext;
         protected bool insertContainerHoldHasFocus;
@@ -273,7 +274,7 @@ namespace Caspian.UI
             }
         }
 
-        protected IQueryable GetQueryForType(Type type, object value)
+        internal protected IQueryable GetQueryForType(Type type, object value)
         {
             var serviceType = typeof(IBaseService<>).MakeGenericType(type);
             var service = ServiceScopeFactory.CreateScope().ServiceProvider.GetService(serviceType) as IBaseService;

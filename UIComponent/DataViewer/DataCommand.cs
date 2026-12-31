@@ -66,7 +66,7 @@ namespace Caspian.UI
                 if (DataView.OnOpen.HasDelegate)
                     await DataView.OnOpen.InvokeAsync(RowData.Data);
                 if (DataView.Inline)
-                    DataView.SetSelectedEntity(RowData.Data);
+                    await DataView.SetSelectedEntity(RowData.Data);
             }
         }
 

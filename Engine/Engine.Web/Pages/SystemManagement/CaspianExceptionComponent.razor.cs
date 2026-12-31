@@ -19,7 +19,7 @@ namespace Caspian.Engine.Shared
 
         protected override void OnInitialized()
         {
-            isDevelopment = !host.IsDevelopment();
+            isDevelopment = host.IsDevelopment();
             base.OnInitialized();
         }
 
@@ -64,8 +64,8 @@ namespace Caspian.Engine.Shared
                     saveErrorMessage += ex.Message + "</br>";
                     ex = ex.InnerException;
                 }
-                StateHasChanged();
             }
+            StateHasChanged();
             await base.OnErrorAsync(exception);
         }
 

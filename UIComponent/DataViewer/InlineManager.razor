@@ -1,38 +1,47 @@
 ﻿@namespace Caspian.UI
 @typeparam TEntity where TEntity : class
-@inject  FormAppState FormAppState
+@inject FormAppState FormAppState
 @inject IServiceScopeFactory ServiceScopeFactory
 @if (DataView.Inline && !DataView.AutoHide)
 {
-    <table @attributes="TableAttrs" class="c-grid-insert">
-        <tbody>
-            <tr>
-                @if (selectedEntity == null)
-                {
-                    <CaspianContainer ColumnsCount="0" @ref="insertContainer">
-                        <CascadingValue Value="InsertContext">
-                            <CaspianValidationValidator TModel="TEntity" ValidatorType="serviceType" DetailsService="DataView.DetailsService" />
+    if (UpsertMode == UpsertMode.Insert)
+    {
+        <table @attributes="TableAttrs" class="c-grid-insert">
+            <tbody>
+                <tr>
+                    @if (SelectedEntity == null)
+                    {
+                        <CaspianContainer ColumnsCount="0" @ref="insertContainer">
+                            <CascadingValue Value="InsertContext">
+                                <CaspianValidationValidator TModel="TEntity" ValidatorType="serviceType" DetailsService="DataView.DetailsService" />
+                                <CascadingValue Value="insertedEntity" Name="RowData">
+                                    @Columns(insertedEntity)
+                                </CascadingValue>
+                            </CascadingValue>
+                        </CaspianContainer>
+                    }
+                    else
+                    {
+                        <CaspianContainer ColumnsCount="0" Disabled>
                             <CascadingValue Value="insertedEntity" Name="RowData">
                                 @Columns(insertedEntity)
                             </CascadingValue>
-                        </CascadingValue>
-                    </CaspianContainer>
-                }
-                else
-                {
-                    <CaspianContainer ColumnsCount="0" Disabled>
-                        <CascadingValue Value="insertedEntity" Name="RowData">
-                            @Columns(insertedEntity)
-                        </CascadingValue>
-                    </CaspianContainer>
-                }
-            </tr>
-        </tbody>
-    </table>
-}
+                        </CaspianContainer>
+                    }
+                </tr>
+            </tbody>
+        </table>
+    }
 
-
-@code
-{
-
+    if (UpsertMode == UpsertMode.Edit)
+    {
+        var rowData = new RowData<TEntity>() { Data = SelectedEntity, UpsertMode = UpsertMode.Edit };
+        <CascadingValue Value="EditContext">
+            <CaspianValidationValidator TModel="TEntity" @ref="validator" DetailsService="DataView.DetailsService"
+                    ValidatorType="serviceType" />
+            <CaspianContainer ColumnsCount="0" @ref="updateContainer">
+                @Columns(rowData)
+            </CaspianContainer>
+        </CascadingValue>
+    }
 }

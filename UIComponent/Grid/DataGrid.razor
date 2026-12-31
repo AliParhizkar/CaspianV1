@@ -43,8 +43,9 @@
                 <div class="t-grid-content-wrap">
                     @if (Inline && !AutoHide)
                     {
-                        //CreateInsertSection(__builder2);
-                        <InlineManager @ref="inlineInsert" TEntity="TEntity" Columns="Columns" DataView="this" />
+
+                        <InlineManager @ref="inlineInsert" TEntity="TEntity" Columns="Columns" DataView="this" 
+                                       UpsertMode="UpsertMode.Insert" SelectedEntity="selectedEntity" />
                     }
                     @if (items != null)
                     {
@@ -53,7 +54,6 @@
                                 @{
                                     int index = 0;
                                     var pKey = typeof(TEntity).GetPrimaryKey();
-                                    object selectId = selectedEntity != null ? pKey.GetValue(selectedEntity) : null;
                                     foreach (var item in items)
                                     {
                                         var id = Convert.ToInt32(pKey.GetValue(item));
@@ -93,24 +93,20 @@
                                             }));
                                         }
                                         index++;
-                                        var isUpdateing = selectId != null && selectId.Equals(id);
+                                        var isUpdating = selectedEntity != null && pKey.GetValue(selectedEntity).Equals(id);
                                         var rowData = new RowData<TEntity>()
                                         {
-                                            Data = isUpdateing ? selectedEntity : item,
+                                            Data = item,
                                             RowIndex = rowIndex + 5,
                                             DynamicData = DynamicData == null ? null : DynamicData[rowIndex],
-                                            UpsertMode = isUpdateing ? UpsertMode.Edit : null
+                                            UpsertMode = isUpdating ? UpsertMode.Edit : null
                                         };
                                         <tr @attributes="attrs">
                                             <CascadingValue Name="RowData" Value="rowData">
-                                                @if (isUpdateing)
+                                                @if (isUpdating)
                                                 {
-                                                    <CascadingValue Value="EditContext">
-                                                        <CaspianValidationValidator TModel="TEntity" @ref="validator" DetailsService="DetailsService" ValidatorType="serviceType" />
-                                                        <CaspianContainer ColumnsCount="0" @ref="updateContainer">
-                                                            @Columns(rowData)
-                                                        </CaspianContainer>
-                                                    </CascadingValue>
+                                                    <InlineManager @bind-SelectedEntity="selectedEntity" @ref="inlineUpdate" TEntity="TEntity" Columns="Columns" DataView="this"
+                                                                   UpsertMode="UpsertMode.Edit" />
                                                 }
                                                 else
                                                 {
