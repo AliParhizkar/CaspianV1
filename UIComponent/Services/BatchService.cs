@@ -132,7 +132,7 @@ namespace Caspian.UI
             typeof(TMaster).GetDetailsProperty(typeof(TDetail)).SetValue(Master, null);
             if (DataView != null)
             {
-                DataView.CancelInternalUpdate();
+                DataView.ResetDetailGrid();
                 DataView.ClearDataView();
             }
         }

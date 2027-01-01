@@ -28,7 +28,7 @@
             {
                 if (ToolsBar == null)
                 {
-                    <DataToolsBar TEntity="TEntity" ShowInsertIcon="ShowInsertIcon == true" DisableInsertIcon="disableInsertIcon" 
+                    <DataToolsBar TEntity="TEntity" ShowInsertIcon="ShowInsertIcon == true" 
                             OnInsertButtonClicked="CreateInsert" />
                 }
                 else
@@ -43,8 +43,7 @@
                 <div class="t-grid-content-wrap">
                     @if (Inline && !AutoHide)
                     {
-
-                        <InlineManager @ref="inlineInsert" TEntity="TEntity" Columns="Columns" DataView="this" 
+                        <InlineManager @ref="inlineInsert" TEntity="TEntity" Columns="Columns" DataView="this"
                                        UpsertMode="UpsertMode.Insert" SelectedEntity="selectedEntity" />
                     }
                     @if (items != null)
@@ -118,19 +117,10 @@
                                 }
                             </tbody>
                         </table>
-                        if (Inline && AutoHide)
+                        @if (Inline && AutoHide)
                         {
-                            var buttonClassName = "t-grid-inline-insert";
-                            if (insertedEntity?.UpsertMode != null)
-                            {
-                                CreateInsertSection(__builder2);
-                                buttonClassName += " c-hidden";
-                            }
-                            <div>
-                                <button disabled="@disableInsertIcon" @ref="inertButton" type="button" class="@buttonClassName" @onclick="async() => await CreateInsert()">
-                                    <span class="fa fa-plus"></span>
-                                </button>
-                            </div>
+                            <InlineManager @ref="inlineInsert" TEntity="TEntity" Columns="Columns" DataView="this"
+                                           UpsertMode="UpsertMode.Insert" SelectedEntity="selectedEntity" />
                         }
                     }
                     else
@@ -151,7 +141,7 @@
 @code 
 {
     
-    void CreateInsertSection(RenderTreeBuilder __builder)
+    @*void CreateInsertSection(RenderTreeBuilder __builder)
     {
         <table @attributes="tableAttrs" class="c-grid-insert">
             <tbody>
@@ -179,5 +169,5 @@
                 </tr>
             </tbody>
         </table>
-    }
+    }*@
 }

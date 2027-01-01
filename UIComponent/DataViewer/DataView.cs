@@ -115,13 +115,13 @@ namespace Caspian.UI
             return items.ElementAt(SelectedRowIndex.Value);
         }
 
-        internal void DisableInertICon(bool flag) => disableInsertIcon = flag;
+        //internal void DisableInertICon(bool flag) => disableInsertIcon = flag;
 
-        public async Task FocusInsertButtonAsync()
-        {
-            if (inertButton.HasValue)
-                await inertButton.Value.FocusAsync();
-        }
+        //public async Task FocusInsertButtonAsync()
+        //{
+        //    if (inertButton.HasValue)
+        //        await inertButton.Value.FocusAsync();
+        //}
 
         public async Task ResetGrid()
         {
@@ -250,15 +250,14 @@ namespace Caspian.UI
             //StateHasChanged();
         }
 
-
-        public async Task InsertAsync(TEntity entity)
+        internal async Task RefreshDataViewState(TEntity entity)
         {
-            await inlineInsert.UpsertAsync(entity, ChangeType.Added);
             Total = BatchService.Details.Count();
-            var index = BatchService.Details.ToList().IndexOf(entity);
+            var index = BatchService.Details.ToList().IndexOf(entity) + 1;
             var pageNumber = (index - 1) / PageSize + 1;
             SelectedRowIndex = (index - 1) % PageSize;
             await ChangePageNumber(pageNumber);
+            StateHasChanged();
             if (OnChanged.HasDelegate)
             {
                 var change = new ChangedEntity<TEntity>()
@@ -268,6 +267,13 @@ namespace Caspian.UI
                 };
                 await OnChanged.InvokeAsync(change);
             }
+        }
+
+
+        public async Task InsertAsync(TEntity entity)
+        {
+            await inlineInsert.UpsertAsync(entity, ChangeType.Added);
+            StateHasChanged();
             //BatchService.UpdateDetailsByChangedEntity(entity, ChangeType.Added);
             //await UpdateEntityForForeignKey(entity);
             //Total = BatchService.Details.Count();
@@ -349,17 +355,9 @@ namespace Caspian.UI
             var result = await service.ValidateRemoveAsync(entity);
             if (result.IsValid)
             {
-                var index = 1;
-                foreach (var item in BatchService.Details)
-                {
-                    if (item == entity)
-                        break;
-                    index++;
-                }
-
                 BatchService.UpdateDetailsByChangedEntity(entity, ChangeType.Deleted);
-
                 Total = BatchService.Details.Count();
+                var index = BatchService.Details.ToList().IndexOf(entity) + 1;
                 if (index > Total)
                     index = Total;
                 var pageNumber = (index - 1) / PageSize + 1;
@@ -382,7 +380,6 @@ namespace Caspian.UI
                     if (OnChanged.HasDelegate)
                         await OnChanged.InvokeAsync(entityChange);
                 }
-
             }
             else
                 await jsRuntime.InvokeVoidAsync("caspian.common.showMessage", result.Errors.First().ErrorMessage);

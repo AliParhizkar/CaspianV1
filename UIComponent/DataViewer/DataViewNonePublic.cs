@@ -38,7 +38,7 @@ namespace Caspian.UI
         protected Type serviceType;
         protected CaspianValidationValidator<TEntity> validator;
         protected IList<TEntity> items;
-        protected bool disableInsertIcon;
+        //protected bool disableInsertIcon;
         protected bool? showInsertIcon;
         protected ElementReference mainDiv;
         protected ElementReference? inertButton;
@@ -111,12 +111,12 @@ namespace Caspian.UI
             base.OnInitialized();
         }
 
-        protected override async Task OnInitializedAsync()
-        {
-            if (!AutoHide && Inline)
-                await CreateInsert();
-            await base.OnInitializedAsync();
-        }
+        //protected override async Task OnInitializedAsync()
+        //{
+        //    if (!AutoHide && Inline)
+        //        await CreateInsert();
+        //    await base.OnInitializedAsync();
+        //}
 
         internal void ChangeState() => StateHasChanged();
 
@@ -139,8 +139,9 @@ namespace Caspian.UI
         }
 
         /// <summary>
-        /// این متد در حالت ثبت براساس Expression های ستونهای گرید مقادیر کلاسهای مرتبط با کلاس اصلی را پیدا می کند
-        /// </summary>
+        /// Prepares navigation property expressions for Upsert operations. Groups the requested member expressions by their 
+        /// associated /// foreign key navigation properties and creates corresponding lambda expressions to retrieve the required 
+        /// navigation property fields from the database.
         /// <param name="list"></param>
         protected void ManageExpressionForUpsert(IList<MemberExpression> list)
         {
@@ -194,50 +195,56 @@ namespace Caspian.UI
 
         internal IEnumerable<TEntity> GetSource() => BatchService?.Details;
 
-        internal async Task ReadyToInsert()
-        {
-            if (Inline)
-            {
-                if (AutoHide)
-                {
-                    insertedEntity = null;
-                    InsertContext = null;
-                }
-                else
-                {
-                    await insertContainer.ResetAsync();
-                    if (insertedEntity == null)
-                    {
-                        insertedEntity = new RowData<TEntity>();
-                        insertedEntity.UpsertMode = UpsertMode.Insert;
-                    }
-                    insertedEntity.Data = Activator.CreateInstance<TEntity>();
-                    if (DetailsService.MasterId > 0)
-                        typeof(TEntity).GetForeignKey(BatchService.MasterType).SetValue(insertedEntity.Data, DetailsService.MasterId);
-                    InsertContext = new EditContext(insertedEntity.Data);
-                }
-            }
-        }
+        //internal async Task ReadyToInsert()
+        //{
+        //    if (Inline)
+        //    {
+        //        if (AutoHide)
+        //        {
+        //            insertedEntity = null;
+        //            InsertContext = null;
+        //        }
+        //        else
+        //        {
+        //            await insertContainer.ResetAsync();
+        //            if (insertedEntity == null)
+        //            {
+        //                insertedEntity = new RowData<TEntity>();
+        //                insertedEntity.UpsertMode = UpsertMode.Insert;
+        //            }
+        //            insertedEntity.Data = Activator.CreateInstance<TEntity>();
+        //            if (DetailsService.MasterId > 0)
+        //                typeof(TEntity).GetForeignKey(BatchService.MasterType).SetValue(insertedEntity.Data, DetailsService.MasterId);
+        //            InsertContext = new EditContext(insertedEntity.Data);
+        //        }
+        //    }
+        //}
 
         internal void ClearDataView()
         {
             items.Clear();
         }
 
-        internal void CancelInternalUpdate()
+        /// <summary>
+        /// Resets the detail grid to its initial state after saving
+        /// master-detail records, preparing it for a new detail entry.
+        /// </summary>
+        internal void ResetDetailGrid()
         {
-            InsertContext = null;
-            disableInsertIcon = false;
-            RollBackEntity();
             selectedEntity = null;
-            EditContext = null;
-            if (Batch)
-            {
-                if (AutoHide)
-                    insertedEntity = null;
-                else if (insertedEntity != null)
-                    InsertContext = new EditContext(insertedEntity.Data);
-            }
+            inlineInsert.ResetDetailGrid();
+            //InsertContext = null;
+            //disableInsertIcon = false;
+            //RollBackEntity();
+            
+            //EditContext = null;
+            //if (Batch)
+            //{
+            //    if (AutoHide)
+            //        insertedEntity = null;
+            //    else if (insertedEntity != null)
+            //        InsertContext = new EditContext(insertedEntity.Data);
+            //}
         }
 
         /// <summary>
@@ -332,23 +339,24 @@ namespace Caspian.UI
             }
         }
 
-        public bool InsertIconEnabled { get { return !disableInsertIcon; } }
+        //public bool InsertIconEnabled { get { return !disableInsertIcon; } }
 
         internal async Task CreateInsert(TEntity entity = default)
         {
-            if (!disableInsertIcon)
-            {
-                insertedEntity = new RowData<TEntity>();
-                insertedEntity.UpsertMode = UpsertMode.Insert;
-                insertedEntity.Data = entity ?? Activator.CreateInstance<TEntity>();
-                if (DetailsService.MasterId > 0)
-                    typeof(TEntity).GetForeignKey(BatchService.MasterType).SetValue(insertedEntity.Data, DetailsService.MasterId);
-                if (OnOpen.HasDelegate)
-                    await OnOpen.InvokeAsync(insertedEntity.Data);
-                InsertContext = new EditContext(insertedEntity.Data);
-                insertContainerHoldHasFocus = AutoHide;
-                StateHasChanged();
-            }
+            await inlineInsert.CreateInsert(entity);
+            //if (!disableInsertIcon)
+            //{
+            //    insertedEntity = new RowData<TEntity>();
+            //    insertedEntity.UpsertMode = UpsertMode.Insert;
+            //    insertedEntity.Data = entity ?? Activator.CreateInstance<TEntity>();
+            //    if (DetailsService.MasterId > 0)
+            //        typeof(TEntity).GetForeignKey(BatchService.MasterType).SetValue(insertedEntity.Data, DetailsService.MasterId);
+            //    if (OnOpen.HasDelegate)
+            //        await OnOpen.InvokeAsync(insertedEntity.Data);
+            //    InsertContext = new EditContext(insertedEntity.Data);
+            //    insertContainerHoldHasFocus = AutoHide;
+            //    StateHasChanged();
+            //}
         }
     }
 }

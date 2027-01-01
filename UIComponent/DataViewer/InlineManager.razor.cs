@@ -1,15 +1,15 @@
 ﻿using Caspian.Common;
-using Caspian.Common.Extension;
+using System.Reflection;
+using System.Threading.Tasks;
 using Caspian.Common.Service;
 using FluentValidation.Results;
+using Caspian.Common.Extension;
+using System.Linq.Dynamic.Core;
+using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq.Dynamic.Core;
-using System.Reflection;
-using System.Runtime.CompilerServices;
-using System.Threading.Tasks;
 
 namespace Caspian.UI
 {
@@ -17,8 +17,10 @@ namespace Caspian.UI
     {
         protected Type serviceType;
         protected TEntity shadowEntity;
+        protected bool disableInsertIcon, focusFirstControl;
         protected EditContext EditContext;
         protected EditContext InsertContext;
+        protected ElementReference? inertButton;
         protected RowData<TEntity> insertedEntity;
         protected CaspianContainer insertContainer;
         protected CaspianContainer updateContainer;
@@ -48,6 +50,8 @@ namespace Caspian.UI
         [Parameter]
         public EventCallback<TEntity> SelectedEntityChanged { get; set; }
 
+        [Parameter]
+        public bool IsGrid { get; set; } = true;
 
         public async Task ValidateAndUpsert(UpsertMode upsertMode)
         {
@@ -55,7 +59,7 @@ namespace Caspian.UI
             {
                 if (DataView.OnUpsertAsync != null && !await DataView.OnUpsertAsync(EditContext.Model as TEntity))
                     return;
-                DataView.DisableInertICon(true);
+                disableInsertIcon = true;
                 FormAppState.AllControlsIsValid = true;
                 FormAppState.ErrorMessage = null;
                 EditContext.Validate();
@@ -104,8 +108,8 @@ namespace Caspian.UI
                         if (type.IsValueType || type.IsNullableType() || type == typeof(string))
                             info.SetValue(newEntity, info.GetValue(insertedEntity.Data));
                     }
-                    await DataView.InsertAsync(newEntity);
-                    await ReadyToInsert();
+                    await UpsertAsync(newEntity, ChangeType.Added);
+                    ReadyToInsert();
                     if (DataView.OnSave.HasDelegate)
                         await DataView.OnSave.InvokeAsync();
                 }
@@ -116,14 +120,14 @@ namespace Caspian.UI
                 }
             }
             StateHasChanged();
-            await DataView.FocusInsertButtonAsync();
+            await FocusInsertButtonAsync();
         }
 
         public async Task CancelUpsert(UpsertMode upsertMode)
         {
             if (upsertMode == UpsertMode.Edit)
             {
-                DataView.DisableInertICon(false);
+                disableInsertIcon = false;
                 RollBackEntity();
                 await SelectedEntityChanged.InvokeAsync(null);
                 EditContext = null;
@@ -131,7 +135,7 @@ namespace Caspian.UI
                     InsertContext = new EditContext(insertedEntity.Data);
             }
             else
-                await ReadyToInsert();
+                ReadyToInsert();
             if (DataView.OnCancel.HasDelegate)
                 await DataView.OnCancel.InvokeAsync(upsertMode);
             StateHasChanged();
@@ -153,12 +157,12 @@ namespace Caspian.UI
         /// <returns></returns>
         internal async Task SetSelectedEntity(TEntity entity)
         {
-            DataView.DisableInertICon(true);
+            disableInsertIcon = true;
             RollBackEntity();
             EditContext = new EditContext(entity);
             shadowEntity = entity.CreateNewEntity();
             StateHasChanged();
-            await DataView.FocusInsertButtonAsync();
+            await FocusInsertButtonAsync();
         }
 
         /// <summary>
@@ -200,11 +204,12 @@ namespace Caspian.UI
         {
             DataView.BatchService.UpdateDetailsByChangedEntity(entity, changeType);
             await UpdateEntityForForeignKey(entity);
+            await  DataView.RefreshDataViewState(entity);
         }
 
         internal async Task CreateInsert(TEntity entity = default)
         {
-            if (DataView.InsertIconEnabled)
+            if (!disableInsertIcon)
             {
                 insertedEntity = new RowData<TEntity>();
                 insertedEntity.UpsertMode = UpsertMode.Insert;
@@ -214,7 +219,7 @@ namespace Caspian.UI
                 if (DataView.OnOpen.HasDelegate)
                     await DataView.OnOpen.InvokeAsync(insertedEntity.Data);
                 InsertContext = new EditContext(insertedEntity.Data);
-                DataView.DisableInertICon(DataView.AutoHide);
+                focusFirstControl = true;
                 StateHasChanged();
             }
         }
@@ -231,16 +236,22 @@ namespace Caspian.UI
                 await CreateInsert();
             if (UpsertMode == UpsertMode.Edit)
             {
-                DataView.DisableInertICon(true);
+                disableInsertIcon = true;
                 RollBackEntity();
                 EditContext = new EditContext(SelectedEntity);
                 shadowEntity = SelectedEntity.CreateNewEntity();
-                //await DataView.FocusInsertButtonAsync();
+                await FocusInsertButtonAsync();
             }
             await base.OnInitializedAsync();
         }
 
-        internal async Task ReadyToInsert()
+        public async Task FocusInsertButtonAsync()
+        {
+            if (inertButton.HasValue)
+                await inertButton.Value.FocusAsync();
+        }
+
+        internal void ReadyToInsert()
         {
             if (DataView.Inline)
             {
@@ -251,7 +262,6 @@ namespace Caspian.UI
                 }
                 else
                 {
-                    await insertContainer.ResetAsync();
                     if (insertedEntity == null)
                     {
                         insertedEntity = new RowData<TEntity>();
@@ -261,7 +271,23 @@ namespace Caspian.UI
                     if (DataView.DetailsService.MasterId > 0)
                         typeof(TEntity).GetForeignKey(DataView.BatchService.MasterType).SetValue(insertedEntity.Data, DataView.DetailsService.MasterId);
                     InsertContext = new EditContext(insertedEntity.Data);
+                    focusFirstControl = true;
                 }
+            }
+        }
+
+        internal void ResetDetailGrid()
+        {
+            InsertContext = null;
+            disableInsertIcon = true;
+            RollBackEntity();
+            EditContext = null;
+            if (DataView.Batch)
+            {
+                if (DataView.AutoHide)
+                    insertedEntity = null;
+                else if (insertedEntity != null)
+                    InsertContext = new EditContext(insertedEntity.Data);
             }
         }
 
@@ -272,6 +298,14 @@ namespace Caspian.UI
                 if (FormAppState.Control.InputElement.HasValue && DataView.Inline)
                     await FormAppState.Control.FocusAsync();
                 FormAppState.Control = null;
+            }
+            if (focusFirstControl)
+            {
+                focusFirstControl = false;
+                if (insertContainer != null)
+                    await insertContainer.FocusAsync();
+                if (updateContainer != null)
+                    await updateContainer.FocusAsync();
             }
             await base.OnAfterRenderAsync(firstRender);
         }

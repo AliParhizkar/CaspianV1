@@ -18,9 +18,11 @@
         {
             var style = ContentHeight == null ? null : $"height:{ContentHeight}px;";
             <div class="c-dataview-content" style="@(style)">
-                @if (insertedEntity?.UpsertMode != null && Inline && UpsertType == UpsertType.Inline)
+                @if (Inline && !AutoHide)
                 {
-                    <div class="c-listview-insert">
+                    <InlineManager @ref="inlineInsert" TEntity="TEntity" Columns="Fields" DataView="this"
+                                       UpsertMode="UpsertMode.Insert" SelectedEntity="selectedEntity" IsGrid="false" />
+                    @*<div class="c-listview-insert">
                         @if (selectedEntity == null)
                         {
                             <CaspianContainer ColumnsCount="0" @ref="insertContainer">
@@ -40,7 +42,7 @@
                                 </CascadingValue>
                             </CaspianContainer>
                         }
-                    </div>
+                    </div>*@
                 }
                 @if (items != null)
                 {
@@ -56,24 +58,20 @@
                             SelectedRowIndex = rowIndex;
                         if (rowIndex == SelectedRowIndex && SelectType == SelectType.Single)
                             className += " c-selected";
-                        var isUpdateing = selectId != null && selectId.Equals(id);
+                        var isUpdating = selectedEntity != null && pKey.GetValue(selectedEntity).Equals(id);
                         var rowData = new RowData<TEntity>()
-                            {
-                                Data = isUpdateing ? selectedEntity : item,
-                                RowIndex = rowIndex,
-                                UpsertMode = isUpdateing ? UpsertMode.Edit : null
-                            };
+                        {
+                            Data = isUpdating ? selectedEntity : item,
+                            RowIndex = rowIndex,
+                            UpsertMode = isUpdating ? UpsertMode.Edit : null
+                        };
                         index++;
                         <div class="@className" @onclick="() => SelectedRowIndex = rowIndex">
                             <CascadingValue Value="rowData" Name="RowData">
-                                @if (isUpdateing)
+                                @if (isUpdating)
                                 {
-                                    <CascadingValue Value="EditContext">
-                                        <CaspianValidationValidator TModel="TEntity" @ref="validator" ValidatorType="serviceType" />
-                                        <CaspianContainer ColumnsCount="0" @ref="updateContainer">
-                                            @Fields(rowData)
-                                        </CaspianContainer>
-                                    </CascadingValue>
+                                    <InlineManager @bind-SelectedEntity="selectedEntity" @ref="inlineUpdate" TEntity="TEntity" Columns="Fields" DataView="this"
+                                                   UpsertMode="UpsertMode.Edit" IsGrid="false" />
                                 }
                                 else
                                 {
